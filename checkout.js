@@ -80,43 +80,49 @@
       f.querySelectorAll('[name]').forEach(el=>el.toggleAttribute('aria-invalid',bad.includes(el.name)));
       if(!state.pay||(state.pay==='card'&&!C.card)){document.getElementById('coErr').textContent='Choose a payment method.';return}
       if(bad.length){document.getElementById('coErr').textContent=bad.includes('phone')?'Check your mobile number (11 digits, starts with 01).':bad.includes('email')?T('Check your email address.','راجع الإيميل.'):'Fill in the empty boxes.';f.querySelector('[name='+bad[0]+']').focus();return}
-      const t=totals(),d=new Date(),no='3DV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000);
+      const t=totals(),d=new Date();
+      // order numbers are simple: 1, 2, 3 ... The server gives the real one; with no server, this browser counts its own
+      const localNo=()=>{let n=1;try{n=(parseInt(localStorage.getItem('3divory-last-no'),10)||0)+1;localStorage.setItem('3divory-last-no',String(n))}catch(err){}return String(n)};
       const pay={cod:'Cash on delivery',instapay:'InstaPay',card:'Card'}[state.pay];
-      const msg=['NEW ORDER '+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),'',
+      const msg=no=>['NEW ORDER #'+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),'',
         'Subtotal: '+egp(t.sub),'Shipping: '+(t.ship?egp(t.ship):'Free'),...(t.fee?['COD fee: '+egp(t.fee)]:[]),'TOTAL: '+egp(t.total),'',
         'Payment: '+pay,'Name: '+state.name.trim(),'Mobile: '+ph,'Address: '+[state.address,state.area,state.gov].map(s=>String(s).trim()).join(', '),...(state.notes.trim()?['Notes: '+state.notes.trim()]:[])].join('\n');
-      const url=WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت سكرين شوت تحويل إنستاباي هنا.'):''))}`:'';
+      const url=no=>WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg(no)+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت سكرين شوت تحويل إنستاباي هنا.'):''))}`:'';
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
-      const body=JSON.stringify({no,lang:LANG,pay:state.pay,items:t.items.map(i=>({id:i.p.id,q:i.q})),...buyer});
+      const body=JSON.stringify({lang:LANG,pay:state.pay,items:t.items.map(i=>({id:i.p.id,q:i.q})),...buyer});
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
-      const local={no,date:d.toISOString(),pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total};
+      const local=no=>({no,date:d.toISOString(),pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
 
       if(state.pay==='instapay'){                       // straight to WhatsApp to send the transfer screenshot
-        if(url)window.open(url,'_blank','noopener');
-        save().catch(()=>{});remember(local);CART.clear();
+        const w=WA?window.open('about:blank','_blank'):null; // open it now (phones block it later), point it at WhatsApp once we have the number
+        const btn=f.querySelector('[type=submit]');btn.disabled=true;
+        save().then(o=>o.no).catch(()=>localNo()).then(no=>{
+        if(w){try{w.opener=null;w.location.href=url(no)}catch(err){}}
+        remember(local(no));CART.clear();
         root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p>
-          <h1 class="x3s">ORDER ${esc(no)}</h1>
+          <h1 class="x3s">ORDER #${esc(no)}</h1>
           <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
           <p>${T('Send','حوّل')} <b>${egp(t.total)}</b> ${T('on InstaPay to','على إنستاباي على')} <b>${esc(C.instapayAddress||C.instapayPhone)}</b>${T(', then send the screenshot on WhatsApp.','، وبعدين ابعت سكرين شوت على واتساب.')}</p>
           <p class="hint">${T('WhatsApp opened with your order. Send the transfer screenshot there. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. ابعت سكرين شوت التحويل هناك. لو ما اتفتحش، استخدم الزرار اللي تحت.')}</p>
-          <div class="fbtn">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
-        window.scrollTo(0,0);return;
+          <div class="fbtn">${url(no)?`<a class="btn" href="${url(no)}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
+        window.scrollTo(0,0)});return;
       }
 
       // cash on delivery: save it, then show the confirmation page
       const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.querySelector('span').textContent=T('PLACING ORDER...','بنأكد طلبك...');
       const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
-      save().catch(e=>preview?local:Promise.reject(e)).then(o=>{remember(o);CART.clear();confirmed(o)})
+      save().catch(e=>preview?local(localNo()):Promise.reject(e)).then(o=>{remember(o);CART.clear();confirmed(o)})
         .catch(()=>{                                     // no server: send it on WhatsApp as before
           btn.disabled=false;btn.querySelector('span').textContent=T('PLACE ORDER','أكد الطلب');
-          if(url)window.open(url,'_blank','noopener');
-          remember(local);CART.clear();
-          root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p><h1 class="x3s">ORDER ${esc(no)}</h1>
+          const no=localNo();
+          if(url(no))window.open(url(no),'_blank','noopener');
+          remember(local(no));CART.clear();
+          root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p><h1 class="x3s">ORDER #${esc(no)}</h1>
             <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
             <p class="hint">${T('WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. دوس إرسال هناك عشان يوصلنا. لو ما اتفتحش، استخدم الزرار اللي تحت.')}</p>
-            <div class="fbtn">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
+            <div class="fbtn">${url(no)?`<a class="btn" href="${url(no)}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
           window.scrollTo(0,0)});
     });
 
@@ -128,7 +134,7 @@
         <ol class="stages" aria-hidden="true"><li class="on">1 · ${T('DELIVERY','التوصيل')}</li><li class="on">2 · ${T('PAYMENT','الدفع')}</li><li class="on">3 · ${T('DONE','تم')}</li></ol>
         <p class="stage-clear x3d">${T('ORDER CONFIRMED!','طلبك اتأكد!')}</p>
         <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا إنك طلبت مننا')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','طلبك اتأكد. التوصيل غالبًا من يوم لـ 3 أيام، وهتدفع للمندوب لما يوصلك.')}</p>
-        <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','احتفظ بالرقم ده عشان تسأل عن طلبك.')}</small></div>
+        <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>#${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','احتفظ بالرقم ده عشان تسأل عن طلبك.')}</small></div>
         ${o.email?`<p class="hint">${T('A confirmation email is on its way to','إيميل التأكيد في الطريق لـ')} <b>${esc(o.email)}</b>.</p>`:''}
         <div class="ok-grid">
           <section class="panel"><h2 class="x3s">${T('YOUR LOOT','الغنايم بتاعتك')}</h2>

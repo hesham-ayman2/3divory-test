@@ -41,8 +41,8 @@ window.SITE_DEFAULT={
    ]
   },
   "order": {
-   "en": "Sure! Send me your order number and I will check it for you. It looks like 3DV-261208-1234, and you will find it on your order confirmation page or email.",
-   "ar": "أكيد! ابعتلي رقم الطلب وأنا أشوفهولك. شكله كده 3DV-261208-1234، وهتلاقيه في صفحة تأكيد الطلب أو في الإيميل."
+   "en": "Sure! Send me your order number and I will check it for you. It is a simple number like 12, and you will find it on your order confirmation page.",
+   "ar": "أكيد! ابعتلي رقم الطلب وأنا أشوفهولك. هو رقم بسيط زي 12، وهتلاقيه في صفحة تأكيد الطلب."
   },
   "returns": {
    "en": "Did your figure arrive damaged? Please contact us on WhatsApp and our team will help you.",

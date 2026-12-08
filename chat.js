@@ -184,9 +184,10 @@
   const TEST_COPY = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
   let waitingForNo = false;
   const digitsEn = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-  function orderNo(q) {                                  // 3DV-261208-1234, also typed loosely: "3dv 261208 1234", "2612081234"
-    const s = digitsEn(q), m = s.match(/3\s*d\s*v\W*(\d{6})\W*(\d{4})/i) || (waitingForNo || /order|طلب|اوردر|أوردر/i.test(s) ? s.match(/(?:^|\D)(\d{6})\W?(\d{4})(?!\d)/) : null);
-    return m ? `3DV-${m[1]}-${m[2]}` : '';
+  function orderNo(q) {                                  // order numbers are simple: 1, 2, 3 ... ("#12", "order 12", "طلب رقم 12", or just "12" once asked)
+    const s = digitsEn(q), m = s.match(/#\s*(\d{1,7})(?!\d)/) || s.match(/(?:order|طلب|طلبي|اوردر|أوردر|الاوردر|الأوردر)\s*(?:number|no\.?|num|رقم|نمبر)?\s*[:#]?\s*(\d{1,7})\s*[?.!؟]*$/i)
+      || (waitingForNo ? s.match(/^\D{0,20}?(\d{1,7})\D{0,20}$/) : null);
+    return m ? String(parseInt(m[1], 10)) : '';
   }
   async function lookUp(no) {
     try {
@@ -208,7 +209,7 @@
       if (!o) html = p(T(TR.notfound, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`;
       else {
         const last = (o.history && o.history[o.history.length - 1]) || { date: o.date };
-        html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order ', lang) + o.no)}</p>` + p(T(TR[o.status] || TR.new, lang))
+        html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order #', lang) + o.no)}</p>` + p(T(TR[o.status] || TR.new, lang))
           + `<p class="ch-sub">${esc(L('آخر تحديث: ', 'Last update: ', lang) + day(last.date, lang))}</p>`
           + (o.status === 'cancelled' ? `<div class="ch-acts">${waBtn(lang)}</div>` : '');
       }
