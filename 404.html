@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · 3DIVORY</title>
+<link rel="stylesheet" href="style.css">
+<script src="lang-init.js"></script>
+</head>
+<body>
+<div class="page">
+  <div class="stars"></div>
+  <nav id="nav">
+    <a class="logo-s x3s" href="index.html">3DIVORY</a>
+    <div class="right">
+      <ul class="links" id="menu">
+        <li><a class="key" href="index.html">HOME</a></li>
+        <li><a class="key" href="shop.html">START SHOPPING</a></li>
+        <li><a class="key" href="policies.html" >POLICIES</a></li>
+        <li><a class="key" href="contact.html">CONTACT US</a></li>
+      </ul>
+      <button class="key lang" id="langBtn" type="button" lang="ar">عربي</button>
+      <button class="key cart" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h2v1H0zM2 1h7v1H2zM2 2h1v3H2zM8 2h1v2H8zM3 4h5v2H3zM2 6h2v2H2zM6 6h2v2H6z"/></svg><b id="count">0</b></button>
+      <button class="key menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="locked"><h2 class="x3s">GAME OVER: 404</h2><p>This page does not exist. Press start to go back to the shop.</p><a class="btn" href="shop.html">PRESS START</a></div>
+  </main>
+</div>
+<div class="strip"><div class="arena" id="arena"></div><div class="floor"></div></div>
+<footer>
+  <a class="logo-s x3s" href="index.html">3DIVORY</a>
+  <div class="fl"><a href="shop.html">SHOP</a><a href="policies.html">POLICIES</a><a href="contact.html">CONTACT US</a></div>
+  <small>© 2026 3DIVORY</small>
+</footer>
+<div class="veil" id="veil"></div>
+<aside class="drawer" aria-label="Cart">
+  <div class="dh"><h2 class="x3s">YOUR CART</h2><button class="key" id="cartClose" aria-label="Close cart">X</button></div>
+  <ul class="items" id="items"></ul>
+  <div class="df"><div class="total"><span>TOTAL</span><span id="total">EGP 0</span></div>
+    <button class="btn paynow" id="checkout" type="button"><span>PAY NOW</span></button><small>Your cart is saved in this browser.</small></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="styles.js"></script>
+<script src="app.js"></script>
+<script src="i18n.js"></script>
+</body>
+</html>

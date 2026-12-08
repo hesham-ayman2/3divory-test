@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DIVORY</title>
+<meta name="claude:search" content="Home page of 3DIVORY, an online shop of 3D printed figures of heroes and game characters. An 8-bit arcade title screen with a giant extruded pixel logo, a flying saucer towing a welcome banner across a starfield, and a Press Start button that opens the shop. Looks like a retro video game start screen.">
+<link rel="stylesheet" href="style.css">
+<script src="lang-init.js"></script>
+</head>
+<body class="home">
+<div class="screen">
+  <div class="stars"></div>
+  <nav id="nav">
+    <a class="logo-s x3s" href="index.html">3DIVORY</a>
+    <div class="right">
+      <ul class="links" id="menu">
+        <li><a class="key cur" href="index.html" aria-current="page">HOME</a></li>
+        <li><a class="key" href="shop.html">START SHOPPING</a></li>
+        <li><a class="key" href="policies.html">POLICIES</a></li>
+        <li><a class="key" href="contact.html">CONTACT US</a></li>
+      </ul>
+      <button class="key lang" id="langBtn" type="button" lang="ar">عربي</button>
+      <button class="key cart" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h2v1H0zM2 1h7v1H2zM2 2h1v3H2zM8 2h1v2H8zM3 4h5v2H3zM2 6h2v2H2zM6 6h2v2H6z"/></svg><b id="count">0</b></button>
+      <button class="key menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
+    </div>
+  </nav>
+  <div class="sky" aria-hidden="true">
+    <div class="ufo"><div class="bob">
+      <div class="banner" id="hWelcome">WELCOME TO</div>
+      <div class="rope"></div>
+      <svg id="ufo" viewBox="0 0 17 11" shape-rendering="crispEdges"></svg>
+    </div></div>
+  </div>
+  <main class="title">
+    <h1 class="x3d">3DIVORY</h1>
+    <p class="tag x3d cy" id="hTag">ART IN EVERY DIMENSION</p>
+    <p class="sub x3s" id="hSub">3D PRINTED FIGURES · HEROES &amp; GAME CHARACTERS</p>
+    <div class="cta"><a class="btn" href="shop.html"><span class="blink" id="hStart">PRESS START</span></a></div>
+  </main>
+  <div class="arena" id="arena"></div>
+  <div class="floor"></div>
+</div>
+<div class="veil" id="veil"></div>
+<aside class="drawer" aria-label="Cart">
+  <div class="dh"><h2 class="x3s">YOUR CART</h2><button class="key" id="cartClose" aria-label="Close cart">X</button></div>
+  <ul class="items" id="items"></ul>
+  <div class="df"><div class="total"><span>TOTAL</span><span id="total">EGP 0</span></div>
+    <button class="btn paynow" id="checkout" type="button"><span>PAY NOW</span></button><small>Your cart is saved in this browser.</small></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="styles.js"></script>
+<script src="app.js"></script>
+<script src="i18n.js"></script>
+<script src="chat-brain.js"></script><script src="chat.js"></script>
+</body>
+</html>

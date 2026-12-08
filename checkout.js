@@ -1,0 +1,150 @@
+// Checkout: delivery details, payment method, order summary.
+// Cash on delivery: the order is saved on the shop's server (/api/order) and a confirmation page is shown.
+// InstaPay: WhatsApp opens straight away with the order, so the customer can send the transfer screenshot;
+// the order is saved on the server too. If the server cannot save it, the order goes by WhatsApp as before.
+{
+  const root=document.getElementById('co');
+  if(root&&window.CART){
+    const {esc,egp,glyph,L,LANG,digits}=TDX;const T=(en,ar)=>LANG==='ar'?ar:en;
+    const C=Object.assign({shipCairo:60,shipOther:90,freeOver:0,codFee:0,cod:true,instapay:true,card:false},(window.SITE&&SITE.checkout)||{});
+    const WA=digits(SITE.contact&&SITE.contact.whatsapp);
+    const GOV=[['Cairo','القاهرة',1],['Giza','الجيزة',1],['Alexandria','الإسكندرية'],['Qalyubia','القليوبية'],['Sharqia','الشرقية'],['Dakahlia','الدقهلية'],['Gharbia','الغربية'],['Monufia','المنوفية'],
+      ['Beheira','البحيرة'],['Kafr El Sheikh','كفر الشيخ'],['Damietta','دمياط'],['Port Said','بورسعيد'],['Ismailia','الإسماعيلية'],['Suez','السويس'],['Faiyum','الفيوم'],['Beni Suef','بني سويف'],
+      ['Minya','المنيا'],['Asyut','أسيوط'],['Sohag','سوهاج'],['Qena','قنا'],['Luxor','الأقصر'],['Aswan','أسوان'],['Red Sea','البحر الأحمر'],['New Valley','الوادي الجديد'],['Matrouh','مطروح'],
+      ['North Sinai','شمال سيناء'],['South Sinai','جنوب سيناء']];
+    const ICON={cod:['##########','#........#','#..####..#','#.#....#.#','#..####..#','#........#','##########'],
+      instapay:['....##....','...####...','..##..##..','.##....##.','##..##..##','.##....##.','..##..##..','...####...','....##....'],
+      card:['##########','##########','#........#','#.##..###.','#........#','##########']};
+    const pic=(k,c)=>{const r=ICON[k];return `<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges" aria-hidden="true">${r.map((row,y)=>[...row].map((ch,x)=>ch==='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`:'').join('')).join('')}</svg>`};
+    let state={name:'',phone:'',email:'',gov:'',area:'',address:'',notes:'',pay:C.cod?'cod':(C.instapay?'instapay':'')};
+    try{Object.assign(state,JSON.parse(localStorage.getItem('3divory-buyer'))||{})}catch(e){}
+
+    const totals=()=>{const items=CART.items();const sub=items.reduce((s,i)=>s+i.p.price*i.q,0);
+      const g=GOV.find(x=>x[0]===state.gov);let ship=g?(g[2]?+C.shipCairo:+C.shipOther):0;
+      if(C.freeOver&&sub>=+C.freeOver)ship=0;const fee=state.pay==='cod'?+C.codFee||0:0;return {items,sub,ship,fee,total:sub+ship+fee,known:!!g}};
+
+    const summary=()=>{const t=totals();return `<h2 class="x3s">YOUR LOOT</h2>
+      <ul class="co-items">${t.items.map(i=>`<li><img src="${esc(i.p.thumb||i.p.img)}" alt=""><span><b>${esc(i.p.name)}</b><small>x ${i.q}</small></span><em>${egp(i.p.price*i.q)}</em></li>`).join('')}</ul>
+      <dl class="co-sum"><div><dt>SUBTOTAL</dt><dd>${egp(t.sub)}</dd></div>
+      <div><dt>SHIPPING</dt><dd>${t.known?(t.ship?egp(t.ship):'FREE'):'PICK YOUR GOVERNORATE'}</dd></div>
+      ${t.fee?`<div><dt>CASH ON DELIVERY FEE</dt><dd>${egp(t.fee)}</dd></div>`:''}
+      <div class="tot"><dt>TOTAL</dt><dd>${egp(t.total)}</dd></div></dl>
+      ${C.freeOver?`<p class="hint">Free shipping on orders over ${egp(C.freeOver)}.</p>`:''}`};
+
+    const payBox=()=>`<div class="pays" role="radiogroup" aria-label="Payment method">
+      ${C.cod?`<label class="pay${state.pay==='cod'?' on':''}"><input type="radio" name="pay" value="cod"${state.pay==='cod'?' checked':''}>${pic('cod','#3ddc84')}<b>CASH ON DELIVERY</b><small>Pay the courier when your order arrives.</small></label>`:''}
+      ${C.instapay?`<label class="pay${state.pay==='instapay'?' on':''}"><input type="radio" name="pay" value="instapay"${state.pay==='instapay'?' checked':''}>${pic('instapay','#ff3fa4')}<b>INSTAPAY</b><small>Transfer the total, then send us the screenshot.</small></label>`:''}
+      <label class="pay${C.card?'':' soon'}${state.pay==='card'?' on':''}"><input type="radio" name="pay" value="card"${C.card?'':' disabled'}${state.pay==='card'?' checked':''}>${pic('card','#2ee6e6')}<b>VISA / MASTERCARD</b><small>${esc(L(C,'cardNote')||'Card payment is coming soon.')}</small>${C.card?'':'<i class="soon-tag">SOON</i>'}</label>
+    </div>
+    ${state.pay==='instapay'?`<div class="ipbox"><p>${T('Send','حوّل')} <b class="amt">${egp(totals().total)}</b> ${T('on InstaPay to:','على إنستاباي على:')}</p>
+      ${C.instapayAddress?`<p class="cp"><span>${esc(C.instapayAddress)}</span><button class="key sm" type="button" data-copy="${esc(C.instapayAddress)}">COPY</button></p>`:''}
+      ${C.instapayPhone?`<p class="cp"><span>${esc(C.instapayPhone)}</span><button class="key sm" type="button" data-copy="${esc(C.instapayPhone)}">COPY</button></p>`:''}
+      ${C.instapayName?`<p class="hint">Account name: ${esc(C.instapayName)}</p>`:''}
+      <p class="hint">After you place the order, send the transfer screenshot in the same WhatsApp chat.</p></div>`:''}`;
+
+    const empty=()=>{root.innerHTML=`<h1 class="ph x3d">CHECKOUT</h1><div class="locked"><h2 class="x3s">YOUR CART IS EMPTY</h2><p>Pick a figure first, then come back to pay.</p><a class="btn" href="shop.html">START SHOPPING</a></div>`};
+    const draw=()=>{
+      if(!CART.items().length)return empty();
+      const opt=GOV.map(g=>`<option value="${g[0]}"${state.gov===g[0]?' selected':''}>${LANG==='ar'?g[1]:g[0].toUpperCase()}</option>`).join('');
+      root.innerHTML=`<h1 class="ph x3d">CHECKOUT</h1>
+      <ol class="stages" aria-hidden="true"><li class="on">1 · DELIVERY</li><li class="on">2 · PAYMENT</li><li>3 · DONE</li></ol>
+      <div class="co">
+        <form class="mform co-form" id="coForm" novalidate>
+          <h2 class="x3s full">STAGE 1: DELIVERY</h2>
+          <label>FULL NAME<input name="name" autocomplete="name" required value="${esc(state.name)}"></label>
+          <label>MOBILE NUMBER<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required value="${esc(state.phone)}"></label>
+          <label>GOVERNORATE<select name="gov" required><option value="">CHOOSE</option>${opt}</select></label>
+          <label>CITY / AREA<input name="area" autocomplete="address-level2" required value="${esc(state.area)}"></label>
+          <label class="full">ADDRESS<input name="address" autocomplete="street-address" placeholder="Street, building, floor, flat" required value="${esc(state.address)}"></label>
+          <label class="full">NOTES (OPTIONAL)<textarea name="notes" rows="2">${esc(state.notes)}</textarea></label>
+          <h2 class="x3s full">STAGE 2: PAYMENT</h2>
+          <div class="full" id="payBox">${payBox()}</div>
+          <p class="ferr full" id="coErr" role="alert"></p>
+          <div class="full fbtn"><button class="btn paynow big" type="submit"><span>PLACE ORDER</span></button>
+          <small class="hint" id="coHint">${state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بطلبك عشان تبعت سكرين شوت التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}</small></div>
+        </form>
+        <aside class="co-side panel" id="coSum">${summary()}</aside>
+      </div>`;
+    };
+    const keep=()=>{try{const {pay,...b}=state;localStorage.setItem('3divory-buyer',JSON.stringify(b))}catch(e){}};
+    root.addEventListener('input',e=>{const el=e.target;if(!el.name)return;
+      if(el.name==='pay'){state.pay=el.value;document.getElementById('payBox').innerHTML=payBox();document.getElementById('coHint').textContent=state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بطلبك عشان تبعت سكرين شوت التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}else state[el.name]=el.value;
+      if(el.name==='gov'||el.name==='pay')document.getElementById('coSum').innerHTML=summary();keep()});
+    root.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+      (navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy):Promise.reject()).then(()=>CART.say('COPIED')).catch(()=>CART.say(b.dataset.copy))});
+    root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+      const ph=digits(state.phone);const bad=[];
+      ['name','area','address','gov'].forEach(k=>{if(!String(state[k]||'').trim())bad.push(k)});
+      if(!/^01[0125]\d{8}$/.test(ph))bad.push('phone');
+      const em=String(state.email||'').trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))bad.push('email');
+      f.querySelectorAll('[name]').forEach(el=>el.toggleAttribute('aria-invalid',bad.includes(el.name)));
+      if(!state.pay||(state.pay==='card'&&!C.card)){document.getElementById('coErr').textContent='Choose a payment method.';return}
+      if(bad.length){document.getElementById('coErr').textContent=bad.includes('phone')?'Check your mobile number (11 digits, starts with 01).':bad.includes('email')?T('Check your email address.','راجع الإيميل.'):'Fill in the empty boxes.';f.querySelector('[name='+bad[0]+']').focus();return}
+      const t=totals(),d=new Date(),no='3DV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000);
+      const pay={cod:'Cash on delivery',instapay:'InstaPay',card:'Card'}[state.pay];
+      const msg=['NEW ORDER '+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),'',
+        'Subtotal: '+egp(t.sub),'Shipping: '+(t.ship?egp(t.ship):'Free'),...(t.fee?['COD fee: '+egp(t.fee)]:[]),'TOTAL: '+egp(t.total),'',
+        'Payment: '+pay,'Name: '+state.name.trim(),'Mobile: '+ph,'Address: '+[state.address,state.area,state.gov].map(s=>String(s).trim()).join(', '),...(state.notes.trim()?['Notes: '+state.notes.trim()]:[])].join('\n');
+      const url=WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت سكرين شوت تحويل إنستاباي هنا.'):''))}`:'';
+      const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
+      const body=JSON.stringify({no,lang:LANG,pay:state.pay,items:t.items.map(i=>({id:i.p.id,q:i.q})),...buyer});
+      const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
+      const local={no,date:d.toISOString(),pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total};
+      const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
+        .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
+
+      if(state.pay==='instapay'){                       // straight to WhatsApp to send the transfer screenshot
+        if(url)window.open(url,'_blank','noopener');
+        save().catch(()=>{});remember(local);CART.clear();
+        root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p>
+          <h1 class="x3s">ORDER ${esc(no)}</h1>
+          <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
+          <p>${T('Send','حوّل')} <b>${egp(t.total)}</b> ${T('on InstaPay to','على إنستاباي على')} <b>${esc(C.instapayAddress||C.instapayPhone)}</b>${T(', then send the screenshot on WhatsApp.','، وبعدين ابعت سكرين شوت على واتساب.')}</p>
+          <p class="hint">${T('WhatsApp opened with your order. Send the transfer screenshot there. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. ابعت سكرين شوت التحويل هناك. لو ما اتفتحش، استخدم الزرار اللي تحت.')}</p>
+          <div class="fbtn">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
+        window.scrollTo(0,0);return;
+      }
+
+      // cash on delivery: save it, then show the confirmation page
+      const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.querySelector('span').textContent=T('PLACING ORDER...','بنأكد طلبك...');
+      const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
+      save().catch(e=>preview?local:Promise.reject(e)).then(o=>{remember(o);CART.clear();confirmed(o)})
+        .catch(()=>{                                     // no server: send it on WhatsApp as before
+          btn.disabled=false;btn.querySelector('span').textContent=T('PLACE ORDER','أكد الطلب');
+          if(url)window.open(url,'_blank','noopener');
+          remember(local);CART.clear();
+          root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p><h1 class="x3s">ORDER ${esc(no)}</h1>
+            <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
+            <p class="hint">${T('WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. دوس إرسال هناك عشان يوصلنا. لو ما اتفتحش، استخدم الزرار اللي تحت.')}</p>
+            <div class="fbtn">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
+          window.scrollTo(0,0)});
+    });
+
+    // the "order confirmed" page for cash on delivery
+    function confirmed(o){
+      const g=GOV.find(x=>x[0]===o.gov),gov=g?(LANG==='ar'?g[1]:g[0]):o.gov;
+      const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
+      root.innerHTML=`<div class="ok-box">
+        <ol class="stages" aria-hidden="true"><li class="on">1 · ${T('DELIVERY','التوصيل')}</li><li class="on">2 · ${T('PAYMENT','الدفع')}</li><li class="on">3 · ${T('DONE','تم')}</li></ol>
+        <p class="stage-clear x3d">${T('ORDER CONFIRMED!','طلبك اتأكد!')}</p>
+        <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا إنك طلبت مننا')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','طلبك اتأكد. التوصيل غالبًا من يوم لـ 3 أيام، وهتدفع للمندوب لما يوصلك.')}</p>
+        <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','احتفظ بالرقم ده عشان تسأل عن طلبك.')}</small></div>
+        ${o.email?`<p class="hint">${T('A confirmation email is on its way to','إيميل التأكيد في الطريق لـ')} <b>${esc(o.email)}</b>.</p>`:''}
+        <div class="ok-grid">
+          <section class="panel"><h2 class="x3s">${T('YOUR LOOT','الغنايم بتاعتك')}</h2>
+            <ul class="co-items">${o.items.map(i=>{const p=(SITE.products||[]).find(x=>x.id===i.id)||{};return `<li><img src="${esc(p.thumb||p.img||'')}" alt=""><span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${egp(i.price*i.q)}</em></li>`}).join('')}</ul>
+            <dl class="co-sum"><div><dt>${T('SUBTOTAL','المجموع')}</dt><dd>${egp(o.sub)}</dd></div>
+              <div><dt>${T('SHIPPING','الشحن')}</dt><dd>${o.ship?egp(o.ship):T('FREE','مجاني')}</dd></div>
+              ${o.fee?`<div><dt>${T('CASH ON DELIVERY FEE','رسوم الدفع عند الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>`:''}
+              <div class="tot"><dt>${T('TOTAL','الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl></section>
+          <section class="panel"><h2 class="x3s">${T('DELIVER TO','هيتوصل لـ')}</h2>
+            <dl class="ok-to">${row(T('NAME','الاسم'),o.name)}${row(T('MOBILE','الموبايل'),o.phone)}${row(T('EMAIL','الإيميل'),o.email)}${row(T('ADDRESS','العنوان'),o.address)}${row(T('AREA','المنطقة'),o.area)}${row(T('GOVERNORATE','المحافظة'),gov)}${row(T('NOTES','ملاحظات'),o.notes)}
+              ${row(T('PAYMENT','الدفع'),T('Cash on delivery','الدفع عند الاستلام'))}</dl></section>
+        </div>
+        <div class="fbtn"><a class="btn" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a>${WA?`<a class="key" href="https://wa.me/${WA}" target="_blank" rel="noopener">${T('QUESTIONS? WHATSAPP','عندك سؤال؟ واتساب')}</a>`:''}</div>
+      </div>`;
+      window.scrollTo(0,0);
+    }
+    draw();
+  }
+}

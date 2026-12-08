@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · 3DIVORY</title>
+<meta name="claude:search" content="Contact page of 3DIVORY, a shop of 3D printed hero and game character figures, in a retro 8-bit arcade style. A pixel player runs in and throws the social media buttons into place, then contact details shown as game inventory slots and a message form styled as a game dialog box.">
+<link rel="stylesheet" href="style.css">
+<script src="lang-init.js"></script>
+</head>
+<body>
+<div class="page">
+  <div class="stars"></div>
+  <nav id="nav">
+    <a class="logo-s x3s" href="index.html">3DIVORY</a>
+    <div class="right">
+      <ul class="links" id="menu">
+        <li><a class="key" href="index.html">HOME</a></li>
+        <li><a class="key" href="shop.html">START SHOPPING</a></li>
+        <li><a class="key" href="policies.html">POLICIES</a></li>
+        <li><a class="key cur" href="contact.html" aria-current="page">CONTACT US</a></li>
+      </ul>
+      <button class="key lang" id="langBtn" type="button" lang="ar">عربي</button>
+      <button class="key cart" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h2v1H0zM2 1h7v1H2zM2 2h1v3H2zM8 2h1v2H8zM3 4h5v2H3zM2 6h2v2H2zM6 6h2v2H6z"/></svg><b id="count">0</b></button>
+      <button class="key menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
+    </div>
+  </nav>
+  <main class="wrap contact">
+    <h1 class="ph x3d">CONTACT US</h1>
+    <p class="lead" id="cLead">Questions about a figure, an order or delivery? Our player is on it. Follow us, call us or send a message.</p>
+
+    <section class="level" id="level" aria-label="Follow us on social media">
+      <div class="lv-hud"><span>WORLD 1-1</span><span>FOLLOW US</span><span id="coins">COINS 00</span></div>
+      <div class="lv-sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i></div>
+      <ul class="socials" id="socials"></ul>
+      <button class="hero" id="hero" type="button" aria-label="Make the player jump"><svg id="heroSvg" viewBox="0 0 12 16" shape-rendering="crispEdges"></svg></button>
+      <div class="bubble x3s" id="bubble" aria-hidden="true">FOLLOW US!</div>
+      <div class="lv-ground" aria-hidden="true"></div>
+      <button class="key replay" id="replay" type="button">REPLAY</button>
+    </section>
+
+    <section class="inv" aria-labelledby="invh">
+      <h2 class="x3s" id="invh">PLAYER INFO</h2>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <section class="dlg" aria-labelledby="dlgh">
+      <h2 class="x3s" id="dlgh">SEND A MESSAGE</h2>
+      <div class="npc"><svg id="npcSvg" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true"></svg>
+        <p class="say-box"><span id="typed">Hi player! Tell us what you need and we will get back to you fast.</span><i class="caret">&#9660;</i></p></div>
+      <form id="msgForm" class="mform" novalidate>
+        <label>YOUR NAME<input name="name" autocomplete="name" required></label>
+        <label>PHONE OR EMAIL<input name="reach" autocomplete="email" required></label>
+        <label class="full">ABOUT<select name="topic"><option>A figure in the shop</option><option>My order</option><option>Delivery</option><option data-k="problem">Return or a problem</option><option>Something else</option></select></label>
+        <label class="full">MESSAGE<textarea name="msg" rows="4" required></textarea></label>
+        <p class="ferr full" id="ferr" role="alert"></p>
+        <div class="fbtn full"><button class="btn" type="submit" data-via="wa">SEND ON WHATSAPP</button><button class="key" type="submit" data-via="mail">SEND BY EMAIL</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="strip"><div class="arena" id="arena"></div><div class="floor"></div></div>
+<footer>
+  <a class="logo-s x3s" href="index.html">3DIVORY</a>
+  <div class="fl"><a href="shop.html">SHOP</a><a href="policies.html">POLICIES</a><a href="contact.html">CONTACT US</a></div>
+  <small>© 2026 3DIVORY</small>
+</footer>
+<div class="veil" id="veil"></div>
+<aside class="drawer" aria-label="Cart">
+  <div class="dh"><h2 class="x3s">YOUR CART</h2><button class="key" id="cartClose" aria-label="Close cart">X</button></div>
+  <ul class="items" id="items"></ul>
+  <div class="df"><div class="total"><span>TOTAL</span><span id="total">EGP 0</span></div>
+    <button class="btn paynow" id="checkout" type="button"><span>PAY NOW</span></button><small>Your cart is saved in this browser.</small></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="styles.js"></script>
+<script src="app.js"></script>
+<script src="i18n.js"></script>
+<script src="chat-brain.js"></script><script src="chat.js"></script>
+<script src="contact.js"></script>
+</body>
+</html>

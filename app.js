@@ -1,0 +1,238 @@
+{
+  const pal={S:'#f2c9a0',T:'#c68b5e',R:'#ff3b3b',B:'#2f6bff',Y:'#ffd23f',K:'#1b0c3a',C:'#2ee6e6',V:'#7b2ff7',G:'#3ddc84',P:'#ff3fa4',W:'#ffffff',L:'#aef3ff',O:'#ff8a1f',A:'#b8b8d8',D:'#6c6c96',E:'#ff8a1f'};
+  const px=rows=>rows.map((r,y)=>[...r].map((c,x)=>pal[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`:'').join('')).join('');
+  const ufoPx=['......LLLL.......','.....LVVVVL......','.....LOOOOL......','.....LSSSSL......','...PPPPPPPPPPP...','PPPPPYPPYPPYPPPPP','PPPPPPPPPPPPPPPPP','.VVVVVVVVVVVVVVV.','..VVVVVVVVVVVVV..','...YY.......YY...','...YY.......YY...'];
+
+  const {glyph,themeVars,esc,egp,L,card,CATS,style}=TDX;
+  const SITE=TDX.load(); window.SITE=SITE;
+  const items=SITE.products.filter(p=>!p.hidden);
+  const byId=Object.fromEntries(SITE.products.map(i=>[i.id,i]));
+  const $=id=>document.getElementById(id);
+  const setText=(id,v)=>{const e=$(id);if(e&&v!=null&&v!=='')e.textContent=v};
+
+  // ufo on the home page
+  const u=$('ufo'); if(u) u.innerHTML=px(ufoPx);
+
+  // home texts from the data
+  if(SITE.home){setText('hWelcome',SITE.home.welcome);setText('hTag',SITE.home.tagline);setText('hSub',SITE.home.sub);setText('hStart',L(SITE.home,'start'))}
+
+  // shop grid + filters
+  const grid=$('grid');
+  const draw=cat=>{const list=items.filter(i=>cat==='all'||i.cat===cat);
+    grid.innerHTML=list.length?list.map(p=>card(p)).join(''):'<p class="note">NO FIGURES HERE YET</p>'};
+  if(grid){
+    if(SITE.shop){setText('shopLead',L(SITE.shop,'lead'));setText('shopNote',L(SITE.shop,'note'))}
+    const f=$('filters'); let cat=location.hash.slice(1); if(!CATS.some(c=>c[0]===cat)) cat='all';
+    const set=c=>{cat=c;f.querySelectorAll('.key').forEach(b=>b.classList.toggle('on',b.dataset.cat===c));draw(c)};
+    f.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){set(b.dataset.cat);history.replaceState(null,'',b.dataset.cat==='all'?location.pathname:'#'+b.dataset.cat)}});
+    set(cat);
+  }
+
+  // product page: product.html?id=...
+  const pv=$('product');
+  if(pv){
+    const id=new URLSearchParams(location.search).get('id'),p=byId[id];
+    if(!p||p.hidden){pv.innerHTML='<div class="locked"><h2 class="x3s">FIGURE NOT FOUND</h2><p>This figure is not in the shop.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>'}
+    else{
+      const st=style(p.style),catName=(CATS.find(c=>c[0]===p.cat)||['',''])[1];
+      document.title=p.name+' · 3DIVORY';
+      const dim=v=>v?esc(v)+' CM':'—';
+      const desc=L(p,'desc');
+      pv.innerHTML=`<p class="crumb"><a href="shop.html">SHOP</a> <span>/</span> <a href="shop.html#${esc(p.cat)}">${esc(catName)}</a> <span>/</span> ${esc(p.name)}</p>
+      <div class="pd themed" style="${themeVars(st.t)}">
+        <div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div>
+        <div class="pd-info">
+          ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
+          <h1 class="pd-name x3d">${esc(p.name)}</h1>
+          <p class="pd-meta">${esc(L(p,'meta'))}</p>
+          <p class="pd-price x3s">${egp(p.price)}</p>
+          <dl class="stats">
+            <div><dt>HEIGHT</dt><dd>${dim(p.height)}</dd></div>
+            <div><dt>WIDTH</dt><dd>${dim(p.width)}</dd></div>
+            <div><dt>DEPTH</dt><dd>${dim(p.depth)}</dd></div>
+            <div><dt>MATERIAL</dt><dd>${esc(L(p,'material'))||'—'}</dd></div>
+            <div><dt>CATEGORY</dt><dd>${esc(catName)}</dd></div>
+          </dl>
+          ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
+          <div class="buy">
+            <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
+            <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
+          </div>
+          ${SITE.contact&&SITE.contact.whatsapp?`<a class="key wa-order" target="_blank" rel="noopener" href="https://wa.me/${TDX.digits(SITE.contact.whatsapp)}?text=${encodeURIComponent('Hi 3DIVORY! I want to order: '+p.name+' ('+egp(p.price)+')')}">ORDER ON WHATSAPP</a>`:''}
+        </div>
+      </div>
+      <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
+      <div class="grid" id="related">${items.filter(i=>i.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4).map(i=>card(i)).join('')}</div>`;
+      const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
+      let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
+      pv._qty=()=>q;
+    }
+  }
+
+  // policies page from the data
+  const pols=$('pols');
+  if(pols&&SITE.policies){
+    const P=SITE.policies,I={truck:["........","######..","######.#","#######.","########",".#...#.."],swap:["...#....","..######","...#....","....#...","######..","....#..."],coin:[".####.","##..##","#.##.#","#.##.#","##..##",".####."],cube:["..###..",".#####.","#######","#.###.#","#..#..#",".#.#.#.","..###.."],lock:["..##..",".#..#.",".#..#.","######","##.###","######"],star:TDX.G.star,heart:TDX.G.heart};
+    const ic=k=>{const r=I[k]||I.star;return `<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${r.map((row,y)=>[...row].map((c,x)=>c=='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#ffd23f"/>`:'').join('')).join('')}</svg>`};
+    setText('polLead',L(P,'lead'));setText('polUpd',P.updated);
+    pols.innerHTML=(P.sections||[]).map((sec,i)=>`<details class="pol"${i?'':' open'}><summary><span class="pi">${ic(sec.icon)}</span><span class="pt">${esc(L(sec,'title'))}</span><span class="pn">${String(i+1).padStart(2,'0')}</span></summary>
+      <ul>${(sec.items||[]).map(it=>`<li>${esc(TDX.LANG==='ar'&&it.ar?it.ar:it.en)}</li>`).join('')}</ul></details>`).join('');
+  }
+
+  // cart, kept in this browser
+  let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
+  for(const k in cart) if(!byId[k]||byId[k].hidden) delete cart[k];
+  const save=()=>{try{localStorage.setItem('3divory-cart',JSON.stringify(cart))}catch(e){}};
+  const list=$('items'),totalEl=$('total'),countEl=$('count'),checkout=$('checkout');
+  const render=()=>{
+    const ids=Object.keys(cart);
+    countEl.textContent=ids.reduce((s,k)=>s+cart[k],0);
+    totalEl.textContent=egp(ids.reduce((s,k)=>s+cart[k]*byId[k].price,0));
+    checkout.disabled=!ids.length;
+    list.innerHTML=ids.length?ids.map(k=>{const it=byId[k];return `<li><span class="thumb" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></span>
+      <div><h4>${esc(it.name)}</h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
+      :'<li class="empty" style="display:block">YOUR CART IS EMPTY<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
+  };
+  render();
+  const toast=$('toast');let tt;
+  const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.add[data-id]');if(!b||!byId[b.dataset.id])return;
+    const n=b.id==='pdAdd'&&pv&&pv._qty?pv._qty():1;
+    cart[b.dataset.id]=(cart[b.dataset.id]||0)+n;save();render();
+    const lb=b.querySelector('span');b.classList.add('done');lb.textContent='ADDED!';setTimeout(()=>{b.classList.remove('done');lb.textContent='ADD TO CART'},1400);
+    say('+'+n+' '+byId[b.dataset.id].name+' IN YOUR CART');
+  });
+  list.addEventListener('click',e=>{
+    const b=e.target.closest('.q');if(!b)return;
+    const k=b.dataset.id;cart[k]+= +b.dataset.d;if(cart[k]<=0)delete cart[k];save();render();
+  });
+  const open=o=>document.body.classList.toggle('cart-open',o);
+  $('cartBtn').addEventListener('click',()=>open(true));
+  $('cartClose').addEventListener('click',()=>open(false));
+  $('veil').addEventListener('click',()=>open(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+  checkout.addEventListener('click',()=>{location.href='checkout.html'});
+  // shared with the checkout page
+  window.CART={items:()=>Object.keys(cart).filter(k=>byId[k]).map(k=>({p:byId[k],q:cart[k]})),clear:()=>{cart={};save();render()},say};
+
+  // mobile menu
+  const nav=$('nav'),mb=$('menuBtn');
+  mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'CLOSE':'MENU'});
+
+  // background fx on every page
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.stars').forEach(st=>{
+    const fx=document.createElement('div');fx.className='fx';fx.setAttribute('aria-hidden','true');
+    const spr={
+      rocket:['...PP.......','..WWWWWWW...','OYWWWCCWWWP.','YOWWWCCWWWPP','OYWWWWWWWWP.','..WWWWWWW...','...PP.......'],
+      pad:['.VVVVVVVVV.','VVWVVVVVYVV','VWWWVVVPVCV','VVWVVVVVGVV','VVVV...VVVV','.VV.....VV.'],
+      heart:['.PP.PP.','PPWPPPP','PPPPPPP','.PPPPP.','..PPP..','...P...'],
+      star:['...Y...','...Y...','YYYYYYY','.YYYYY.','..YYY..','.YY.YY.','Y.....Y'],
+      planet:['....OOO....','...OYOOO...','CCOOOOOOOCC','.CCCCCCCCC.','...OOOOO...','....OOO....'],
+      stick:['..RRR..','.RRWRR.','..RRR..','...K...','...K...','.VVVVV.','VVYVVVV','VVVVVVV'],
+      saucer:ufoPx,
+      jelly:['..GGGGG..','.GGGGGGG.','GGWKGWKGG','GGGGGGGGG','.G.G.G.G.']
+    };
+    // sprite, top %, width px, seconds to cross, direction (1 = to the right), start offset
+    const fly=[['rocket',14,70,16,1,0],['saucer',30,64,24,-1,.4],['pad',52,56,30,1,.6],['heart',70,30,20,-1,.2],
+      ['star',8,28,26,-1,.75],['planet',44,74,40,1,.15],['stick',82,34,28,1,.45],['jelly',62,44,22,-1,.85],['rocket',90,52,19,-1,.55]];
+    fx.innerHTML=fly.map(([k,y,w,t,d,o])=>{const r=spr[k];return `<div class="flyer${d<0?' left':''}" style="top:${y}%;--t:${t}s;animation-delay:${-o*t}s"><div class="wob" style="--w:${w}px;animation-duration:${1.4+o*2}s"><svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${px(r)}</svg></div></div>`}).join('')
+      +[[70,8,7,0],[40,4,9,3],[95,30,11,6]].map(([x,y,t,dl])=>`<span class="shoot" style="left:${x}%;top:${y}%;--t:${t}s;--dl:${dl}s"></span>`).join('');
+    st.after(fx);
+  });
+
+  // arena: random mini games under the page (a fight or a space battle)
+  const arena=$('arena');
+  if(arena){
+    const sw=(rows,m)=>rows.map(r=>r.replace(/[A-Z]/g,c=>m[c]||c));
+    const F={
+      idle:['....KKK.....','...KSSSR....','...SSKSRR...','...SSSS.....','..EEWWEE....','.EEEWWEEEE..','.S.EEEE..SS.','...EEEE.....','...RRRR.....','...EE.EE....','..EE...EE...','..EE...EE...','.KK....KK...'],
+      punch:['....KKK.....','...KSSSR....','...SSKSRR...','...SSSS.....','..EEWWEE....','.EEEWWEEEESS','.S.EEEE..SS.','...EEEE.....','...RRRR.....','...EE.EE....','..EE...EE...','..EE...EE...','.KK....KK...'],
+      kick:['...KKK......','..KSSSR.....','..SSKSRR....','..SSSS......','.EEWWEE.....','EEEWWEEE....','S.EEEE.S....','..EEEE......','..RRRR......','..EE.EEEEEKK','.EE.........','.EE.........','KK..........']
+    };
+    const bMap={E:'P',R:'C',K:'V'};
+    const frame=(who,f)=>px(who==='b'?sw(F[f],bMap):F[f]);
+    const runA=['..PPP...','.PPPPP..','..SSK...','..SSS...','.GGGGG..','S.GGG.S.','..GGG...','.G...G..','KK...KK.'];
+    const runB=['..PPP...','.PPPPP..','..SSK...','..SSS...','.GGGGG..','.SGGGS..','..GGG...','..G.G...','..KKKK..'];
+    const blob=['..PPPP..','.PPPPPP.','PPWKPWKP','PPPPPPPP','PPPPPPPP','.P.PP.P.'];
+    const ship=['.....W.....','....CCC....','....CWC....','...CCCCC...','.P.CCCCC.P.','.PCCCVCCCP.','PPCCVVVCCPP','P..YY.YY..P','...O...O...'];
+    const alienKinds=[
+      ['..PPPPP..','.PPPPPPP.','PPWKPWKPP','PPPPPPPPP','.P.P.P.P.'],
+      ['...LLL...','..LKLKL..','PPPPPPPPP','.Y.Y.Y.Y.','..PPPPP..'],
+      ['...PPP...','..PWWWP..','.PPWKWPP.','PPPPPPPPP','.P..P..P.']
+    ];
+    const tints=['P','G','C','O','Y','R'];
+    const boom=['Y..O..Y','.Y.O.Y.','..OYO..','OOYWYOO','..OYO..','.Y.O.Y.','Y..O..Y'];
+    const vb=r=>`viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges"`;
+    const art=r=>`<svg ${vb(r)}>${px(r)}</svg>`;
+    arena.setAttribute('aria-hidden','true');
+    arena.innerHTML=`<div class="hpbar so-fight"><span class="pl">P1<b> KAI</b></span><div class="hp"><i id="hpA"></i></div><span class="vs x3s">VS</span><div class="hp r"><i id="hpB"></i></div><span class="pl"><b>RIKA </b>P2</span></div>
+      <div class="hpbar so-space"><span class="pl">SCORE</span><span class="score x3s" id="score">000000</span><span class="pl">STAGE <span id="stage">1</span></span></div>
+      <div class="callout x3d" id="call"></div>
+      ${[12,16,20,62,66,70].map(x=>`<span class="coin" style="left:${x}%"></span>`).join('')}
+      <div class="runner"><div class="jump">${art(runA)}${art(runB)}</div></div>
+      <div class="blob">${art(blob)}</div>
+      <div class="ring so-fight"><div class="fighter a" id="fA"><div class="flip"><svg ${vb(F.idle)}>${frame('a','idle')}</svg></div></div>
+        <span class="spark" id="spark">POW!</span>
+        <div class="fighter b" id="fB"><div class="flip"><svg ${vb(F.idle)}>${frame('b','idle')}</svg></div></div></div>
+      <div class="space so-space" id="space"><div class="ship" id="ship">${art(ship)}</div></div>`;
+    const fA=$('fA'),fB=$('fB'),call=$('call'),spark=$('spark'),bar={a:$('hpA'),b:$('hpB')},space=$('space'),shipEl=$('ship'),scoreEl=$('score');
+    const fig={a:fA,b:fB},hp={a:100,b:100};
+    const setF=(w,f)=>fig[w].querySelector('svg').innerHTML=frame(w,f);
+    const replay=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+    const shout=t=>{call.textContent=t;replay(call,'show')};
+    let timers=[],busy=true,scene=null,round=1,stage=0,score=0,kills=0;
+    const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+    const next=()=>{
+      timers.forEach(clearTimeout);timers=[];
+      scene=scene===null?(Math.random()<.5?'fight':'space'):(Math.random()<.7?(scene==='fight'?'space':'fight'):scene);
+      arena.dataset.scene=scene;busy=true;
+      if(scene==='fight'){
+        hp.a=hp.b=100;bar.a.style.width=bar.b.style.width='100%';
+        for(const w of 'ab'){fig[w].className='fighter '+w;setF(w,'idle')}
+        shout('ROUND '+round);later(()=>shout('FIGHT!'),1500);later(()=>busy=false,2600);
+      }else{
+        stage++;kills=0;$('stage').textContent=stage;
+        space.querySelectorAll('.alien,.laser').forEach(e=>e.remove());
+        for(let i=0;i<3;i++)spawn();
+        shout('STAGE '+stage);later(()=>busy=false,1500);
+      }
+    };
+    // fight
+    const words=['POW!','BAM!','WHAM!','KAPOW!','HIT!'];
+    const fightTick=()=>{
+      const w=Math.random()<.5?'a':'b',o=w==='a'?'b':'a',move=Math.random()<.55?'punch':'kick';
+      setF(w,move);fig[w].classList.add('atk');
+      later(()=>{fig[o].classList.add('hit');spark.textContent=words[Math.random()*words.length|0];replay(spark,'show');
+        hp[o]=Math.max(0,hp[o]-(move==='kick'?16:11)-(Math.random()*6|0));bar[o].style.width=hp[o]+'%'},140);
+      later(()=>{setF(w,'idle');fig[w].classList.remove('atk');fig[o].classList.remove('hit');
+        if(hp[o]<=0){busy=true;fig[o].classList.add('ko');fig[w].classList.add('win');shout('K.O.!');
+          later(()=>shout((w==='a'?'KAI':'RIKA')+' WINS'),1500);round++;later(next,3600)}},420);
+    };
+    // space battle
+    function spawn(){
+      const k=alienKinds[Math.random()*alienKinds.length|0],t=tints[Math.random()*tints.length|0];
+      const el=document.createElement('div');el.className='alien';
+      el.style.left=(10+Math.random()*80)+'%';el.style.top=(8+Math.random()*70)+'px';el.style.animationDuration=(1.2+Math.random())+'s';
+      el.innerHTML=art(sw(k,{P:t}));space.appendChild(el);
+    }
+    const spaceTick=()=>{
+      const al=[...space.querySelectorAll('.alien:not(.boom)')];if(!al.length)return;
+      const tgt=al[Math.random()*al.length|0],x=tgt.style.left;
+      shipEl.style.left=x;
+      later(()=>{
+        const L=document.createElement('div');L.className='laser';L.style.left=x;space.appendChild(L);
+        const goal=space.clientHeight-tgt.offsetTop-tgt.offsetHeight/2;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>L.style.bottom=goal+'px'));
+        later(()=>{L.remove();tgt.classList.add('boom');tgt.innerHTML=art(boom);
+          score+=100;scoreEl.textContent=String(score).padStart(6,'0');kills++;
+          later(()=>tgt.remove(),450);
+          if(kills>=8){busy=true;later(()=>shout('STAGE CLEAR!'),300);later(next,2800)}else later(spawn,700);
+        },260);
+      },320);
+    };
+    if(calm){arena.dataset.scene='fight'}
+    else{next();setInterval(()=>{if(busy||document.hidden)return;scene==='fight'?fightTick():spaceTick()},800)}
+  }
+}

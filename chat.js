@@ -1,0 +1,249 @@
+// Help chat. Typed messages are answered by an AI that knows only this shop's facts (from data.js);
+// the quick buttons, and any time no AI is available, use the short written answers in data.js ("chat").
+{
+  const SITE = window.SITE || TDX.load(), esc = TDX.esc;
+  const CH = SITE.chat || (window.SITE_DEFAULT && window.SITE_DEFAULT.chat) || {};
+  const UI_AR = TDX.LANG === 'ar';
+  const isAr = s => /[ء-ي]/.test(s);
+  const norm = s => String(s || '').toLowerCase()
+    .replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^a-z0-9ء-ي]+/g, ' ').trim();
+
+  // ---------- understanding the question ----------
+  const W = {
+    ship: ['ship', 'shipping', 'shipment', 'delivery', 'deliver', 'courier', 'شحن', 'الشحن', 'شحنه', 'توصيل', 'التوصيل', 'مندوب', 'shahn', 'tawsil', 'tawseel'],
+    time: ['when', 'how long', 'time', 'days', 'arrive', 'eta', 'امتي', 'امتا', 'هيوصل', 'يوصل', 'توصل', 'يوصلني', 'وصول', 'مده', 'وقت', 'كام يوم', 'ايام', 'emta', 'imta'],
+    money: ['price', 'cost', 'fee', 'fees', 'how much', 'charge', 'بكام', 'كام', 'سعر', 'مصاريف', 'تكلفه', 'فلوس', 'تمن', 'bkam', 'b kam'],
+    place: ['cairo', 'giza', 'alex', 'alexandria', 'governorate', 'city', 'القاهره', 'قاهره', 'الجيزه', 'جيزه', 'اسكندريه', 'الاسكندريه', 'محافظه', 'محافظات', 'الصعيد', 'المنصوره', 'طنطا', 'اسيوط', 'بورسعيد', 'السويس', 'الاسماعيليه'],
+    order: ['order', 'my order', 'track', 'tracking', 'status', 'طلبي', 'الطلب', 'طلب', 'اوردر', 'الاوردر', 'اوردري'],
+    returns: ['return', 'refund', 'exchange', 'damaged', 'broken', 'cracked', 'money back', 'replace', 'استرجاع', 'استرداد', 'ارجاع', 'ارجع', 'مرتجع', 'استبدال', 'ابدل', 'كسر', 'مكسور', 'اتكسر', 'بايظ', 'تالف', 'raga3', 'rag3'],
+    payment: ['pay', 'payment', 'cash', 'card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم'],
+    printing: ['print', 'printed', 'printing', 'material', 'colour', 'color', 'size', 'plastic', 'quality', 'طباعه', 'مطبوع', 'خامه', 'لون', 'الوان', 'مقاس', 'حجم', 'بلاستيك', 'جوده'],
+    privacy: ['privacy', 'private', 'personal', 'my data', 'information', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي'],
+    contact: ['contact', 'phone', 'call', 'number', 'whatsapp', 'email', 'mail', 'instagram', 'facebook', 'tiktok', 'social', 'talk', 'address', 'location', 'hours', 'open', 'تواصل', 'اتواصل', 'رقم', 'تليفون', 'موبايل', 'اكلم', 'اكلمكم', 'كلموني', 'واتس', 'واتساب', 'ايميل', 'انستجرام', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'سوشيال', 'عنوان', 'مكان', 'مواعيد', 'بتفتحوا'],
+    hello: ['hi', 'hello', 'hey', 'salam', 'اهلا', 'السلام', 'سلام', 'هاي', 'مرحبا', 'صباح', 'مساء'],
+    thanks: ['thanks', 'thank you', 'thx', 'شكرا', 'متشكر', 'تسلم', 'ميرسي'],
+    prices: ['prices', 'price list', 'catalog', 'figure', 'figures', 'products', 'buy', 'اسعار', 'منتجات', 'مجسم', 'مجسمات', 'فيجر', 'فيجرز', 'كاركتر', 'كاركترز', 'اشتري', 'تماثيل']
+  };
+  // close spelling counts too: one letter off for short words, two for long ones
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c } return p[b.length] };
+  const hits = (text, toks, words) => words.reduce((n, w) => { const k = norm(w);
+    if (k.includes(' ') || k.length < 4) return n + (text.includes(' ' + k + ' ') ? 1 : 0);
+    return n + (text.includes(' ' + k) || toks.some(t => t.length >= 4 && lev(t, k) <= (k.length >= 7 ? 2 : 1)) ? 1 : 0) }, 0);
+
+  const ALIAS = { batman: ['باتمان', 'بات مان'], batnoir: ['باتمان نوار', 'نوار'], spiderman: ['سوبيريور', 'سبايدر', 'سبيدر'], symbiote: ['فينوم', 'سبايدر', 'سبيدر'],
+    stand: ['ستاند', 'سماعه', 'سبايدر', 'سبيدر'], sonic: ['سونيك'], vaultboy: ['فولت', 'فول اوت'], scooby: ['سكوبي'], stitch: ['ستيتش', 'ستتش'], groot: ['جروت', 'غروت'],
+    titans: ['تايتن', 'تيتان', 'العمالقه'], kitty: ['كيتي'], dragon: ['تنين', 'دراجون'], chess: ['شطرنج'], car: ['عربيه', 'سياره'], vw: ['فولكس'] };
+  const products = () => (SITE.products || []).filter(p => !p.hidden);
+  const findProducts = (text, toks) => {
+    const sc = products().map(p => {
+      if ((ALIAS[p.id] || []).some(a => text.includes(' ' + norm(a)))) return { p, s: 1 };
+      const nt = norm(p.name).split(' ').filter(t => t.length > 2 && !['set', 'the', 'model', 'hello'].includes(t));
+      const h = nt.filter(t => text.includes(' ' + t) || toks.some(x => x.length >= 5 && lev(x, t) <= 1)).length;
+      return { p, s: nt.length ? h / nt.length : 0 };
+    }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+    return sc.length ? sc.filter(x => x.s >= sc[0].s * 0.7).slice(0, 3).map(x => x.p) : [];
+  };
+
+  // which answers fit this message, best first (at most two)
+  function topics(q) {
+    // "how many days" is about time, not money; Arabic words also count without ال / وال / بال in front
+    const base = norm(q).replace(/(^| )كام (يوم|ايام|ساعه)( |$)/g, '$1مده$3').split(' ');
+    const toks = [...new Set(base.flatMap(t => [t, t.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/, '')]))];
+    const text = ' ' + toks.join(' ') + ' ';
+    const n = {}; for (const k in W) n[k] = hits(text, toks, W[k]);
+    const prods = findProducts(text, toks), out = [];
+    const ship = n.ship || n.place;
+    const where = / فين | where | status | track/.test(text);
+    if (n.order && (n.time || where || !ship)) out.push('order');
+    if (ship && (n.money || n.place)) out.push('fees');
+    if (ship && n.time && !out.includes('order')) out.push('delivery');
+    if (ship && !n.money && !n.time && !n.place && !n.order) out.push('delivery', 'fees');
+    if (prods.length) out.push('product');
+    out.push(...['returns', 'payment', 'printing', 'privacy', 'contact'].filter(k => n[k]).sort((a, b) => n[b] - n[a]));
+    if (!out.length && (n.prices || n.money)) out.push('prices');
+    if (!out.length && n.time) out.push('delivery');
+    if (!out.length && n.thanks) out.push('thanks');
+    if (!out.length && n.hello) out.push('hello');
+    return { list: [...new Set(out)].slice(0, 2), prods };
+  }
+
+  // ---------- writing the answer (short, from data.js only) ----------
+  const T = (o, lang) => o ? (lang === 'ar' && o.ar ? o.ar : o.en || '') : '';
+  const L = (ar, en, lang) => lang === 'ar' ? ar : en;
+  const money = (v, lang) => { const s = typeof v === 'number' ? v.toLocaleString('en-US') : String(v); return lang === 'ar' ? s + ' ج.م' : 'EGP ' + s };
+  const btn = (href, label, cls = '') => `<a class="ch-btn ${cls}" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(label)}</a>`;
+  const C = SITE.contact || {};
+  const wa = C.whatsapp ? 'https://wa.me/' + String(C.whatsapp).replace(/\D/g, '') : '';
+  const waBtn = lang => wa ? btn(wa, L('كلمنا على واتساب', 'Chat on WhatsApp', lang), 'wa') : '';
+  const more = lang => btn('policies.html', L('التفاصيل كاملة', 'Full details', lang), 'ghost');
+  const p = s => `<p>${esc(s)}</p>`;
+  const SOCIAL = { ig: 'Instagram', tt: 'TikTok', xx: 'X', fb: 'Facebook', yt: 'YouTube', sc: 'Snapchat', web: 'Website' };
+
+  const build = {
+    delivery: lang => p(T(CH.delivery, lang)),
+    fees: lang => `<p class="ch-t">${esc(T(CH.fees, lang))}</p><table class="ch-fees">${((CH.fees || {}).rows || []).map(r => `<tr><td>${esc(T(r, lang))}</td><td>${esc(money(r.fee, lang))}</td></tr>`).join('')}</table>`,
+    order: lang => p(T(CH.order, lang)),
+    returns: lang => p(T(CH.returns, lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>`,
+    payment: lang => p(T(CH.payment, lang)),
+    printing: lang => p(T(CH.printing, lang)),
+    privacy: lang => p(T(CH.privacy, lang)) + `<div class="ch-acts">${more(lang)}</div>`,
+    contact: lang => {
+      const soc = (C.socials || []).filter(s => s.show !== false && /^https?:/.test(s.url || '') && s.k !== 'wa').map(s => btn(s.url, SOCIAL[s.k] || s.name, 'ghost'));
+      const hrs = [lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2].filter(Boolean).join('، ');
+      return p(T(CH.contact, lang)) + `<div class="ch-acts">${waBtn(lang)}${C.phone ? btn('tel:' + C.phone.replace(/[^\d+]/g, ''), C.phone, 'ghost') : ''}${soc.join('')}</div>`
+        + (hrs ? `<p class="ch-sub">${esc(L('مواعيدنا: ', 'Open: ', lang) + hrs)}</p>` : '');
+    },
+    product: (lang, prods) => prods.map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('شوفه', 'View', lang), 'ghost')}</div>`).join(''),
+    prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
+      return p(L(`أسعار الفيجرز بتبدأ من ${money(min, 'ar')}. اكتبلي اسم الكاركتر وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل الفيجرز', 'See all figures', lang), 'ghost')}</div>` },
+    hello: lang => p(T(CH.hello, lang)),
+    thanks: lang => p(T(CH.thanks, lang)),
+    unsure: lang => p(T(CH.unsure, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`
+  };
+  function answer(q, forced) {
+    const lang = forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en'));
+    const { list, prods } = forced ? { list: [forced], prods: [] } : topics(q);
+    const parts = (list.length ? list : ['unsure']).map(k => build[k](lang, prods));
+    return { html: parts.join('<hr>'), unsure: !list.length, lang };
+  }
+
+  // ---------- the chat box ----------
+  const ui = (ar, en) => UI_AR ? ar : en;
+  const CHIPS = [['delivery', ui('التوصيل امتى؟', 'Delivery time')], ['fees', ui('مصاريف الشحن', 'Shipping cost')], ['order', ui('طلبي فين؟', 'Where is my order?')],
+    ['returns', ui('الاسترجاع', 'Returns')], ['payment', ui('طرق الدفع', 'Payment')], ['prices', ui('الأسعار', 'Prices')], ['contact', ui('كلمنا', 'Contact us')]];
+  const ICON = '<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1H1zM0 1h1v4H0zM8 1h1v4H8zM1 5h3v1H1zM5 5h3v1H5zM2 6h1v2H2zM2 2h1v1H2zM4 2h1v1H4zM6 2h1v1H6z"/></svg>';
+  const box = document.createElement('div');
+  box.className = 'chat';
+  box.innerHTML = `<button class="ch-fab" type="button" aria-expanded="false" aria-controls="chPanel">${ICON}<span>${ui('مساعدة', 'HELP')}</span></button>
+  <section class="ch-panel" id="chPanel" role="dialog" aria-label="${ui('مساعدة 3DIVORY', '3DIVORY help')}" hidden>
+    <header class="ch-head"><span class="ch-av">${ICON}</span>
+      <span class="ch-ttl"><b>PIXEL</b><small>${ui('مساعد 3DIVORY · أونلاين', '3DIVORY helper · online')}</small></span><button class="ch-x" type="button" aria-label="${ui('إغلاق', 'Close')}">✕</button></header>
+    <div class="ch-log" aria-live="polite"></div>
+    <div class="ch-chips">${CHIPS.map(([k, l]) => `<button type="button" data-t="${k}">${l}</button>`).join('')}</div>
+    <form class="ch-form"><input name="q" autocomplete="off" maxlength="300" placeholder="${ui('اكتب سؤالك هنا...', 'Type your question...')}" aria-label="${ui('سؤالك', 'Your question')}"><button type="submit" aria-label="${ui('ابعت', 'Send')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5l2.6 7.1L14 12l-8.4 1.4z"/></svg></button></form>
+  </section>`;
+  document.body.appendChild(box);
+  const fab = box.querySelector('.ch-fab'), panel = box.querySelector('.ch-panel'), log = box.querySelector('.ch-log'), form = box.querySelector('.ch-form'), input = form.q, chips = box.querySelector('.ch-chips');
+  const add = (html, who, lang) => { const m = document.createElement('div'); m.className = 'ch-msg ' + who; m.innerHTML = html; if (lang) m.dir = lang === 'ar' ? 'rtl' : 'ltr'; log.appendChild(m); log.scrollTop = log.scrollHeight; return m };
+  // ---------- AI replies ----------
+  // Free-form messages go to an AI that only knows this shop (chat-brain.js, facts from data.js).
+  // Where no AI is available (or it fails), the topic answers above are used instead.
+  let aiP = null;
+  const getAI = () => aiP || (aiP = (async () => {
+    if (window.claude && window.claude.use) {           // the Claude preview page
+      const s = await Promise.race([window.claude.use('sample'), new Promise(r => setTimeout(() => r(null), 10000))]);
+      if (s) return (msgs, onText) => s([{ role: 'user', content: TDXBrain.system(SITE) + '\n\n--- The chat starts now. Customer: ' + msgs[0].content }, ...msgs.slice(1)],
+        { onText: ({ text }) => onText(text), modelTier: 'quick', cache: false }).then(r => r.text);
+    }
+    if (/^https?:$/.test(location.protocol)) return async msgs => {  // the shop's own AI on Cloudflare (worker.mjs)
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
+      if (!r.ok) throw new Error('chat ' + r.status); return (await r.json()).text;
+    };
+    return null;
+  })());
+  const history = [];
+  const TAG = /\[(wa|form|shop|policies|fees|p:[a-z0-9_-]+)\]/gi;
+  const clean = s => s.replace(TAG, '').replace(/\[[^\]\n]{0,20}$/, '').replace(/\*\*/g, '').trim();
+  function render(text, lang, el) {
+    const body = clean(text).split(/\n+/).filter(Boolean).map(x => p(x)).join('');
+    const tags = [...new Set([...text.matchAll(TAG)].map(m => m[1].toLowerCase()))];
+    const acts = [], extra = [];
+    for (const g of tags) {
+      if (g === 'wa') acts.push(waBtn(lang));
+      else if (g === 'form') acts.push(btn('contact.html?about=problem#msgForm', L('ابعت طلبك من هنا', 'Send a request', lang), 'ghost'));
+      else if (g === 'shop') acts.push(btn('shop.html', L('شوف كل الفيجرز', 'See all figures', lang), 'ghost'));
+      else if (g === 'policies') acts.push(more(lang));
+      else if (g === 'fees') extra.push(build.fees(lang));
+      else { const x = products().find(y => y.id === g.slice(2)); if (x) extra.push(build.product(lang, [x])) }
+    }
+    el.innerHTML = body + extra.join('') + (acts.length ? `<div class="ch-acts">${acts.join('')}</div>` : '');
+    log.scrollTop = log.scrollHeight;
+  }
+  async function askAI(q, lang) {
+    const ai = await getAI(); if (!ai) return false;
+    history.push({ role: 'user', content: q });
+    const msgs = history.slice(-11); if (msgs[0].role !== 'user') msgs.shift();
+    let el = null;
+    const show = t => { if (!clean(t)) return; if (!el) { dots.remove(); el = add('', 'bot', lang) } render(t, lang, el) };
+    let dots = add('<i></i><i></i><i></i>', 'bot typing');
+    try {
+      const text = await ai(msgs, show);
+      if (!clean(text || '')) throw new Error('empty');
+      show(text); history.push({ role: 'assistant', content: text }); return true;
+    } catch (e) {
+      history.pop(); dots.remove(); if (el) el.remove();
+      if (e && e.code === 'not_granted') aiP = Promise.resolve(null);
+      return false;
+    }
+  }
+  // ---------- order tracking: "where is my order?" -> order number -> its latest status ----------
+  const TR = CH.track || {};
+  // the Claude preview and the GitHub test link have no server behind them
+  const TEST_COPY = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
+  let waitingForNo = false;
+  const digitsEn = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  function orderNo(q) {                                  // 3DV-261208-1234, also typed loosely: "3dv 261208 1234", "2612081234"
+    const s = digitsEn(q), m = s.match(/3\s*d\s*v\W*(\d{6})\W*(\d{4})/i) || (waitingForNo || /order|طلب|اوردر|أوردر/i.test(s) ? s.match(/(?:^|\D)(\d{6})\W?(\d{4})(?!\d)/) : null);
+    return m ? `3DV-${m[1]}-${m[2]}` : '';
+  }
+  async function lookUp(no) {
+    try {
+      const r = await fetch('/api/track?no=' + encodeURIComponent(no)), isJson = /json/.test(r.headers.get('content-type') || '');
+      if (r.ok && isJson) return (await r.json()).order;
+      if (r.status === 404 && isJson) return null;
+    } catch (e) {}
+    if (TEST_COPY) {                                     // test copies have no server: look in this browser's own orders
+      try { const h = JSON.parse(localStorage.getItem('3divory-orders') || '[]').find(x => x.no === no); return h ? { no, status: 'new', date: h.date } : null } catch (e) {}
+    }
+    throw new Error('no server');
+  }
+  const day = (s, lang) => { try { return new Date(s).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long' }) } catch (e) { return '' } };
+  async function track(no, lang) {
+    const dots = add('<i></i><i></i><i></i>', 'bot typing');
+    let html;
+    try {
+      const o = await lookUp(no);
+      if (!o) html = p(T(TR.notfound, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`;
+      else {
+        const last = (o.history && o.history[o.history.length - 1]) || { date: o.date };
+        html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order ', lang) + o.no)}</p>` + p(T(TR[o.status] || TR.new, lang))
+          + `<p class="ch-sub">${esc(L('آخر تحديث: ', 'Last update: ', lang) + day(last.date, lang))}</p>`
+          + (o.status === 'cancelled' ? `<div class="ch-acts">${waBtn(lang)}</div>` : '');
+      }
+      waitingForNo = !o;
+    } catch (e) { html = p(T(TR.error, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`; waitingForNo = false }
+    await new Promise(r => setTimeout(r, 400)); dots.remove(); add(html, 'bot', lang);
+  }
+
+  let busy = false, lastLang = '';
+  const ask = async (q, topic) => {
+    if (busy) return; busy = true;
+    const lang = lastLang = isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (lastLang || (UI_AR ? 'ar' : 'en'));
+    add(esc(q), 'me', lang);
+    const no = !topic && orderNo(q);
+    const askingForOrder = topic === 'order' || (!topic && !no && topics(q).list[0] === 'order');
+    if (no) await track(no, lang);
+    else if (askingForOrder) {                          // ask for the order number first
+      waitingForNo = true;
+      const dots = add('<i></i><i></i><i></i>', 'bot typing');
+      await new Promise(r => setTimeout(r, 450)); dots.remove(); add(build.order(topic ? (UI_AR ? 'ar' : 'en') : lang), 'bot', lang);
+    }
+    else if (topic || !(await askAI(q, lang))) {        // quick buttons, or no AI: the written answers
+      const dots = add('<i></i><i></i><i></i>', 'bot typing');
+      await new Promise(r => setTimeout(r, 550)); dots.remove(); const a = answer(q, topic); add(a.html, 'bot', a.lang);
+    }
+    busy = false;
+  };
+  let started = false;
+  const open = o => { panel.hidden = !o; fab.setAttribute('aria-expanded', o); box.classList.toggle('open', o);
+    if (o && !started) { started = true; const lg = UI_AR ? 'ar' : 'en', w = CH.welcome; add(w ? `<p class="ch-hi">${esc(T(w.title, lg))}</p>` + p(T(w, lg)) : build.hello(lg), 'bot', lg) }
+    if (o) input.focus(); else fab.focus() };
+  fab.addEventListener('click', () => open(panel.hidden));
+  box.querySelector('.ch-x').addEventListener('click', () => open(false));
+  chips.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) ask(b.textContent, b.dataset.t) });
+  form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = ''; ask(q) });
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') open(false) });
+  window.TDXChat = { answer, topics };
+}
