@@ -918,3 +918,7 @@ html[lang=ar] .rel b{direction:ltr;text-align:right}
 /* you may also like: every figure, 5 per row (3 on phones) */
 #related.rel-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 @media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+
+/* you may also like: 3 picks */
+#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:760px}
+@media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:none}}

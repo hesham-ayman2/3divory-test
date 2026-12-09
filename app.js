@@ -64,7 +64,7 @@
       </div>
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
       <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
-      <div class="rel-grid" id="related">${items.filter(i=>i.id!==p.id&&!i.soldOut).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.img||i.thumb)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></span><span class="rel-t"><b>${esc(i.name)}</b><em>${egp(i.price)}</em></span></a>`).join('')}</div>`;
+      <div class="rel-grid" id="related">${(()=>{const pool=items.filter(i=>i.id!==p.id&&!i.soldOut),k=Math.max(0,items.findIndex(i=>i.id===p.id)),rot=a=>a.length?a.slice(k%a.length).concat(a.slice(0,k%a.length)):a;return rot(pool.filter(i=>i.cat===p.cat)).concat(rot(pool.filter(i=>i.cat!==p.cat))).slice(0,3)})().map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.img||i.thumb)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></span><span class="rel-t"><b>${esc(i.name)}</b><em>${egp(i.price)}</em></span></a>`).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
       let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
       pv._qty=()=>q;
