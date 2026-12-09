@@ -60,7 +60,7 @@
       'To ask us to delete your details, contact us at [email or phone].':'لو عايز نمسح بياناتك، كلمنا على [الإيميل أو التليفون].',
       'LAST UPDATED: [DD / MM / 2026]':'آخر تحديث: [DD / MM / 2026]',
       // product page
-      'HEIGHT':'الطول','WIDTH':'العرض','DEPTH':'العمق','MATERIAL':'الخامة','CATEGORY':'القسم',"MORE YOU WILL LOVE":'قد يعجبك أيضًا',
+      'HEIGHT':'الطول','WIDTH':'العرض','DEPTH':'العمق','MATERIAL':'الخامة','CATEGORY':'القسم',"YOU MAY ALSO LIKE":'قد يعجبك أيضًا',
       "FIGURE NOT FOUND":'المجسم مش موجود','This figure is not in the shop.':'المجسم ده مش موجود في المتجر.',
       "BACK TO SHOP":'ارجع للمتجر','GAME OVER: 404':'جيم أوفر: 404',"This page does not exist. Press start to go back to the shop.":'الصفحة دي مش موجودة.',"NO FIGURES HERE YET":'لسه مفيش مجسمات هنا','SALE':'خصم',"LIMITED":'كمية محدودة',
       // checkout

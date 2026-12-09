@@ -903,3 +903,14 @@ html[lang=ar] :is(.info .meta,.pd-meta,.ci-m){unicode-bidi:plaintext;text-align:
 .pd .pd-pic.card{box-shadow:6px 6px 0 var(--s1)}
 .pd-info .pd-series{margin-top:0}
 @media(max-width:860px){.pd{grid-template-columns:1fr;gap:22px}.pd-stage{max-width:min(360px,100%)}}
+
+/* you may also like: clean, sharp tiles */
+.rel{gap:0;padding:0;background:#160a33;border:2px solid var(--v);box-shadow:4px 4px 0 var(--p);overflow:hidden}
+.rel:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--y);border-color:var(--y)}
+.rel-pic{aspect-ratio:4/5;background:#f2f2f4}
+.rel-pic img{image-rendering:auto;object-fit:cover;transition:transform .35s ease}
+.rel:hover .rel-pic img{transform:scale(1.05)}
+.rel-t{display:flex;flex-direction:column;gap:7px;padding:10px 10px 12px;border-top:2px solid var(--v)}
+.rel b{font-size:9px}
+.rel em{font-size:9px}
+html[lang=ar] .rel b{direction:ltr;text-align:right}
