@@ -96,9 +96,10 @@
       const local=no=>({no,date:d.toISOString(),status:first,history:[{status:first,date:d.toISOString()}],pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
       const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
       // test copies only: keep the whole order on this device, so the orders page has something to show
-      const testOrder=o=>{testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
+      const testOrder=o=>{pinging=testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
       // the GitHub test link only: there is no server to send the phone notification, so the page sends it (to a test channel)
-      const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return;try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:'3divory-test-gd3o50iu',priority:4,tags:['package'],
+      let pinging=null;
+      const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return null;try{return fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:'3divory-test-gd3o50iu',priority:4,tags:['package'],
         click:location.href.replace(/[^/]*$/,'orders.html'),title:`TEST · New order #${o.no} · EGP ${o.total}`+(o.status==='pending'?' · waiting for InstaPay':''),message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
@@ -106,7 +107,9 @@
       if(state.pay==='instapay'){                       // straight to WhatsApp to send the transfer screenshot
         const w=WA?window.open('about:blank','_blank'):null; // open it now (phones block it later), point it at WhatsApp once we have the number
         const btn=f.querySelector('[type=submit]');btn.disabled=true;
-        save().then(o=>o.no).catch(()=>{const no=localNo();if(preview)testOrder(local(no));return no}).then(no=>{
+        save().then(o=>o.no).catch(()=>{const no=localNo();if(preview)testOrder(local(no));return no})
+        .then(no=>Promise.race([pinging||0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>no))   // test link: let the notification go out before WhatsApp takes over
+        .then(no=>{
         if(w){try{w.opener=null;w.location.href=url(no)}catch(err){}}
         remember(local(no));CART.clear();
         root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p>
