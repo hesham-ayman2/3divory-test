@@ -17,12 +17,31 @@
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j });
   const testAll = () => { try { return JSON.parse(localStorage.getItem('3divory-test-orders') || '[]') } catch (e) { return [] } };
   const testSave = a => { try { localStorage.setItem('3divory-test-orders', JSON.stringify(a)) } catch (e) {} };
+  // GitHub test link: orders placed on any phone (number, figures and total only: no name, phone or address) (or in Safari while this is the home-screen app) are pulled from a quiet
+  // ntfy test channel (kept there about 12 hours), then kept on this device. Orders from before DELETE ALL are skipped.
+  const DATA_TOPIC = '3divory-test-gd3o50iu-data', WIPED_KEY = '3divory-test-wiped';
+  let pulledAt = 0;
+  const pull = async force => {
+    if (!/\.github\.io$/.test(location.hostname) || (!force && Date.now() - pulledAt < 10000)) return;
+    pulledAt = Date.now();
+    try {
+      const txt = await (await fetch(`https://ntfy.sh/${DATA_TOPIC}/json?poll=1&since=24h`, { cache: 'no-store' })).text();
+      const wiped = localStorage.getItem(WIPED_KEY) || '', a = testAll(), have = new Set(a.map(o => o.no));
+      let added = 0;
+      for (const line of txt.split('\n')) {
+        let o; try { const m = JSON.parse(line); if (m.event !== 'message') continue; o = JSON.parse(m.message) } catch (e) { continue }
+        if (!o || !/^\d{1,7}$/.test(o.no) || have.has(o.no) || String(o.date) <= wiped) continue;
+        a.push(o); have.add(o.no); added++;
+      }
+      if (added) testSave(a.sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 300));
+    } catch (e) {}
+  };
   const TG_KEY = '3divory-tg-test';
   const tgLocal = () => { try { return JSON.parse(localStorage.getItem(TG_KEY) || 'null') || {} } catch (e) { return {} } };
   const adminUrl = () => location.href.replace(/[?#].*$/, '');
   const src = TEST ? {
-    list: async () => ({ orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' }),
-    get: async no => ({ order: testAll().find(o => o.no === no) }),
+    list: async force => { await pull(force); return { orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' } },
+    get: async no => { if (!testAll().some(o => o.no === no)) await pull(true); return { order: testAll().find(o => o.no === no) } },
     status: async (no, status) => { const a = testAll(), o = a.find(x => x.no === no); o.status = status; (o.history = o.history || []).push({ status, date: new Date().toISOString() }); testSave(a); return { order: o } },
     test: async () => { const t = tgLocal(); if (!t.chat) throw new Error('not connected'); await TDXNotify.send(t.token, t.chat, {}, adminUrl()) },
     connect: async token => {                              // test link: the bot key is kept on this phone only
@@ -81,9 +100,9 @@
     src.get(no).then(r => { if (r.order) open[no] = r.order; else delete open[no]; draw();
       const el = root.querySelector(`[data-open="${CSS.escape(no)}"]`); if (el) el.scrollIntoView({ block: 'start' }) }).catch(() => { delete open[no]; draw() });
   }
-  function load(quiet) {
+  function load(quiet, force) {
     if (!quiet) root.setAttribute('aria-busy', 'true');
-    return src.list().then(r => {
+    return src.list(force || !quiet).then(r => {
       list = (r.orders || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); topic = r.notify || ''; tg = r.telegram || { token: false, chat: false };
       const nos = list.map(o => o.no);
       // orders that came in since the last look (also since this page was last opened on this device)
@@ -136,8 +155,8 @@
   }
   const isOpen = () => seen && (TEST ? unlocked : pw);
   setInterval(() => { if (isOpen()) load(true) }, TEST ? 5000 : 20000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) load(true) });   // back to the app: check right away
-  window.addEventListener('pageshow', e => { if (e.persisted && isOpen()) load(true) });                 // came back with the BACK button
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) load(true, true) });   // back to the app: check right away
+  window.addEventListener('pageshow', e => { if (e.persisted && isOpen()) load(true, true) });                 // came back with the BACK button
   // test link: an order placed in another tab of this browser shows up here at once
   if (TEST) window.addEventListener('storage', e => { if (e.key === '3divory-test-orders' && isOpen()) load(true) });
   window.addEventListener('focus', () => { fresh = 0; document.title = document.title.replace(/^\(\d+\) /, '') });
@@ -266,7 +285,8 @@
       ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>
         <button class="btn" type="button" data-approve="${esc(o.no)}">${T('✓ APPROVE PAYMENT', '✓ وافق على الدفع')}</button><button class="key" type="button" data-reject="${esc(o.no)}">${T('✗ NOT PAID: CANCEL', '✗ مادفعش: إلغاء')}</button></div>` : ''}
       <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        <a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a></div>
+        ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a>` : ''}</div>
+      ${o.remote ? `<p class="hint">${T('Test link: this order came from another device, so its name, phone and address are not shown here (they would be public). On Cloudflare you will see everything.', 'لينك التجربة: الطلب ده جه من جهاز تاني، فالاسم والموبايل والعنوان مش ظاهرين هنا (عشان ما يبقوش متاحين لأي حد). على Cloudflare هتشوف كل حاجة.')}</p>` : ''}
     </div>`;
   }
 
@@ -300,7 +320,7 @@
       if (a === 'lock') return lock();
       if (a === 'wipe' && TEST) {                          // test link only: start again with no orders
         if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `تمسح كل طلبات التجربة (${list.length}) من الجهاز ده؟ مش هتقدر ترجعها.`))) return;
-        testSave([]); try { localStorage.removeItem(SEEN_KEY) } catch (x) {} seen = new Set(); unread.clear(); open = {}; return load();
+        testSave([]); try { localStorage.setItem(WIPED_KEY, new Date().toISOString()); localStorage.removeItem(SEEN_KEY) } catch (x) {} seen = new Set(); unread.clear(); open = {}; return load();
       }
       if (a === 'beep') return beep();
       if (a === 'allow') return Notification.requestPermission().then(draw);
