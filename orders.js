@@ -135,8 +135,11 @@
     document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
   }
   const isOpen = () => seen && (TEST ? unlocked : pw);
-  setInterval(() => { if (isOpen()) load(true) }, 30000);
+  setInterval(() => { if (isOpen()) load(true) }, TEST ? 5000 : 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) load(true) });   // back to the app: check right away
+  window.addEventListener('pageshow', e => { if (e.persisted && isOpen()) load(true) });                 // came back with the BACK button
+  // test link: an order placed in another tab of this browser shows up here at once
+  if (TEST) window.addEventListener('storage', e => { if (e.key === '3divory-test-orders' && isOpen()) load(true) });
   window.addEventListener('focus', () => { fresh = 0; document.title = document.title.replace(/^\(\d+\) /, '') });
 
   // ---------- the numbers ----------

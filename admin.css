@@ -6,7 +6,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui
 .ph{margin:0 0 16px;font-size:24px;font-weight:700}
 button,input,select{font:inherit}
 .key,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
-.key:hover{background:#ececf1}.key.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.key:hover{background:#ececf1}.key.on,.key.on:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn{background:var(--accent);border-color:var(--accent);color:#fff}.btn:hover{filter:brightness(1.1)}
 .key:disabled,.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -81,10 +81,10 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .od-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .od-act label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
 .od-act select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.ad-toast{position:fixed;z-index:99;top:max(14px,env(safe-area-inset-top));inset-inline:14px;margin:0 auto;max-width:420px;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.ad-toast{position:fixed;z-index:99;top:max(14px,env(safe-area-inset-top));inset-inline:14px;margin:0 auto;max-width:420px;padding:12px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 @media(max-width:760px){.od-sum{grid-template-columns:auto 1fr auto;row-gap:4px}.od-sum span:nth-of-type(n+2){display:none}.od-sum em{grid-column:2}.od-sum i{grid-column:3;grid-row:1}.od-det{grid-template-columns:1fr}
   .ad-tiles{grid-template-columns:1fr 1fr;gap:8px}.ad-tile.todo{grid-column:1/-1}.ad-tile b{font-size:18px}.ad-bars li{grid-template-columns:1fr auto}.ad-bars i{grid-column:1/-1;grid-row:2}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f0f12;--card:#1b1b20;--line:#2c2c33;--ink:#f2f2f5;--mute:#9a9aa5;--accent:#8b6cff;--bar:#8b6cff}
-  .key:hover,.od-sum:hover,.ad-chart .col:is(:hover,:focus-visible){background:#24242b}.ad-bars i{background:#2a2a31}.od-login input,.ad-search input,.ad-token,.od-act select{background:#121216}
+  .key:not(.on):hover,.od-sum:hover,.ad-chart .col:is(:hover,:focus-visible){background:#24242b}.ad-bars i{background:#2a2a31}.od-login input,.ad-search input,.ad-token,.od-act select{background:#121216}
   .ad-test{background:#0c2a3d;border-color:#164e70}.od-pay{background:#2b1a0b;border-color:#5a3410}code{background:#25203d}.od-sum i{background:#2a2a31}}
 .ad-more{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.ad-more summary{cursor:pointer;font-weight:600;font-size:14px}
