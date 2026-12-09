@@ -44,7 +44,7 @@
         <div class="pd-info">
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
-          <p class="pd-meta">${esc((p.meta||''))}</p>
+          ${p.meta?`<p class="pd-meta">${esc(p.meta)}</p>`:''}
           <p class="pd-price x3s">${egp(p.price)}</p><p class="pd-rate" id="pdRate" hidden></p>
           ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>

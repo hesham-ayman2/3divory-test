@@ -174,7 +174,7 @@
         <div class="ok-grid">
           <section class="panel"><h2 class="x3s">${T('YOUR ORDER','طلبك')}</h2>
             <ul class="co-items">${o.items.map(i=>{const p=(SITE.products||[]).find(x=>x.id===i.id)||{};return `<li>${i.id==='custom'?'<i class="made-q">?</i>':`<img src="${esc(p.thumb||p.img||'')}" alt="">`}<span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${i.id==='custom'?T('PRICE IN 24H','السعر خلال 24 ساعة'):egp(i.price*i.q)}</em></li>`}).join('')}</ul>
-            ${o.items.some(i=>i.id==='custom')?`<p class="note-box made-box">${T('We will check your custom figure and send you its price on WhatsApp within 24 hours.','هنبلغك بسعر مجسمك على واتساب خلال 24 ساعة.')}</p>`:''}
+            ${o.items.some(i=>i.id==='custom')?`<p class="note-box made-box">${T('We will check your custom figure and send you its price on WhatsApp within 24 hours.','هنبلغك بسعر الطلب الخاص على واتساب خلال 24 ساعة.')}</p>`:''}
             <dl class="co-sum"><div><dt>${T('SUBTOTAL','المجموع')}</dt><dd>${egp(o.sub)}</dd></div>
               ${o.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(o.code||'')})</dt><dd>- ${egp(o.disc)}</dd></div>`:''}
               <div><dt>${T('SHIPPING','الشحن')}</dt><dd>${o.ship?egp(o.ship):T('FREE','مجاني')}</dd></div>
