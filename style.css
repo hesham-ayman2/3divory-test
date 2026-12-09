@@ -848,16 +848,18 @@ body.cart-open .mini{visibility:hidden}
 .mini-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini-b .key,.mini-b .btn{justify-content:center;text-align:center;min-height:40px;padding:10px 6px;font-size:8px;box-shadow:3px 3px 0 var(--p)}
 /* ---------- readable text: headings, buttons and labels keep Press Start 2P; sentences use Pixelify Sans (SIL Open Font License, kept on this site) ---------- */
-@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/pixelify-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/pixelify-latin.woff2) format("woff2");size-adjust:155%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 :root{--tf:"Pixelify Sans","ArPix",monospace}
-p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea{font-family:var(--tf);font-size-adjust:.7;letter-spacing:.02em}
-p .key,p .btn,small.made-tag,small.made-sp,.ok-no small,.badge{font-family:"Press Start 2P","ArPix",monospace;font-size-adjust:none;letter-spacing:0}
-html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea){font-size-adjust:none;letter-spacing:0;line-height:2;font-size:14px}
-html[lang=ar] :is(.lead,.pol li,.ok-thanks){font-size:15px}
-html[lang=ar] :is(small,.info .meta,.ci-m,.mini-more,.hint,.df-hint){font-size:12px}
+:is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *){font-family:var(--tf);letter-spacing:.02em}
+p .key,p .btn,small.made-tag,small.made-sp,.ok-no small,.badge{font-family:"Press Start 2P","ArPix",monospace;letter-spacing:0}
+html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *){letter-spacing:0;line-height:2;font-size:14px}
+html[lang=ar] :is(.lead,.pol li,.ok-thanks):not(.chat *){font-size:15px}
+html[lang=ar] :is(small,.info .meta,.ci-m,.mini-more,.hint,.df-hint):not(.chat *){font-size:12px}
 /* PAY NOW: add and go straight to checkout */
 .buy-now.sm{flex-basis:100%;min-height:40px;padding:10px 12px;font:10px "Press Start 2P","ArPix",monospace;color:var(--bg);background:var(--y);border:3px solid var(--bg);box-shadow:4px 4px 0 var(--p);cursor:pointer}
 .buy-now.sm:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--p)}
 .buy-now.sm:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--p)}
 .pd .buy-now{min-height:52px;padding:14px 22px;font-size:12px}
 @media(max-width:600px){.buy .add,.pd .buy-now{flex:1 1 100%;justify-content:center}}
+@font-face{font-family:"Pixelify Ar";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/pixelify-latin.woff2) format("woff2");size-adjust:118%;unicode-range:U+0000-00FF,U+2000-206F}
+html[lang=ar]{--tf:"ArPix","Pixelify Ar",monospace}
