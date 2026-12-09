@@ -113,22 +113,26 @@
   };
   // the small "added to cart" box at the top right
   const mini=document.createElement('div');mini.className='mini';mini.setAttribute('role','status');mini.setAttribute('aria-live','polite');document.body.appendChild(mini);
-  let mt;const hideMini=()=>mini.classList.remove('show');
-  const showMini=last=>{
+  let mt,miniLast='';const hideMini=()=>mini.classList.remove('show');
+  const showMini=(last,keep)=>{miniLast=last;if(!countOf())return hideMini();
     const rows=[...Object.keys(cart).map(k=>({k,img:byId[k].thumb||byId[k].img,name:byId[k].name,q:cart[k],p:egp(byId[k].price*cart[k])})),
-      ...made.map(m=>({k:m.cid,img:m.photo,name:m.character,q:1,p:'PRICE IN 24H'}))];
+      ...made.map(m=>({k:m.cid,img:m.photo,name:m.character,q:1,p:'PRICE IN 24H',made:1}))];
     rows.sort((a,b)=>(b.k===last)-(a.k===last));
     const more=rows.length-3;
-    mini.innerHTML=`<div class="mini-h"><b>ADDED TO YOUR CART!</b><button class="mini-x" type="button" aria-label="Close">X</button></div>
-      <ul>${rows.slice(0,3).map(r=>`<li${r.k===last?' class="new"':''}>${r.img?`<img src="${esc(r.img)}" alt="">`:'<i>?</i>'}<span><b>${esc(r.name)}</b><small>x ${r.q}</small></span><em>${esc(r.p)}</em></li>`).join('')}</ul>
+    mini.innerHTML=`<div class="mini-h"><b>${keep?'YOUR CART':'ADDED TO YOUR CART!'}</b><button class="mini-x" type="button" aria-label="Close">X</button></div>
+      <ul>${rows.slice(0,3).map(r=>`<li${r.k===last?' class="new"':''}>${r.img?`<img src="${esc(r.img)}" alt="">`:'<i>?</i>'}<span><b>${esc(r.name)}</b>${r.made?`<span class="stp sm"><button type="button" data-mrm="${esc(r.k)}" aria-label="Remove">X</button></span>`:`<span class="stp sm"><button type="button" data-mq="-1" data-k="${esc(r.k)}" aria-label="One less">-</button><span>${r.q}</span><button type="button" data-mq="1" data-k="${esc(r.k)}" aria-label="One more">+</button></span>`}</span><em>${esc(r.p)}</em></li>`).join('')}</ul>
       ${more>0?`<p class="mini-more">+${more} MORE</p>`:''}
       <div class="mini-t"><span>SUBTOTAL</span><b>${money()}</b></div>
       <div class="mini-b"><button class="key" type="button" data-mini-open>VIEW CART</button><a class="btn" href="checkout.html">CHECKOUT</a></div>`;
-    mini.classList.add('show');clearTimeout(mt);mt=setTimeout(hideMini,5000);
+    mini.classList.add('show');clearTimeout(mt);if(!keep)mt=setTimeout(hideMini,5000);
   };
   mini.addEventListener('mouseenter',()=>clearTimeout(mt));
+  document.addEventListener('click',e=>{if(mini.classList.contains('show')&&!e.target.closest('.mini,.add,[data-buy],.cart'))hideMini()});
   mini.addEventListener('mouseleave',()=>{mt=setTimeout(hideMini,2500)});
-  mini.addEventListener('click',e=>{if(e.target.closest('.mini-x'))hideMini();if(e.target.closest('[data-mini-open]')){hideMini();open(true)}});
+  mini.addEventListener('click',e=>{
+    const q=e.target.closest('[data-mq]');if(q){const k=q.dataset.k;cart[k]=(cart[k]||0)+(+q.dataset.mq);if(cart[k]<=0)delete cart[k];save();render();showMini(miniLast,true);return}
+    const r=e.target.closest('[data-mrm]');if(r){made=made.filter(m=>m.cid!==r.dataset.mrm);saveMade();render();showMini(miniLast,true);return}
+    if(e.target.closest('.mini-x'))hideMini();if(e.target.closest('[data-mini-open]')){hideMini();open(true)}});
   render();
   // BACK: remember the page we came from and how far down it was scrolled, so BACK lands on the same spot
   const ss=(k,v)=>{try{v===undefined?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
