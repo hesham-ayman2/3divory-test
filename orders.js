@@ -76,7 +76,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796806814'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796806978'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -191,14 +191,20 @@
         <li>${T('BotFather gives you a key (token) like', 'BotFather هيديك مفتاح (token) شكله كده')} <code>123456:ABC-...</code>. ${TEST ? T('Paste it here (it stays on this phone only):', 'الصقه هنا (بيفضل على الموبايل ده بس):') : T('Put it in Cloudflare: Worker → Settings → Variables and Secrets → add a Secret named', 'حطه في Cloudflare: Worker ← Settings ← Variables and Secrets ← ضيف Secret اسمه')} ${TEST ? `<input class="ad-token" data-token type="password" autocomplete="off" placeholder="123456:ABC-...">` : '<code>TELEGRAM_BOT_TOKEN</code>'}</li>
         <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram ودوس START (أو ابعتله أي رسالة).')}</li>
         <li>${T('Then press:', 'وبعدين دوس:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT TELEGRAM', 'وصّل Telegram')}</button></li>`;
+    const ntfyTopic = TEST ? '3divory-test-gd3o50iu' : topic;
     return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
-      <h3>${T('1 · Telegram: on your phone, even when everything is closed', '1 · Telegram: على موبايلك، حتى لو كل حاجة مقفولة')}</h3>
+      <h3>${T('1 · The ntfy app: on your phone, even when the site is closed', '1 · أبلكيشن ntfy: على موبايلك، حتى لو الموقع مقفول')}</h3>
+      ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'نزّل الأبلكيشن المجاني')} <b>ntfy</b>.</li>
+        <li>${T('Tap + and subscribe to:', 'دوس + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li>
+        <li>${T('Each new order arrives as an alert. Tap it to open that order here.', 'كل طلب جديد بيوصلك إشعار. دوس عليه يفتحلك الطلب ده هنا.')}</li></ol>
+        <button class="key" type="button" data-act="${TEST ? 'ntfytest' : 'testping'}">${T('SEND A TEST', 'ابعت تجربة')}</button>`
+        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
+      <details class="ad-more"><summary>${T('Optional: Telegram instead', 'اختياري: Telegram بداله')}</summary>
       ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل. كل طلب جديد هيوصلك رسالة من البوت بتاعك.')}</p>
         <button class="key" type="button" data-act="testping">${T('SEND A TEST', 'ابعت تجربة')}</button>${TEST ? `<button class="key" type="button" data-act="tgoff">${T('DISCONNECT', 'افصل')}</button>` : ''}`
         : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد ما تضيف الـ Secret، افتح الصفحة دي تاني.')}</p>`}
       ${TEST ? `<p class="hint">${T('Test link: orders placed from this app send the Telegram message straight from the page. Use a test bot here; on Cloudflare the key is kept on the server.', 'لينك التجربة: الطلبات اللي بتتعمل من الأبلكيشن ده بتبعت رسالة Telegram من الصفحة نفسها. استخدم بوت للتجربة هنا؛ على Cloudflare المفتاح بيتحفظ على السيرفر.')}</p>` : ''}
-      <p class="ad-msg" aria-live="polite"></p>
-      ${!TEST && topic ? `<h3>${T('Also: the ntfy app', 'كمان: أبلكيشن ntfy')}</h3><p class="hint">${T('Subscribe to', 'اشترك في')} <code>${esc(topic)}</code></p>` : ''}
+      <p class="ad-msg" aria-live="polite"></p></details>
       <h3>${T('2 · On this device, while this page is open', '2 · على الجهاز ده، والصفحة دي مفتوحة')}</h3>
       <p class="hint">${T('The page checks for new orders every 30 seconds, plays a cash register sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت فلوس وتطلع رسالة.')}</p>
       ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('TURN ON POP-UPS', 'شغّل الرسائل')}</button>`}
@@ -270,6 +276,11 @@
         act.disabled = true; say(T('Connecting...', 'بنوصّل...'));
         return src.connect(token).then(() => { if (!TEST) tg.chat = true; draw(); const p = root.querySelector('.ad-msg'); if (p) p.textContent = T('Connected! Check Telegram.', 'اتوصل! بص على Telegram.') })
           .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram ودوس START الأول، وبعدين جرب تاني.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'المفتاح ده مشتغلش. انسخه تاني من BotFather.') : T('Could not connect. Try again.', 'معرفناش نوصّل. جرب تاني.')) });
+      }
+      if (a === 'ntfytest') {                           // test link: send a test alert to the ntfy test channel from this page
+        act.disabled = true;
+        return fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: '3divory-test-gd3o50iu', priority: 4, tags: ['package'], click: adminUrl(), title: '3DIVORY: alerts work!', message: T('You will get a message like this for every new order.', 'هيوصلك إشعار زي ده مع كل طلب جديد.') }) })
+          .then(r => { if (!r.ok) throw 0; act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') });
       }
       if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
     }
