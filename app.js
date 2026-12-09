@@ -130,13 +130,28 @@
   mini.addEventListener('mouseleave',()=>{mt=setTimeout(hideMini,2500)});
   mini.addEventListener('click',e=>{if(e.target.closest('.mini-x'))hideMini();if(e.target.closest('[data-mini-open]')){hideMini();open(true)}});
   render();
+  // BACK: remember the page we came from and how far down it was scrolled, so BACK lands on the same spot
+  const ss=(k,v)=>{try{v===undefined?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+  const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+  const posKey='3divory-pos:'+location.pathname;
+  const cameFrom=sg('3divory-last')||'';
+  const leave=()=>{ss('3divory-last',location.href);ss(posKey,String(Math.round(scrollY)))};
+  addEventListener('pagehide',leave);
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.target&&!a.classList.contains('back-btn'))leave()},true);
+  {const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+   if(sg('3divory-restore')||(nav&&nav.type==='back_forward')){ss('3divory-restore');const y=+sg(posKey)||0;
+     if('scrollRestoration' in history)history.scrollRestoration='manual';
+     if(y){const go=()=>scrollTo(0,y);go();requestAnimationFrame(go);setTimeout(go,150);addEventListener('load',go,{once:true})}}}
   // a BACK button on every page but the home page: back to where you came from (or the shop)
   {const main=document.querySelector('main.wrap');if(main&&!document.querySelector('.backbar')){
     const bar=document.createElement('div');bar.className='backbar';
     bar.innerHTML=`<a class="key back-btn" href="shop.html">${TDX.LANG==='ar'?'▶ رجوع':'◀ BACK'}</a>`;
     main.parentNode.insertBefore(bar,main);
-    bar.firstChild.addEventListener('click',e=>{let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}
-      if(same&&history.length>1){e.preventDefault();history.back()}});}}
+    const prev=cameFrom&&cameFrom.split('#')[0]!==location.href.split('#')[0]?cameFrom:'';
+    if(prev)bar.firstChild.href=prev;
+    bar.firstChild.addEventListener('click',e=>{e.preventDefault();ss('3divory-restore','1');
+      const t=prev||'shop.html';
+      if(prev&&document.referrer&&document.referrer.split('#')[0]===prev.split('#')[0]&&history.length>1)history.back();else location.href=t});}}
   const toast=$('toast');let tt;
   const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
   document.addEventListener('click',e=>{
