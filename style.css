@@ -914,3 +914,7 @@ html[lang=ar] :is(.info .meta,.pd-meta,.ci-m){unicode-bidi:plaintext;text-align:
 .rel b{font-size:9px}
 .rel em{font-size:9px}
 html[lang=ar] .rel b{direction:ltr;text-align:right}
+
+/* you may also like: every figure, 5 per row (3 on phones) */
+#related.rel-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+@media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
