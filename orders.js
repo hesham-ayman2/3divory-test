@@ -30,7 +30,6 @@
       let added = 0;
       for (const line of txt.split('\n')) {
         let o; try { const m = JSON.parse(line); if (m.event !== 'message') continue; o = JSON.parse(m.message) } catch (e) { continue }
-        if (o && o.type === 'reply') { const t = a.find(x => x.no === o.no); if (t && t.rk && t.rk === o.k && !t.reply && ['ok', 'cancel', 'stock'].includes(o.c)) { applyReply(t, o.c, o.date); added++ } continue }
         if (!o || !/^\d{1,7}$/.test(o.no) || have.has(o.no) || String(o.date) <= wiped) continue;
         a.push(o); have.add(o.no); added++;
       }
@@ -41,21 +40,16 @@
   const tgLocal = () => { try { return JSON.parse(localStorage.getItem(TG_KEY) || 'null') || {} } catch (e) { return {} } };
   const adminUrl = () => location.href.replace(/[?#].*$/, '');
   // a custom ("make your own") item gets its price, or is turned down; the order total follows
-  const applyQuote = (o, idx, ok, price, rk) => { const it = (o.items || [])[idx]; if (!it || it.id !== 'custom') throw new Error('bad item');
-      if (ok) { it.price = Math.round(+price); it.quote = 'ok'; if (!o.rk) o.rk = rk || newKey() } else { it.price = 0; it.quote = 'no' }
+  const applyQuote = (o, idx, ok, price) => { const it = (o.items || [])[idx]; if (!it || it.id !== 'custom') throw new Error('bad item');
+      if (ok) { it.price = Math.round(+price); it.quote = 'ok' } else { it.price = 0; it.quote = 'no' }
       o.sub = (o.items || []).reduce((s, i) => s + (i.quote === 'no' ? 0 : (+i.price || 0) * (+i.q || 1)), 0);
       o.total = o.sub - (+o.disc || 0) + (+o.ship || 0) + (+o.fee || 0);
       if (!ok && o.items.every(i => i.id === 'custom' && i.quote === 'no') && o.status !== 'cancelled') { o.status = 'cancelled'; (o.history = o.history || []).push({ status: 'cancelled', date: new Date().toISOString() }) }
       return o };
-  const applyReply = (o, c, date) => { const now = date || new Date().toISOString();
-      if (c === 'cancel' && o.status !== 'cancelled') { o.status = 'cancelled'; (o.history = o.history || []).push({ status: 'cancelled', date: now }) }
-      if (c === 'stock') { for (const i of o.items || []) if (i.id === 'custom') { i.price = 0; i.quote = 'no' }
-        o.sub = o.items.reduce((s, i) => s + (i.quote === 'no' ? 0 : (+i.price || 0) * (+i.q || 1)), 0); o.total = o.sub - (+o.disc || 0) + (+o.ship || 0) + (+o.fee || 0) }
-      o.reply = { c, date: now }; return o };
   const src = TEST ? {
     list: async force => { await pull(force); return { orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' } },
     get: async no => { if (!testAll().some(o => o.no === no)) await pull(true); return { order: testAll().find(o => o.no === no) } },
-    quote: async (no, idx, ok, price, rk) => { const a = testAll(), o = a.find(x => x.no === no); applyQuote(o, idx, ok, price, rk); testSave(a); return { order: o } },
+    quote: async (no, idx, ok, price) => { const a = testAll(), o = a.find(x => x.no === no); applyQuote(o, idx, ok, price); testSave(a); return { order: o } },
     status: async (no, status) => { const a = testAll(), o = a.find(x => x.no === no); o.status = status; (o.history = o.history || []).push({ status, date: new Date().toISOString() }); testSave(a); return { order: o } },
     test: async () => { const t = tgLocal(); if (!t.chat) throw new Error('not connected'); await TDXNotify.send(t.token, t.chat, {}, adminUrl()) },
     connect: async token => {                              // test link: the bot key is kept on this phone only
@@ -66,7 +60,7 @@
     list: () => api(),
     get: no => api('?no=' + encodeURIComponent(no)),
     status: (no, status) => api('', { method: 'POST', body: JSON.stringify({ no, status }) }),
-    quote: (no, idx, ok, price, rk) => api('', { method: 'POST', body: JSON.stringify({ action: 'quote', no, idx, ok, price, rk }) }),
+    quote: (no, idx, ok, price, rk) => api('', { method: 'POST', body: JSON.stringify({ action: 'quote', no, idx, ok, price }) }),
     test: () => api('', { method: 'POST', body: JSON.stringify({ test: 'notify' }) }),
     connect: () => api('', { method: 'POST', body: JSON.stringify({ test: 'telegram' }) }).catch(e => { if (String(e.message) === 'nomsg') e.code = 'nomsg'; throw e })
   };
@@ -406,18 +400,12 @@
   const qs = {};                                          // per item: { price, lang, text, edited }
   const QMSG = {
     ok: {
-      en: (o, it, pr) => `Hi ${fname(o)} 👋\nGood news: we can make your custom design (${chName(it)}) in order #${o.no} ✅\nPrice: EGP ${n0(pr)} · New order total: EGP ${n0(newTotal(o, it, pr))} (shipping included)\n\nPlease choose your answer here 👇\n${replyLink(o, it, pr, 'en')}`,
-      ar: (o, it, pr) => `أهلًا ${fname(o)} 👋\nتصميمك الخاص (${chName(it)}) في طلب رقم #${o.no} هنقدر نعمله ✅\nالسعر: ${n0(pr)} ج.م · الإجمالي الجديد: ${n0(newTotal(o, it, pr))} ج.م (شامل الشحن)\n\nاختار ردك من هنا 👇\n${replyLink(o, it, pr, 'ar')}` },
+      en: (o, it, pr) => `Hi ${fname(o)} 👋\nGood news: we can make your custom design (${chName(it)}) in order #${o.no} ✅\nPrice: EGP ${n0(pr)} · New order total: EGP ${n0(newTotal(o, it, pr))} (shipping included)\n\nPlease reply "OK" to confirm your order, or let us know if you would like to change anything 🙏`,
+      ar: (o, it, pr) => `أهلًا ${fname(o)} 👋\nتصميمك الخاص (${chName(it)}) في طلب رقم #${o.no} هنقدر نعمله ✅\nالسعر: ${n0(pr)} ج.م · الإجمالي الجديد: ${n0(newTotal(o, it, pr))} ج.م (شامل الشحن)\n\nلو تمام، رد علينا بـ «تمام» عشان نأكد طلبك ونبدأ نجهزه، ولو عايز تغيّر أي حاجة قولنا 🙏` },
     no: {
       en: (o, it) => `Hi ${fname(o)},\nThank you for your custom design request (${chName(it)}) at 3DIVORY 🙏\nUnfortunately, after checking it we are not able to make this one.${hasStock(o) ? ' The rest of your order will go ahead as normal.' : ''}\nIf you like, send us another photo or a similar idea and we will gladly look at it, or pick something from our ready-made collection.`,
       ar: (o, it) => `أهلًا ${fname(o)}،\nشكرًا إنك طلبت تصميمك الخاص (${chName(it)}) من 3DIVORY 🙏\nللأسف بعد ما راجعناه مش هنقدر ننفذه بالشكل ده.${hasStock(o) ? ' وباقي طلبك هيمشي عادي.' : ''}\nلو تحب، ابعتلنا صورة تانية أو فكرة قريبة وهنشوفها معاك، أو اختار من منتجاتنا الجاهزة.` }
   };
-  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()) + Date.now()).replace(/[^a-f0-9]/g, '').slice(0, 16).padEnd(16, '0');
-  // the customer's 3-button page; the test copy has no server, so its link also carries what the page shows
-  const replyLink = (o, it, pr, lg) => { const s = qs[o.no + ':' + o.items.indexOf(it)] || {}, k = o.rk || s.rk || (s.rk = newKey());
-    const q = new URLSearchParams({ no: o.no, k, l: lg });
-    if (TEST) { q.set('p', Math.round(+pr) || 0); q.set('t', newTotal(o, it, pr)); q.set('d', chName(it)); if (hasStock(o)) q.set('s', '1') }
-    return location.origin + location.pathname.replace(/[^/]*$/, '') + 'reply.html?' + q };
   const chName = it => String(it.name || '').replace(/^MAKE (YOUR OWN|IT YOURS):\s*/i, '').replace(/\s*\(.*\)\s*$/, '') || 'custom';
   const hasStock = o => (o.items || []).some(i => i.id !== 'custom');
   const newTotal = (o, it, pr) => (o.items || []).reduce((s, i) => s + (i === it ? (+pr || 0) : i.quote === 'no' ? 0 : (+i.price || 0) * (+i.q || 1)), 0) - (+o.disc || 0) + (+o.ship || 0) + (+o.fee || 0);
@@ -431,9 +419,8 @@
       const head = `<b>🎨 ${T('MAKE YOUR OWN', 'تصميمك الخاص')}: ${esc(chName(it))}</b><small>${esc(String(it.name || '').match(/\(([^)]*)\)\s*$/)?.[1] || '')}${it.notes ? ' · ' + esc(it.notes) : ''}</small>`;
       if (it.quote && !s.redo) return `<div class="od-quote done ${it.quote}">${head}
         <p>${it.quote === 'ok' ? `✓ ${T('Accepted', 'اتقبل')} · <b>${egp(it.price)}</b>` : `✗ ${T('Turned down', 'اترفض')}`}</p>
-        ${o.reply ? `<p class="oq-ans ${o.reply.c}">💬 ${T('Customer answered', 'العميل رد')}: <b>${{ ok: T('OK, go ahead ✓', 'موافق ✓'), cancel: T('Cancel the whole order ✗', 'إلغاء الطلب كله ✗'), stock: T('Keep only the ready-made items', 'كمّل بالجاهز بس') }[o.reply.c] || ''}</b> · ${when(o.reply.date)}</p>` : ''}
-        ${it.quote === 'ok' && o.status !== 'cancelled' && !o.reply ? `<div class="oq-reply"><small>${T('Waiting for the customer to choose on the link. If they answer in the chat instead:', 'مستنيين العميل يختار من اللينك. لو رد عليك في الشات:')}</small>
-          <span class="oq-r1">✓ ${T('OK: nothing to do, prepare it', 'موافق: جهّزه، مفيش حاجة تعملها')}</span>
+        ${it.quote === 'ok' && o.status !== 'cancelled' ? `<div class="oq-reply"><small>${T('When the customer answers on WhatsApp:', 'لما العميل يرد على واتساب:')}</small>
+          <span class="oq-r1">✓ ${T('OK: nothing to do, prepare it', 'تمام: جهّزه، مفيش حاجة تعملها')}</span>
           <button class="key" type="button" data-qcancel="${esc(o.no)}">✗ ${T('Cancel the whole order', 'إلغاء الطلب كله')}</button>
           ${hasStock(o) ? `<button class="key" type="button" data-qdrop="${k}">${T('Keep only the ready-made items', 'كمّل بالجاهز بس')}</button>` : ''}</div>` : ''}
         <button class="key" type="button" data-qredo="${k}">${T('CHANGE / SEND AGAIN', 'غيّر / ابعت تاني')}</button></div>`;
@@ -468,7 +455,7 @@
     const text = s.edited && s.text != null ? s.text : qText(o, +i, kind);
     if (o.phone) window.open(`https://wa.me/2${encodeURIComponent(o.phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     b.disabled = true;
-    src.quote(no, +i, kind === 'ok', price, s.rk).then(r => { open[no] = r.order; delete qs[k]; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() })
+    src.quote(no, +i, kind === 'ok', price).then(r => { open[no] = r.order; delete qs[k]; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() })
       .catch(() => { b.disabled = false; alert(T('Could not save. Try again.', 'محفظش، جرّب تاني.')) });
   });
   const setStatus = (no, status) => src.status(no, status)
