@@ -55,11 +55,22 @@
   }
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
-  function beep() {
+  function beep() {                                       // a small "ka-ching", like a cash register
     try {
-      const a = new (window.AudioContext || window.webkitAudioContext)();
-      [0, .16, .32].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = [660, 880, 1320][i];
-        g.gain.setValueAtTime(.08, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .14); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .15) });
+      const a = new (window.AudioContext || window.webkitAudioContext)(), t0 = a.currentTime + .02, out = a.createGain();
+      out.gain.value = .5; out.connect(a.destination);
+      // "ka": a short click of the drawer
+      const len = Math.floor(a.sampleRate * .05), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const n = a.createBufferSource(), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = .8;
+      n.buffer = buf; n.connect(bp).connect(out); n.start(t0);
+      // "ching": a bright little bell, two quick strikes
+      [[.07, 1], [.17, .8]].forEach(([at, vol]) => [[2637, .22], [3951, .12], [5274, .06]].forEach(([f, g]) => {
+        const o = a.createOscillator(), e = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+        e.gain.setValueAtTime(0, t0 + at); e.gain.linearRampToValueAtTime(g * vol, t0 + at + .005); e.gain.exponentialRampToValueAtTime(.0001, t0 + at + .55);
+        o.connect(e).connect(out); o.start(t0 + at); o.stop(t0 + at + .6);
+      }));
+      setTimeout(() => a.close(), 1200);
     } catch (e) {}
   }
   function alertNew(added) {
@@ -155,7 +166,7 @@
         <p class="hint">${T('Keep that name private: anyone who has it sees the order alerts (number, total, figures and governorate only).', 'خلي الاسم ده سر: أي حد معاه هيشوف التنبيهات (رقم الطلب والإجمالي والفيجرز والمحافظة بس).')}</p>`
         : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
       <h3>${T('2 · On this device, while this page is open', '2 · على الجهاز ده، والصفحة دي مفتوحة')}</h3>
-      <p class="hint">${T('The page checks for new orders every 30 seconds, plays a sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت وتطلع رسالة.')}</p>
+      <p class="hint">${T('The page checks for new orders every 30 seconds, plays a cash register sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت فلوس وتطلع رسالة.')}</p>
       ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('TURN ON POP-UPS', 'شغّل الرسائل')}</button>`}
       <button class="key" type="button" data-act="beep">${T('TEST THE SOUND', 'جرب الصوت')}</button></section>`;
   }
