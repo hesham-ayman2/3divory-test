@@ -101,10 +101,10 @@
       let pinging=null;
       const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return null;const jobs=[];
         // Telegram: only when the owner connected a test bot on this phone's admin page (the key stays on this phone)
-        try{const tg=JSON.parse(localStorage.getItem('3divory-tg-test')||'null');if(tg&&tg.token&&tg.chat&&window.TDXNotify)jobs.push(TDXNotify.send(tg.token,tg.chat,o,location.href.replace(/[^/]*$/,'orders.html'),true,true).catch(()=>{}))}catch(err){}
+        try{const tg=JSON.parse(localStorage.getItem('3divory-tg-test')||'null');if(tg&&tg.token&&tg.chat&&window.TDXNotify)jobs.push(TDXNotify.send(tg.token,tg.chat,o,location.href.replace(/[^/]*$/,'orders.html?no='+o.no),true,true).catch(()=>{}))}catch(err){}
         jobs.push(ntfyPing(o));return Promise.all(jobs)};
       const ntfyPing=o=>{try{return fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:'3divory-test-gd3o50iu',priority:4,tags:['package'],
-        click:location.href.replace(/[^/]*$/,'orders.html'),title:`TEST · New order #${o.no} · EGP ${o.total}`+(o.status==='pending'?' · waiting for InstaPay':''),message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
+        click:location.href.replace(/[^/]*$/,'orders.html?no='+o.no),title:`TEST · New order #${o.no} · EGP ${o.total}`+(o.status==='pending'?' · waiting for InstaPay':''),message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
 

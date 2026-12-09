@@ -18,7 +18,7 @@
   // a form-encoded POST: browsers send it without asking Telegram first, and it can finish after the page closes
   function send(token, chat, o, adminUrl, test, keepalive) {
     const body = new URLSearchParams({ chat_id: chat, text: text(o, test), parse_mode: 'HTML', disable_web_page_preview: 'true' });
-    if (/^https:/.test(adminUrl || '')) body.set('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: 'Open admin', url: adminUrl }]] }));
+    if (/^https:/.test(adminUrl || '')) body.set('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: o && o.no ? `Open order #${o.no}` : 'Open admin', url: adminUrl }]] }));
     return fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', body, keepalive: !!keepalive })
       .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.description || 'telegram'); return j });
   }

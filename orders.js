@@ -48,6 +48,13 @@
   }
   root.addEventListener('submit', e => { if (e.target.id !== 'odLogin') return; e.preventDefault(); pw = e.target.pw.value; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} load() });
 
+  // opened from a phone alert (orders.html?no=4821): go straight to that order
+  let goTo = new URLSearchParams(location.search).get('no') || '';
+  function openOrder(no) {
+    tab = 'list'; filter = 'all'; search = ''; unread.delete(no); open[no] = true; draw();
+    src.get(no).then(r => { if (r.order) open[no] = r.order; else delete open[no]; draw();
+      const el = root.querySelector(`[data-open="${CSS.escape(no)}"]`); if (el) el.scrollIntoView({ block: 'start' }) }).catch(() => { delete open[no]; draw() });
+  }
   function load(quiet) {
     if (!quiet) root.setAttribute('aria-busy', 'true');
     return src.list().then(r => {
@@ -59,6 +66,7 @@
       if (added.length) { added.forEach(o => unread.add(o.no)); alertNew(added) }
       seen = new Set(nos); try { localStorage.setItem(SEEN_KEY, JSON.stringify(nos.slice(0, 3000))) } catch (x) {}
       draw();
+      if (goTo) { const no = goTo; goTo = ''; history.replaceState(null, '', location.pathname); openOrder(no) }
     }).catch(e => {
       if (quiet) return;
       pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {}
@@ -68,7 +76,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796806727'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796806814'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
