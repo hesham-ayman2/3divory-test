@@ -55,7 +55,14 @@
   }
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
-  function beep() {                                       // a small "ka-ching", like a cash register
+  // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
+  const ding = new Audio('sounds/new-order.mp3?v=1796803063'); ding.preload = 'auto';
+  let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
+  function beep() {
+    if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
+    synth();
+  }
+  function synth() {
     try {
       const a = new (window.AudioContext || window.webkitAudioContext)(), t0 = a.currentTime + .02, out = a.createGain();
       out.gain.value = .5; out.connect(a.destination);
