@@ -871,3 +871,12 @@ html[lang=ar]{--tf:"ArPix","Pixelify Ar",monospace}
 .stp.sm>span{min-width:22px;text-align:center;font-size:9px;color:#fff}
 .mini li{grid-template-columns:44px minmax(0,1fr) auto}
 .mini li img,.mini li i{width:44px;height:44px}
+/* ---------- Arabic type v3: big titles keep the pixel Arabic; everything else uses Cairo (clear, rounded), sized up to sit next to the pixel Latin ---------- */
+@font-face{font-family:"ArText";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/cairo-arabic.woff2) format("woff2");size-adjust:150%;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"ArTextS";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/cairo-arabic.woff2) format("woff2");size-adjust:118%;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+html[lang=ar] :is(body,button,input,select,textarea,.mform input,.mform select,.mform textarea,.adm input,.adm select,.adm textarea){font-family:"Press Start 2P","ArText",monospace}
+html[lang=ar] :is(.key,.btn,.add,.buy-now,.badge,label,dt,.stages li,.filters button,.cat,.mini-h b,.made-tag,.dh-n,.price,.total,.mini-t){font-weight:700}
+html[lang=ar]{--tf:"ArTextS","Pixelify Ar",sans-serif}
+html[lang=ar] :is(h1,h2,h3,.x3d,.x3s,.ph,.stage-clear){font-family:"Press Start 2P","ArPix",monospace;font-weight:400}
+html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,.ok-thanks,.locked p,.empty,.ferr,.info .meta):not(.chat *){font-weight:500;line-height:1.9}
+html[lang=ar] .pol summary .pt{font-family:"Press Start 2P","ArText",monospace;font-weight:700}

@@ -68,14 +68,14 @@
           <div class="full" id="payBox">${payBox()}</div>
           <p class="ferr full" id="coErr" role="alert"></p>
           <div class="full fbtn"><button class="btn paynow big" type="submit"><span>PLACE ORDER</span></button>
-          <small class="hint" id="coHint">${state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بالأوردر عشان تبعت سكرين التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}</small></div>
+          <small class="hint" id="coHint">${state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بطلبك عشان تبعت صورة التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}</small></div>
         </form>
         <aside class="co-side panel" id="coSum">${summary()}</aside>
       </div>`;
     };
     const keep=()=>{try{const {pay,...b}=state;localStorage.setItem('3divory-buyer',JSON.stringify(b))}catch(e){}};
     root.addEventListener('input',e=>{const el=e.target;if(!el.name)return;
-      if(el.name==='pay'){state.pay=el.value;document.getElementById('payBox').innerHTML=payBox();document.getElementById('coHint').textContent=state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بالأوردر عشان تبعت سكرين التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}else state[el.name]=el.value;
+      if(el.name==='pay'){state.pay=el.value;document.getElementById('payBox').innerHTML=payBox();document.getElementById('coHint').textContent=state.pay==='instapay'?T('WhatsApp opens with your order so you can send the transfer screenshot.','الواتساب هيتفتح بطلبك عشان تبعت صورة التحويل.'):T('Pay the courier when your order arrives.','هتدفع للمندوب لما طلبك يوصل.')}else state[el.name]=el.value;
       if(el.name==='gov'||el.name==='pay')document.getElementById('coSum').innerHTML=summary();keep()});
     const sumNow=()=>{document.getElementById('coSum').innerHTML=summary()};
     const applyPromo=()=>{const inp=document.getElementById('promoIn');const c=(inp&&inp.value||'').trim().toUpperCase();if(!c)return;
@@ -101,7 +101,7 @@
       const msg=no=>['NEW ORDER #'+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),...t.made.map(m=>`1 x MAKE IT YOURS: ${m.character} (${CART.madeLabel(m)}): price in 24h`),'',
         'Subtotal: '+egp(t.sub),...(t.disc?[`Discount (${t.code}): -`+egp(t.disc)]:[]),'Shipping: '+(t.ship?egp(t.ship):'Free'),...(t.fee?['COD fee: '+egp(t.fee)]:[]),'TOTAL: '+egp(t.total),'',
         'Payment: '+pay,'Name: '+state.name.trim(),'Mobile: '+ph,'Address: '+[state.address,state.area,state.gov].map(s=>String(s).trim()).join(', '),...(state.notes.trim()?['Notes: '+state.notes.trim()]:[])].join('\n');
-      const url=no=>WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg(no)+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت سكرين تحويل إنستاباي هنا.'):''))}`:'';
+      const url=no=>WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg(no)+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت صورة تحويل إنستاباي هنا.'):''))}`:'';
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
       const body=JSON.stringify({lang:LANG,pay:state.pay,code:t.code,items:t.items.map(i=>({id:i.p.id,q:i.q})),custom:t.made.map(m=>({character:m.character,size:m.size,finish:m.finish,notes:m.notes,photo:!!m.photo})),...buyer});
       const madeItems=t.made.map(m=>({id:'custom',name:`MAKE IT YOURS: ${m.character} (${CART.madeLabel(m)})`,price:0,q:1}));
@@ -138,25 +138,25 @@
         remember(local(no));CART.clear();
         root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">ORDER CONFIRMED!</p>
           <h1 class="x3s">ORDER #${esc(no)}</h1>
-          <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي الأوردر')} <b>${egp(t.total)}</b>.</p>
-          <p>${T('Send','حوّل')} <b>${egp(t.total)}</b> ${T('on InstaPay to','على إنستاباي على')} <b>${esc(C.instapayAddress||C.instapayPhone)}</b>${T(', then send the screenshot on WhatsApp.','، وبعدها ابعت سكرين التحويل على واتساب.')}</p>
-          <p>⏳ ${T('Your order is <b>pending</b> until we confirm your transfer, then we start preparing it.','الأوردر <b>مستني</b> لحد ما نأكد التحويل، وبعدها نبدأ نجهزه علطول.')}</p>
-          <p class="hint">${T('WhatsApp opened with your order. Send the transfer screenshot there. If it did not open, use the button below.','الواتساب اتفتح وفيه الأوردر. ابعت سكرين التحويل هناك، ولو مفتحش دوس على الزرار اللي تحت.')}</p>
+          <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
+          <p>${T('Send','حوّل')} <b>${egp(t.total)}</b> ${T('on InstaPay to','على إنستاباي على')} <b>${esc(C.instapayAddress||C.instapayPhone)}</b>${T(', then send the screenshot on WhatsApp.','، وبعدها ابعت صورة التحويل على واتساب.')}</p>
+          <p>⏳ ${T('Your order is <b>pending</b> until we confirm your transfer, then we start preparing it.','طلبك <b>مستني</b> لحد ما نأكد التحويل، وبعدها نبدأ نجهزه علطول.')}</p>
+          <p class="hint">${T('WhatsApp opened with your order. Send the transfer screenshot there. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. ابعت صورة التحويل هناك، ولو مفتحش دوس على الزرار اللي تحت.')}</p>
           <div class="fbtn">${url(no)?`<a class="btn" href="${url(no)}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للشوب')}</a></div></div>`;
         window.scrollTo(0,0)});return;
       }
 
       // cash on delivery: save it, then show the confirmation page
-      const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.querySelector('span').textContent=T('PLACING ORDER...','بنأكد الأوردر...');
+      const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.querySelector('span').textContent=T('PLACING ORDER...','بنأكد طلبك...');
       save().catch(e=>preview?testOrder(local(localNo())):Promise.reject(e)).then(o=>{sendMade(o.no);remember(o);CART.clear();confirmed(o)})
         .catch(()=>{                                     // no server: send it on WhatsApp as before
-          btn.disabled=false;btn.querySelector('span').textContent=T('PLACE ORDER','أكّد الأوردر');
+          btn.disabled=false;btn.querySelector('span').textContent=T('PLACE ORDER','أكّد الطلب');
           const no=localNo();sendMade(no);
           if(url(no))window.open(url(no),'_blank','noopener');
           remember(local(no));CART.clear();
           root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">ORDER CONFIRMED!</p><h1 class="x3s">ORDER #${esc(no)}</h1>
-            <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي الأوردر')} <b>${egp(t.total)}</b>.</p>
-            <p class="hint">${T('WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.','الواتساب اتفتح وفيه الأوردر. دوس إرسال هناك عشان يوصلنا. لو مفتحش، دوس على الزرار اللي تحت.')}</p>
+            <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
+            <p class="hint">${T('WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. دوس إرسال هناك عشان يوصلنا. لو مفتحش، دوس على الزرار اللي تحت.')}</p>
             <div class="fbtn">${url(no)?`<a class="btn" href="${url(no)}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للشوب')}</a></div></div>`;
           window.scrollTo(0,0)});
     });
@@ -167,14 +167,14 @@
       const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
       root.innerHTML=`<div class="ok-box">
         <ol class="stages" aria-hidden="true"><li class="on">1 · ${T('DELIVERY','التوصيل')}</li><li class="on">2 · ${T('PAYMENT','الدفع')}</li><li class="on">3 · ${T('DONE','خلاص')}</li></ol>
-        <p class="stage-clear x3d">${T('ORDER CONFIRMED!','الأوردر اتأكد!')}</p>
-        <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا إنك اخترتنا')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','الأوردر اتأكد! التوصيل غالبًا من يوم لـ 3 أيام، وهتدفع للمندوب لما يوصلك.')}</p>
-        <div class="ok-no"><small>${T('ORDER NUMBER','رقم الأوردر')}</small><b>#${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','خلي الرقم ده معاك لو حبيت تسأل عن الأوردر.')}</small></div>
+        <p class="stage-clear x3d">${T('ORDER CONFIRMED!','طلبك اتأكد!')}</p>
+        <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا إنك اخترتنا')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','طلبك اتأكد! التوصيل غالبًا من يوم لـ 3 أيام، وهتدفع للمندوب لما يوصلك.')}</p>
+        <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>#${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','خلي الرقم ده معاك لو حبيت تسأل عن طلبك.')}</small></div>
         ${o.email?`<p class="hint">${T('A confirmation email is on its way to','بعتنالك إيميل تأكيد على')} <b>${esc(o.email)}</b>.</p>`:''}
         <div class="ok-grid">
-          <section class="panel"><h2 class="x3s">${T('YOUR ORDER','الأوردر بتاعك')}</h2>
+          <section class="panel"><h2 class="x3s">${T('YOUR ORDER','طلبك')}</h2>
             <ul class="co-items">${o.items.map(i=>{const p=(SITE.products||[]).find(x=>x.id===i.id)||{};return `<li>${i.id==='custom'?'<i class="made-q">?</i>':`<img src="${esc(p.thumb||p.img||'')}" alt="">`}<span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${i.id==='custom'?T('PRICE IN 24H','السعر خلال 24 ساعة'):egp(i.price*i.q)}</em></li>`}).join('')}</ul>
-            ${o.items.some(i=>i.id==='custom')?`<p class="note-box made-box">${T('We will check your custom figure and send you its price on WhatsApp within 24 hours.','هنشيّك على المجسم الكاستم ونبعتلك سعره على واتساب خلال 24 ساعة.')}</p>`:''}
+            ${o.items.some(i=>i.id==='custom')?`<p class="note-box made-box">${T('We will check your custom figure and send you its price on WhatsApp within 24 hours.','هنشيّك على مجسمك ونبعتلك سعره على واتساب خلال 24 ساعة.')}</p>`:''}
             <dl class="co-sum"><div><dt>${T('SUBTOTAL','المنتجات')}</dt><dd>${egp(o.sub)}</dd></div>
               ${o.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(o.code||'')})</dt><dd>- ${egp(o.disc)}</dd></div>`:''}
               <div><dt>${T('SHIPPING','الشحن')}</dt><dd>${o.ship?egp(o.ship):T('FREE','ببلاش')}</dd></div>

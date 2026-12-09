@@ -10,7 +10,7 @@ window.SITE_DEFAULT={
  },
  "shop": {
   "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
-  "lead_ar": "مجسمات 3D حقيقية متطبعة عندنا. لاقي الفيفوريت بتاعك وحطه في الكارت.",
+  "lead_ar": "مجسمات حقيقية متطبعة 3D. اختار اللي يعجبك وضيفه للسلة.",
   "note": "Prices shown are samples until the real price list is added.",
   "note_ar": "الأسعار دي تجريبية لحد ما ننزل الأسعار الحقيقية."
  },
@@ -50,7 +50,7 @@ window.SITE_DEFAULT={
   },
   "payment": {
    "en": "You can pay cash on delivery or by InstaPay when you check out. Card payment is coming soon.",
-   "ar": "تقدر تدفع كاش عند الاستلام أو بإنستاباي وإنت بتأكد الطلب. الدفع بالكارت قريب."
+   "ar": "تقدر تدفع كاش عند الاستلام أو بإنستاباي وإنت بتأكد الطلب. الدفع بالفيزا قريب."
   },
   "printing": {
    "en": "Every figure is 3D printed for you. Colours can look a little different from the photos.",
@@ -67,7 +67,7 @@ window.SITE_DEFAULT={
   "welcome": {
    "title": {"en": "Welcome to 3DIVORY 👋", "ar": "أهلًا بيك في 3DIVORY 👋"},
    "en": "Ready to level up your collection? Ask me about our figures, prices, delivery or your order.",
-   "ar": "جاهز تكبّر الكوليكشن بتاعك؟ اسألني عن الفيجرز، الأسعار، التوصيل أو طلبك."
+   "ar": "جاهز تكبّر مجموعتك؟ اسألني عن المجسمات، الأسعار، التوصيل أو طلبك."
   },
   "hello": {
    "en": "Hi! I am the 3DIVORY helper. What would you like to know?",
@@ -93,7 +93,7 @@ window.SITE_DEFAULT={
   },
   "praise": {
    "en": "Thank you so much, that means a lot to us! 💜 Want to see all our figures?",
-   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل الفيجرز؟"
+   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل المجسمات؟"
   },
   "complain": {
    "en": "Sorry to hear that 😔 We really want to make it right. Please contact us on WhatsApp and our team will help you.",
@@ -105,7 +105,7 @@ window.SITE_DEFAULT={
   },
   "who": {
    "en": "I'm Pixel, the 3DIVORY helper 🎮 I can help with our figures, prices, delivery, payment and your order. For anything else, our team is on WhatsApp.",
-   "ar": "أنا Pixel، مساعد 3DIVORY 🎮 أقدر أساعدك في الفيجرز والأسعار والتوصيل والدفع وطلبك. وأي حاجة تانية فريقنا موجود على واتساب."
+   "ar": "أنا Pixel، مساعد 3DIVORY 🎮 أقدر أساعدك في المجسمات والأسعار والتوصيل والدفع وطلبك. وأي حاجة تانية فريقنا موجود على واتساب."
   },
   "ok": {
    "en": "Great! Anything else I can help you with?",
@@ -117,12 +117,12 @@ window.SITE_DEFAULT={
   },
   "unsure": {
    "en": "Happy to help! 😊 I can tell you about our figures, prices, delivery, payment or your order. Pick a topic below, or our team is on WhatsApp.",
-   "ar": "تحت أمرك! 😊 أقدر أقولك عن الفيجرز، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
+   "ar": "تحت أمرك! 😊 أقدر أقولك عن المجسمات، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
   }
  },
  "contact": {
   "lead": "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.",
-  "lead_ar": "عندك سؤال عن مجسم أو أوردر أو توصيل؟ إحنا هنا. تابعنا، كلّمنا، أو ابعتلنا رسالة.",
+  "lead_ar": "عندك سؤال عن مجسم أو طلب أو توصيل؟ إحنا موجودين. تابعنا، كلّمنا، أو ابعتلنا رسالة.",
   "phone": "+20 100 000 0000",
   "whatsapp": "201000000000",
   "email": "3divory@example.com",
@@ -232,7 +232,7 @@ window.SITE_DEFAULT={
      },
      {
       "en": "InstaPay and wallets: send the total to [number or InstaPay address], then send us a screenshot on WhatsApp. We start your order after we confirm the payment.",
-      "ar": "إنستاباي والمحافظ: حوّل الإجمالي على [الرقم أو عنوان إنستاباي]، وابعتلنا سكرين شوت على واتساب. بنبدأ في طلبك بعد ما نتأكد من الدفع."
+      "ar": "إنستاباي والمحافظ: حوّل الإجمالي على [الرقم أو عنوان إنستاباي]، وابعتلنا صورة شوت على واتساب. بنبدأ في طلبك بعد ما نتأكد من الدفع."
      },
      {
       "en": "Deposit: [for orders over EGP XXXX or special requests we ask for a deposit of XX% before printing. The deposit is not refundable after printing starts.]",
@@ -642,6 +642,6 @@ window.SITE_DEFAULT={
   "instapayPhone": "01000000000",
   "instapayName": "3DIVORY",
   "cardNote": "Card payment is coming soon.",
-  "cardNote_ar": "الدفع بالكارت قريب."
+  "cardNote_ar": "الدفع بالفيزا قريب."
  }
 };
