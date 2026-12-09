@@ -897,15 +897,9 @@ html[lang=ar] .pol summary .pt{font-family:"Press Start 2P","ArText",monospace;f
 @media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html[lang=ar] .pd-price{font-family:"Press Start 2P","ArText",monospace;font-weight:400}
 html[lang=ar] :is(.info .meta,.pd-meta,.ci-m){unicode-bidi:plaintext;text-align:right}
-/* product photo: medium size, shown like a figure in a display case (3D tilt + floor shadow) */
-.pd{grid-template-columns:minmax(0,400px) minmax(0,1fr)}
-.pd-stage{position:relative;perspective:1000px;padding-bottom:34px;justify-self:center;width:100%;max-width:400px}
-.pd-stage::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);animation:pdshadow 6s ease-in-out infinite;pointer-events:none}
-.pd .pd-pic.card{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;animation:pdfloat 6s ease-in-out infinite;will-change:transform}
-.pd-stage.tilting .pd-pic.card{animation:none}
-.pd-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.28),transparent 55%);opacity:.0;transition:opacity .25s;mix-blend-mode:screen;z-index:3}
-.pd-stage.tilting .pd-glare{opacity:1}
-@keyframes pdfloat{0%,100%{transform:translateY(0) rotateY(-7deg) rotateX(2deg)}50%{transform:translateY(-10px) rotateY(7deg) rotateX(-2deg)}}
-@keyframes pdshadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.85);opacity:.7}}
-@media(max-width:860px){.pd{grid-template-columns:1fr}.pd-stage{max-width:min(280px,72vw)}}
-@media(prefers-reduced-motion:reduce){.pd .pd-pic.card,.pd-stage::after{animation:none}}
+/* product: photo and details together in one panel */
+.pd{grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start;background:#160a33;border:3px solid var(--v);box-shadow:8px 8px 0 var(--p),14px 14px 0 var(--v);padding:clamp(16px,2.6vw,32px)}
+.pd-stage{width:100%;max-width:460px;justify-self:center}
+.pd .pd-pic.card{box-shadow:6px 6px 0 var(--s1)}
+.pd-info .pd-series{margin-top:0}
+@media(max-width:860px){.pd{grid-template-columns:1fr;gap:22px}.pd-stage{max-width:min(360px,100%)}}
