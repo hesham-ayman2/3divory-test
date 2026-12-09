@@ -60,7 +60,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796803235'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796803463'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -213,7 +213,7 @@
   function draw() {
     const active = document.activeElement && document.activeElement.matches('[data-search]');
     root.innerHTML = `<h1 class="ph x3d">${T('ADMIN', 'الأدمن')}</h1>
-      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed on this device.', 'نسخة تجربة: دي الطلبات اللي اتعملت من الجهاز ده بس.')}</p>` : ''}
+      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed from here (this app on this phone). Make a test order from here:', 'نسخة تجربة: دي الطلبات اللي اتعملت من هنا بس (من الأبلكيشن ده على الموبايل ده). اعمل طلب تجربة من هنا:')} <a class="key" href="shop.html">${T('OPEN THE SHOP', 'افتح المتجر')}</a></p>` : ''}
       <div class="ad-tabs" role="tablist">
         <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
         <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
