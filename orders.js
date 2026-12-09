@@ -424,7 +424,7 @@
       const kind = s.kind || 'ok', text = s.edited && s.text != null ? s.text : qText(o, i, kind);
       return `<div class="od-quote" data-q="${k}">${head}
         <div class="oq-row"><label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input type="number" inputmode="numeric" min="1" step="1" value="${esc(s.price)}" data-qprice="${k}" placeholder="850"></label>
-          <div class="oq-tabs">${['ok', 'no'].map(x => `<button class="key${kind === x ? ' on' : ''}" type="button" data-qkind="${k}:${x}">${x === 'ok' ? T('✓ ACCEPT', '✓ قبول') : T('✕ REJECT', '✕ رفض')}</button>`).join('')}</div>
+          <div class="oq-tabs">${['ok', 'no'].map(x => `<button class="key${kind === x ? ' on' : ''}" type="button" data-qkind="${k}:${x}">${x === 'ok' ? T('✓ ACCEPTED', '✓ مقبول') : T('✕ REJECTED', '✕ مرفوض')}</button>`).join('')}</div>
           <div class="oq-tabs">${['ar', 'en'].map(x => `<button class="key sm${s.lang === x ? ' on' : ''}" type="button" data-qlang="${k}:${x}">${x === 'ar' ? 'عربي' : 'English'}</button>`).join('')}</div></div>
         <label class="oq-msg">${T('MESSAGE', 'الرسالة')}<textarea rows="6" data-qtext="${k}" dir="${s.lang === 'ar' ? 'rtl' : 'ltr'}">${esc(text)}</textarea></label>
         <button class="btn wa" type="button" data-qsend="${k}">${kind === 'ok' ? T('ACCEPT & SEND', 'قبول وإرسال') : T('REJECT & SEND', 'رفض وإرسال')}</button></div>`;
