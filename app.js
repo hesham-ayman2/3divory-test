@@ -40,7 +40,7 @@
       const desc=L(p,'desc');
       pv.innerHTML=`<p class="crumb"><a href="shop.html">SHOP</a> <span>/</span> <a href="shop.html#${esc(p.cat)}">${esc(catName)}</a> <span>/</span> ${esc(p.name)}</p>
       <div class="pd themed" style="${themeVars(st.t)}">
-        <div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div>
+        <div class="pd-stage"><div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div><i class="pd-glare"></i></div></div>
         <div class="pd-info">
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
@@ -66,6 +66,11 @@
       <h2 class="x3s rel-h">MORE YOU WILL LOVE</h2>
       <div class="rel-grid" id="related">${items.filter(i=>i.id!==p.id&&!i.soldOut).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,6).map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.thumb||i.img)}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><em>${egp(i.price)}</em></a>`).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
+      // 3D: the photo tilts toward the mouse / finger and floats gently when left alone
+      {const stg=pv.querySelector('.pd-stage');const tilt=(x,y)=>{const r=stg.getBoundingClientRect(),dx=(x-r.left)/r.width-.5,dy=(y-r.top)/r.height-.5;
+        pic.style.setProperty('--ry',(dx*16).toFixed(1)+'deg');pic.style.setProperty('--rx',(-dy*12).toFixed(1)+'deg');pic.style.setProperty('--gx',((dx+.5)*100).toFixed(0)+'%');pic.style.setProperty('--gy',((dy+.5)*100).toFixed(0)+'%');stg.classList.add('tilting')};
+       const rest=()=>{stg.classList.remove('tilting');pic.style.removeProperty('--rx');pic.style.removeProperty('--ry')};
+       stg.addEventListener('pointermove',e=>tilt(e.clientX,e.clientY));stg.addEventListener('pointerleave',rest);stg.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(rest,600)});}
       let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
       pv._qty=()=>q;
     }
