@@ -1,0 +1,14 @@
+{
+  "name": "3DIVORY Admin",
+  "short_name": "3DIVORY",
+  "description": "Orders, sales summary and new-order alerts for 3DIVORY",
+  "start_url": "orders.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b0c3a",
+  "theme_color": "#1b0c3a",
+  "icons": [
+    { "src": "img/admin-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

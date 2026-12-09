@@ -718,3 +718,4 @@ html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 .ad-hist{list-style:none;margin:0;padding:0;font-size:8px;line-height:2;color:var(--mute)}
 .ad-toast{position:fixed;z-index:99;inset-block-start:16px;inset-inline:16px auto;max-width:calc(100vw - 32px);padding:14px 18px;font-size:10px;line-height:1.7;color:var(--bg);background:var(--y);border:3px solid var(--bg);box-shadow:6px 6px 0 var(--p)}
 @media(max-width:560px){.ad-tiles{grid-template-columns:1fr 1fr;gap:10px}.ad-tile{padding:12px}.ad-tile.todo{grid-column:1/-1}.ad-tile b{font-size:13px}.ad-bars li{grid-template-columns:1fr auto}.ad-bars i{grid-column:1/-1;grid-row:2}.ad-chart{height:130px}}
+.ad-new{padding:2px 5px;font-size:7px;color:var(--bg);background:var(--p);animation:adBlink 1s steps(2) infinite}@keyframes adBlink{50%{opacity:.4}}@media(prefers-reduced-motion:reduce){.ad-new{animation:none}}

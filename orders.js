@@ -30,6 +30,7 @@
   };
 
   let list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
+  const SEEN_KEY = '3divory-admin-seen' + (TEST ? '-test' : ''), unread = new Set();
 
   function login(msg) {
     root.innerHTML = `<h1 class="ph x3d">${T('ADMIN', 'الأدمن')}</h1>
@@ -44,8 +45,11 @@
     return src.list().then(r => {
       list = (r.orders || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); topic = r.notify || '';
       const nos = list.map(o => o.no);
-      if (seen) { const added = list.filter(o => !seen.has(o.no)); if (added.length) alertNew(added) }
-      seen = new Set(nos);
+      // orders that came in since the last look (also since this page was last opened on this device)
+      if (!seen) { try { const k = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); seen = k ? new Set(k) : new Set(nos) } catch (x) { seen = new Set(nos) } }
+      const added = list.filter(o => !seen.has(o.no));
+      if (added.length) { added.forEach(o => unread.add(o.no)); alertNew(added) }
+      seen = new Set(nos); try { localStorage.setItem(SEEN_KEY, JSON.stringify(nos.slice(0, 3000))) } catch (x) {}
       draw();
     }).catch(e => {
       if (quiet) return;
@@ -56,7 +60,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796803063'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796803235'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -88,7 +92,8 @@
     const t = document.createElement('div'); t.className = 'ad-toast'; t.setAttribute('role', 'status'); t.textContent = '🔔 ' + text;
     document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
   }
-  setInterval(() => { if (list.length || seen) load(true) }, 30000);
+  setInterval(() => { if (seen) load(true) }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) load(true) });   // back to the app: check right away
   window.addEventListener('focus', () => { fresh = 0; document.title = document.title.replace(/^\(\d+\) /, '') });
 
   // ---------- the numbers ----------
@@ -186,7 +191,7 @@
       <label class="ad-search">${T('SEARCH: ORDER NUMBER, NAME OR GOVERNORATE', 'دوّر: رقم الطلب أو الاسم أو المحافظة')}<input type="search" data-search value="${esc(search)}" autocomplete="off"></label>
       ${shown.length ? `<ul class="od-list">${shown.map(o => `<li class="od-row s-${esc(o.status)}">
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
-          <b>#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
+          <b>${unread.has(o.no) ? '<mark class="ad-new">NEW!</mark> ' : ''}#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
         ${open[o.no] ? detail(open[o.no]) : ''}</li>`).join('')}</ul>`
         : `<p class="locked">${T('No orders here yet.', 'مفيش طلبات هنا لسه.')}</p>`}`;
   }
@@ -235,7 +240,7 @@
       if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
     }
     const b = e.target.closest('[data-open]'); if (!b) return;
-    const no = b.dataset.open; if (open[no]) { delete open[no]; return draw() }
+    const no = b.dataset.open; unread.delete(no); if (open[no]) { delete open[no]; return draw() }
     open[no] = true; draw();
     src.get(no).then(r => { open[no] = r.order || undefined; if (!r.order) delete open[no]; draw() }).catch(() => { delete open[no]; draw() });
   });
