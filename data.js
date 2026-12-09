@@ -10,7 +10,7 @@ window.SITE_DEFAULT={
  },
  "shop": {
   "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
-  "lead_ar": "مجسمات مطبوعة 3D. اختار اللي يعجبك.",
+  "lead_ar": "منتجات مطبوعة 3D. اختر ما يعجبك.",
   "note": "Prices shown are samples until the real price list is added.",
   "note_ar": "الأسعار دي مبدئية."
  },
@@ -67,7 +67,7 @@ window.SITE_DEFAULT={
   "welcome": {
    "title": {"en": "Welcome to 3DIVORY 👋", "ar": "أهلًا بيك في 3DIVORY 👋"},
    "en": "Ready to level up your collection? Ask me about our figures, prices, delivery or your order.",
-   "ar": "جاهز تكبّر مجموعتك؟ اسألني عن المجسمات، الأسعار، التوصيل أو طلبك."
+   "ar": "جاهز تكبّر مجموعتك؟ اسألني عن المنتجات، الأسعار، التوصيل أو طلبك."
   },
   "hello": {
    "en": "Hi! I am the 3DIVORY helper. What would you like to know?",
@@ -93,7 +93,7 @@ window.SITE_DEFAULT={
   },
   "praise": {
    "en": "Thank you so much, that means a lot to us! 💜 Want to see all our figures?",
-   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل المجسمات؟"
+   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل المنتجات؟"
   },
   "complain": {
    "en": "Sorry to hear that 😔 We really want to make it right. Please contact us on WhatsApp and our team will help you.",
@@ -105,7 +105,7 @@ window.SITE_DEFAULT={
   },
   "who": {
    "en": "I'm Pixel, the 3DIVORY helper 🎮 I can help with our figures, prices, delivery, payment and your order. For anything else, our team is on WhatsApp.",
-   "ar": "أنا Pixel، مساعد 3DIVORY 🎮 أقدر أساعدك في المجسمات والأسعار والتوصيل والدفع وطلبك. وأي حاجة تانية فريقنا موجود على واتساب."
+   "ar": "أنا Pixel، مساعد 3DIVORY 🎮 أقدر أساعدك في المنتجات والأسعار والتوصيل والدفع وطلبك. وأي حاجة تانية فريقنا موجود على واتساب."
   },
   "ok": {
    "en": "Great! Anything else I can help you with?",
@@ -117,7 +117,7 @@ window.SITE_DEFAULT={
   },
   "unsure": {
    "en": "Happy to help! 😊 I can tell you about our figures, prices, delivery, payment or your order. Pick a topic below, or our team is on WhatsApp.",
-   "ar": "تحت أمرك! 😊 أقدر أقولك عن المجسمات، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
+   "ar": "تحت أمرك! 😊 أقدر أقولك عن المنتجات، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
   }
  },
  "contact": {
@@ -197,15 +197,15 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "If your figure arrives damaged, contact us within [X] days of delivery with clear photos.",
-      "ar": "لو المجسم وصلك فيه كسر، كلمنا خلال [X] أيام من الاستلام وابعت صور واضحة."
+      "ar": "لو المنتج وصلك فيه كسر، تواصل معنا خلال [X] أيام من الاستلام مع صور واضحة."
      },
      {
       "en": "We will [replace the figure / refund the price] after checking the photos.",
-      "ar": "هن[بدل المجسم / نرجعلك فلوسك] بعد ما نشوف الصور."
+      "ar": "هن[بدل المنتج / نرجعلك فلوسك] بعد ما نشوف الصور."
      },
      {
       "en": "Returns are not accepted for [reason, for example: figures that were used or changed].",
-      "ar": "مش بنقبل استرجاع في حالة [السبب، مثلاً: مجسم اتستخدم أو اتعدل]."
+      "ar": "مش بنقبل استرجاع في حالة [السبب، مثلاً: منتج اتستخدم أو اتعدل]."
      }
     ]
    },
@@ -259,7 +259,7 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "Figures are 3D printed. Printing takes about [X] days.",
-      "ar": "المجسمات مطبوعة 3D. الطباعة بتاخد حوالي [X] أيام."
+      "ar": "منتجاتنا مطبوعة 3D. الطباعة بتاخد حوالي [X] أيام."
      },
      {
       "en": "Colours and finish can look a little different from the photos because of screen settings.",
@@ -267,7 +267,7 @@ window.SITE_DEFAULT={
      },
      {
       "en": "Sizes: [add the size of each figure or the size options here].",
-      "ar": "المقاسات: [اكتب هنا مقاس كل مجسم أو المقاسات المتاحة]."
+      "ar": "المقاسات: [اكتب هنا مقاس كل منتج أو المقاسات المتاحة]."
      }
     ]
    },
