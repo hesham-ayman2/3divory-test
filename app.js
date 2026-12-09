@@ -139,7 +139,6 @@
   const ss=(k,v)=>{try{v===undefined?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
   const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
   const posKey='3divory-pos:'+location.pathname;
-  const cameFrom=sg('3divory-last')||'';
   const leave=()=>{ss('3divory-last',location.href);ss(posKey,String(Math.round(scrollY)))};
   addEventListener('pagehide',leave);
   document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.target&&!a.classList.contains('back-btn'))leave()},true);
@@ -152,11 +151,11 @@
     const bar=document.createElement('div');bar.className='backbar';
     bar.innerHTML=`<a class="key back-btn" href="shop.html">${TDX.LANG==='ar'?'▶ رجوع':'◀ BACK'}</a>`;
     main.parentNode.insertBefore(bar,main);
-    const prev=cameFrom&&cameFrom.split('#')[0]!==location.href.split('#')[0]?cameFrom:'';
-    if(prev)bar.firstChild.href=prev;
-    bar.firstChild.addEventListener('click',e=>{e.preventDefault();ss('3divory-restore','1');
-      const t=prev||'shop.html';
-      if(prev&&document.referrer&&document.referrer.split('#')[0]===prev.split('#')[0]&&history.length>1)history.back();else location.href=t});}}
+    // BACK goes one level up: product/checkout -> shop, shop and other pages -> home
+    const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+    const up=/^(product|checkout)\.html$/.test(page)?'shop.html':'index.html';
+    bar.firstChild.href=up;
+    bar.firstChild.addEventListener('click',e=>{e.preventDefault();ss('3divory-restore','1');location.href=up});}}
   const toast=$('toast');let tt;
   const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
   document.addEventListener('click',e=>{
