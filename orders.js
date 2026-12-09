@@ -17,19 +17,27 @@
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j });
   const testAll = () => { try { return JSON.parse(localStorage.getItem('3divory-test-orders') || '[]') } catch (e) { return [] } };
   const testSave = a => { try { localStorage.setItem('3divory-test-orders', JSON.stringify(a)) } catch (e) {} };
+  const TG_KEY = '3divory-tg-test';
+  const tgLocal = () => { try { return JSON.parse(localStorage.getItem(TG_KEY) || 'null') || {} } catch (e) { return {} } };
+  const adminUrl = () => location.href.replace(/[?#].*$/, '');
   const src = TEST ? {
     list: async () => ({ orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' }),
     get: async no => ({ order: testAll().find(o => o.no === no) }),
     status: async (no, status) => { const a = testAll(), o = a.find(x => x.no === no); o.status = status; (o.history = o.history || []).push({ status, date: new Date().toISOString() }); testSave(a); return { order: o } },
-    test: async () => { throw Object.assign(new Error('test copy'), { status: 503 }) }
+    test: async () => { const t = tgLocal(); if (!t.chat) throw new Error('not connected'); await TDXNotify.send(t.token, t.chat, {}, adminUrl()) },
+    connect: async token => {                              // test link: the bot key is kept on this phone only
+      const chat = await TDXNotify.findChat(token); localStorage.setItem(TG_KEY, JSON.stringify({ token, chat }));
+      await TDXNotify.send(token, chat, {}, adminUrl());
+    }
   } : {
     list: () => api(),
     get: no => api('?no=' + encodeURIComponent(no)),
     status: (no, status) => api('', { method: 'POST', body: JSON.stringify({ no, status }) }),
-    test: () => api('', { method: 'POST', body: JSON.stringify({ test: 'notify' }) })
+    test: () => api('', { method: 'POST', body: JSON.stringify({ test: 'notify' }) }),
+    connect: () => api('', { method: 'POST', body: JSON.stringify({ test: 'telegram' }) }).catch(e => { if (String(e.message) === 'nomsg') e.code = 'nomsg'; throw e })
   };
 
-  let list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
+  let tg = { token: false, chat: false }, list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
   const SEEN_KEY = '3divory-admin-seen' + (TEST ? '-test' : ''), unread = new Set();
 
   function login(msg) {
@@ -43,7 +51,7 @@
   function load(quiet) {
     if (!quiet) root.setAttribute('aria-busy', 'true');
     return src.list().then(r => {
-      list = (r.orders || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); topic = r.notify || '';
+      list = (r.orders || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); topic = r.notify || ''; tg = r.telegram || { token: false, chat: false };
       const nos = list.map(o => o.no);
       // orders that came in since the last look (also since this page was last opened on this device)
       if (!seen) { try { const k = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); seen = k ? new Set(k) : new Set(nos) } catch (x) { seen = new Set(nos) } }
@@ -60,7 +68,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796805062'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796805316'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -171,14 +179,19 @@
 
   function alertsBox() {
     const browser = window.Notification ? Notification.permission : 'none';
+    const t = TEST ? tgLocal() : null, connected = TEST ? !!t.chat : tg.chat, hasToken = TEST || tg.token;
+    const botSteps = `<li>${T('In Telegram, open', 'في Telegram، افتح')} <b>@BotFather</b> ${T('and send', 'وابعتله')} <code>/newbot</code>. ${T('Pick a name, then a username ending in "bot".', 'اختار اسم، وبعدين username آخره "bot".')}</li>
+        <li>${T('BotFather gives you a key (token) like', 'BotFather هيديك مفتاح (token) شكله كده')} <code>123456:ABC-...</code>. ${TEST ? T('Paste it here (it stays on this phone only):', 'الصقه هنا (بيفضل على الموبايل ده بس):') : T('Put it in Cloudflare: Worker → Settings → Variables and Secrets → add a Secret named', 'حطه في Cloudflare: Worker ← Settings ← Variables and Secrets ← ضيف Secret اسمه')} ${TEST ? `<input class="ad-token" data-token type="password" autocomplete="off" placeholder="123456:ABC-...">` : '<code>TELEGRAM_BOT_TOKEN</code>'}</li>
+        <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram ودوس START (أو ابعتله أي رسالة).')}</li>
+        <li>${T('Then press:', 'وبعدين دوس:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT TELEGRAM', 'وصّل Telegram')}</button></li>`;
     return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
-      <h3>${T('1 · On your phone, even when the site is closed', '1 · على موبايلك، حتى لو الموقع مقفول')}</h3>
-      ${TEST ? `<p class="hint">${T('This works once the site is on Cloudflare. On this test link there is no server to send it.', 'ده بيشتغل لما الموقع يترفع على Cloudflare. لينك التجربة ده مفيهوش سيرفر يبعت الإشعار.')}</p>` : topic ? `<ol class="ad-steps">
-        <li>${T('Install the free app', 'نزّل الأبلكيشن المجاني')} <b>ntfy</b> (${T('Play Store / App Store', 'Play Store أو App Store')}).</li>
-        <li>${T('Tap + (Subscribe to topic) and type exactly:', 'دوس + (Subscribe to topic) واكتب بالظبط:')} <code>${esc(topic)}</code></li>
-        <li>${T('Press the button to check it works:', 'دوس الزرار عشان تتأكد إنه شغال:')} <button class="key" type="button" data-act="testping">${T('SEND A TEST', 'ابعت تجربة')}</button></li></ol>
-        <p class="hint">${T('Keep that name private: anyone who has it sees the order alerts (number, total, figures and governorate only).', 'خلي الاسم ده سر: أي حد معاه هيشوف التنبيهات (رقم الطلب والإجمالي والفيجرز والمحافظة بس).')}</p>`
-        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
+      <h3>${T('1 · Telegram: on your phone, even when everything is closed', '1 · Telegram: على موبايلك، حتى لو كل حاجة مقفولة')}</h3>
+      ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل. كل طلب جديد هيوصلك رسالة من البوت بتاعك.')}</p>
+        <button class="key" type="button" data-act="testping">${T('SEND A TEST', 'ابعت تجربة')}</button>${TEST ? `<button class="key" type="button" data-act="tgoff">${T('DISCONNECT', 'افصل')}</button>` : ''}`
+        : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد ما تضيف الـ Secret، افتح الصفحة دي تاني.')}</p>`}
+      ${TEST ? `<p class="hint">${T('Test link: orders placed from this app send the Telegram message straight from the page. Use a test bot here; on Cloudflare the key is kept on the server.', 'لينك التجربة: الطلبات اللي بتتعمل من الأبلكيشن ده بتبعت رسالة Telegram من الصفحة نفسها. استخدم بوت للتجربة هنا؛ على Cloudflare المفتاح بيتحفظ على السيرفر.')}</p>` : ''}
+      <p class="ad-msg" aria-live="polite"></p>
+      ${!TEST && topic ? `<h3>${T('Also: the ntfy app', 'كمان: أبلكيشن ntfy')}</h3><p class="hint">${T('Subscribe to', 'اشترك في')} <code>${esc(topic)}</code></p>` : ''}
       <h3>${T('2 · On this device, while this page is open', '2 · على الجهاز ده، والصفحة دي مفتوحة')}</h3>
       <p class="hint">${T('The page checks for new orders every 30 seconds, plays a cash register sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت فلوس وتطلع رسالة.')}</p>
       ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('TURN ON POP-UPS', 'شغّل الرسائل')}</button>`}
@@ -241,6 +254,15 @@
       if (a === 'reload') return load();
       if (a === 'beep') return beep();
       if (a === 'allow') return Notification.requestPermission().then(draw);
+      const say = m => { const p = root.querySelector('.ad-msg'); if (p) p.textContent = m };
+      if (a === 'tgoff') { try { localStorage.removeItem(TG_KEY) } catch (x) {} return draw() }
+      if (a === 'tgconnect') {
+        const inp = root.querySelector('[data-token]'), token = inp ? inp.value.trim() : '';
+        if (TEST && !/^\d+:[\w-]{20,}$/.test(token)) return say(T('Paste the key from BotFather first (it looks like 123456:ABC-...).', 'الصق المفتاح اللي BotFather اداهولك الأول (شكله 123456:ABC-...).'));
+        act.disabled = true; say(T('Connecting...', 'بنوصّل...'));
+        return src.connect(token).then(() => { if (!TEST) tg.chat = true; draw(); const p = root.querySelector('.ad-msg'); if (p) p.textContent = T('Connected! Check Telegram.', 'اتوصل! بص على Telegram.') })
+          .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram ودوس START الأول، وبعدين جرب تاني.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'المفتاح ده مشتغلش. انسخه تاني من BotFather.') : T('Could not connect. Try again.', 'معرفناش نوصّل. جرب تاني.')) });
+      }
       if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
     }
     const ap = e.target.closest('[data-approve],[data-reject]'); if (ap) {

@@ -725,3 +725,5 @@ html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 .od-pay{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px;background:var(--bg);border:3px dashed var(--p)}
 .od-pay p{flex:1 1 100%;margin:0;font-size:9px;line-height:2}
 @media(max-width:560px){.od-bar .filters{gap:10px}.od-bar .filters .key,.ad-tabs .key,.ad-period .key{padding:9px 10px;font-size:9px;min-height:40px}.ad-tabs,.ad-period{gap:10px}}
+.ad-token{display:block;width:100%;max-width:420px;margin-top:8px;min-height:44px;padding:8px 12px;font:12px monospace;color:#fff;background:var(--bg);border:3px solid var(--v)}
+.ad-msg{min-height:1.5em;margin:10px 0 0;font-size:9px;line-height:1.8;color:var(--y)}
