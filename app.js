@@ -127,7 +127,7 @@
     mini.classList.add('show');clearTimeout(mt);if(!keep)mt=setTimeout(hideMini,5000);
   };
   mini.addEventListener('mouseenter',()=>clearTimeout(mt));
-  document.addEventListener('click',e=>{if(mini.classList.contains('show')&&!e.target.closest('.mini,.add,[data-buy],.cart'))hideMini()});
+  document.addEventListener('click',e=>{if(mini.classList.contains('show')&&e.target.isConnected&&!mini.contains(e.target)&&!e.target.closest('.add,[data-buy],.cart'))hideMini()});
   mini.addEventListener('mouseleave',()=>{mt=setTimeout(hideMini,2500)});
   mini.addEventListener('click',e=>{
     const q=e.target.closest('[data-mq]');if(q){const k=q.dataset.k;cart[k]=(cart[k]||0)+(+q.dataset.mq);if(cart[k]<=0)delete cart[k];save();render();showMini(miniLast,true);return}
