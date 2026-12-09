@@ -5,8 +5,8 @@
   "start_url": "orders.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1b0c3a",
-  "theme_color": "#1b0c3a",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "icons": [
     { "src": "img/admin-icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "img/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

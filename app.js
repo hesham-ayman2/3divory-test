@@ -89,11 +89,18 @@
     countEl.textContent=ids.reduce((s,k)=>s+cart[k],0);
     totalEl.textContent=egp(ids.reduce((s,k)=>s+cart[k]*byId[k].price,0));
     checkout.disabled=!ids.length;
-    list.innerHTML=ids.length?ids.map(k=>{const it=byId[k];return `<li><span class="thumb" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></span>
-      <div><h4>${esc(it.name)}</h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
+    list.innerHTML=ids.length?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`;return `<li><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+      <div><h4><a href="${href}">${esc(it.name)}</a></h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
       :'<li class="empty" style="display:block">YOUR CART IS EMPTY<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
   };
   render();
+  // a BACK button on every page but the home page: back to where you came from (or the shop)
+  {const main=document.querySelector('main.wrap');if(main&&!document.querySelector('.backbar')){
+    const bar=document.createElement('div');bar.className='backbar';
+    bar.innerHTML=`<a class="key back-btn" href="shop.html">${TDX.LANG==='ar'?'▶ رجوع':'◀ BACK'}</a>`;
+    main.parentNode.insertBefore(bar,main);
+    bar.firstChild.addEventListener('click',e=>{let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}
+      if(same&&history.length>1){e.preventDefault();history.back()}});}}
   const toast=$('toast');let tt;
   const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
   document.addEventListener('click',e=>{
