@@ -66,7 +66,7 @@
       // checkout
       'PAY NOW':'اشتري الآن',"YOUR ORDER":'طلبك','SUBTOTAL':'المجموع','SHIPPING':'الشحن','FREE':'مجاني','PICK YOUR GOVERNORATE':'اختار المحافظة',
       'CASH ON DELIVERY FEE':'رسوم الدفع عند الاستلام','DELIVERY':'التوصيل','PAYMENT':'الدفع','DONE':'تم',
-      '1 · DELIVERY':'1 · التوصيل','2 · PAYMENT':'2 · الدفع','3 · DONE':'3 · تم','STAGE 1: DELIVERY':'1. بيانات التوصيل','STAGE 2: PAYMENT':'2. طريقة الدفع',
+      '1 · DELIVERY':'1 · التوصيل','2 · PAYMENT':'2 · الدفع','3 · DONE':'3 · تم','STAGE 1: DELIVERY':'1. بيانات التوصيل','STAGE 2: PAYMENT':'2. طريقة الدفع','DELIVERY DETAILS':'بيانات التوصيل','PAYMENT METHOD':'طريقة الدفع',
       'FULL NAME':'الاسم بالكامل','MOBILE NUMBER':'رقم الموبايل','EMAIL (OPTIONAL)':'الإيميل (اختياري)','GOVERNORATE':'المحافظة','CHOOSE':'اختار','CITY / AREA':'المنطقة','ADDRESS':'العنوان',
       'Street, building, floor, flat':'الشارع، العمارة، الدور، الشقة','NOTES (OPTIONAL)':'ملاحظات (اختياري)',
       'CASH ON DELIVERY':'الدفع عند الاستلام','Pay the courier when your order arrives.':'ادفع للمندوب لما الطلب يوصل.',

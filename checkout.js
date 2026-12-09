@@ -54,17 +54,17 @@
       if(!CART.items().length&&!(CART.made&&CART.made().length))return empty();
       const opt=GOV.map(g=>`<option value="${g[0]}"${state.gov===g[0]?' selected':''}>${LANG==='ar'?g[1]:g[0].toUpperCase()}</option>`).join('');
       root.innerHTML=`<h1 class="ph x3d">CHECKOUT</h1>
-      <ol class="stages" aria-hidden="true"><li class="on">1 · DELIVERY</li><li class="on">2 · PAYMENT</li><li>3 · DONE</li></ol>
+      <ol class="stages" aria-hidden="true"><li class="on"><i>1</i><span>DELIVERY</span></li><li class="on"><i>2</i><span>PAYMENT</span></li><li><i>3</i><span>DONE</span></li></ol>
       <div class="co">
         <form class="mform co-form" id="coForm" novalidate>
-          <h2 class="x3s full">STAGE 1: DELIVERY</h2>
+          <h2 class="co-h full"><i>1</i><span>DELIVERY DETAILS</span></h2>
           <label>FULL NAME<input name="name" autocomplete="name" required value="${esc(state.name)}"></label>
           <label>MOBILE NUMBER<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required value="${esc(state.phone)}"></label>
           <label>GOVERNORATE<select name="gov" required><option value="">CHOOSE</option>${opt}</select></label>
           <label>CITY / AREA<input name="area" autocomplete="address-level2" required value="${esc(state.area)}"></label>
           <label class="full">ADDRESS<input name="address" autocomplete="street-address" placeholder="Street, building, floor, flat" required value="${esc(state.address)}"></label>
           <label class="full">NOTES (OPTIONAL)<textarea name="notes" rows="2">${esc(state.notes)}</textarea></label>
-          <h2 class="x3s full">STAGE 2: PAYMENT</h2>
+          <h2 class="co-h full"><i>2</i><span>PAYMENT METHOD</span></h2>
           <div class="full" id="payBox">${payBox()}</div>
           <p class="ferr full" id="coErr" role="alert"></p>
           <div class="full fbtn"><button class="btn paynow big" type="submit"><span>PLACE ORDER</span></button>
@@ -166,7 +166,7 @@
       const g=GOV.find(x=>x[0]===o.gov),gov=g?(LANG==='ar'?g[1]:g[0]):o.gov;
       const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
       root.innerHTML=`<div class="ok-box">
-        <ol class="stages" aria-hidden="true"><li class="on">1 · ${T('DELIVERY','التوصيل')}</li><li class="on">2 · ${T('PAYMENT','الدفع')}</li><li class="on">3 · ${T('DONE','تم')}</li></ol>
+        <ol class="stages" aria-hidden="true"><li class="on"><i>1</i><span>${T('DELIVERY','التوصيل')}</span></li><li class="on"><i>2</i><span>${T('PAYMENT','الدفع')}</span></li><li class="on"><i>3</i><span>${T('DONE','تم')}</span></li></ol>
         <p class="stage-clear x3d">${T('ORDER CONFIRMED!','تم تأكيد طلبك!')}</p>
         <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا لطلبك')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','التوصيل من يوم لـ 3 أيام، والدفع للمندوب عند الاستلام.')}</p>
         <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>#${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','احتفظ بالرقم ده للمتابعة.')}</small></div>

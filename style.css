@@ -922,3 +922,29 @@ html[lang=ar] .rel b{direction:ltr;text-align:right}
 /* you may also like: 3 picks */
 #related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:760px}
 @media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:none}}
+
+/* checkout: clean steps bar, section headings and fields */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0 30px;max-width:640px;counter-reset:none}
+.stages li{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 8px;border:3px solid var(--v);margin-inline-start:-3px;background:#160a33;color:var(--mute);font-size:9px;white-space:nowrap}
+.stages li:first-child{margin-inline-start:0}
+.stages li i{display:grid;place-items:center;width:22px;height:22px;flex:none;font:9px/1 "Press Start 2P",monospace;font-style:normal;background:var(--v);color:#fff}
+.stages li.on{border-color:var(--y);color:var(--y);position:relative;z-index:1}
+.stages li.on i{background:var(--y);color:var(--bg)}
+.co-form h2.co-h{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding-bottom:12px;border-bottom:2px dashed var(--v);font-size:12px;color:var(--y);text-shadow:none}
+.co-form h2.co-h:not(:first-child){margin-top:22px}
+.co-h i{display:grid;place-items:center;width:28px;height:28px;flex:none;font:11px/1 "Press Start 2P",monospace;font-style:normal;background:var(--y);color:var(--bg);box-shadow:3px 3px 0 var(--p)}
+.mform select{-webkit-appearance:none;appearance:none;border-radius:0;padding-inline-end:40px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd23f' d='M0 0h12v2H0zM2 2h8v2H2zM4 4h4v2H4zM5 6h2v2H5z'/%3E%3C/svg%3E") no-repeat right 14px center}
+html[dir=rtl] .mform select,html[lang=ar] .mform select{background-position:left 14px center}
+.mform input,.mform select,.mform textarea{border-radius:0}
+html[lang=ar] .ph.x3d{line-height:1.5;margin-bottom:.35em}
+html[lang=ar] .stages li{font:700 14px/1.2 "ArText","Cairo",sans-serif}
+html[lang=ar] .co-form h2.co-h{font:700 17px/1.4 "ArText","Cairo",sans-serif}
+html[lang=ar] .co-form h2.co-h span{font-size:17px}
+html[lang=ar] .mform :is(input,select,textarea){font:500 16px/1.6 "Cairo",sans-serif;letter-spacing:0}
+html[lang=ar] .mform label{font:700 14px/1.4 "ArText","Cairo",sans-serif}
+@media(max-width:560px){.stages li{gap:6px;padding:9px 4px;font-size:8px}.stages li i{width:18px;height:18px;font-size:8px}html[lang=ar] .stages li{font-size:13px}}
+.co-wrap .ph,main .ph + .stages{margin-top:0}
+.ph + .stages{margin-top:14px}
+html[lang=ar] .ph.x3d + .stages{margin-top:18px}
+html[lang=ar] form.mform :is(input,select,textarea):not(#_){font-family:"Cairo",sans-serif;font-size:16px;font-weight:500;letter-spacing:0}
+html[lang=ar] form.mform label:not(#_){font-size:12px}
