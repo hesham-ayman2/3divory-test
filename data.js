@@ -5,8 +5,8 @@ window.SITE_DEFAULT={
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
   "sub": "3D PRINTED FIGURES · HEROES & GAME CHARACTERS",
-  "start": "PRESS START",
-  "start_ar": "ابدأ اللعبة"
+  "start": "START SHOPPING",
+  "start_ar": "ابدأ التسوق"
  },
  "shop": {
   "lead": "Real 3D printed figures. Pick your favourite and add it to the cart.",

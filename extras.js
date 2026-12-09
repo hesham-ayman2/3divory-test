@@ -101,7 +101,7 @@ window.TDXShop = (() => {
       if (!phoneOk(ph)) return err.textContent = 'Check your mobile number (11 digits, starts with 01).';
       const btn = f.querySelector('button[type=submit]'); btn.disabled = true; err.textContent = '';
       api.custom({ name: f.name.value.trim(), phone: ph, character: f.character.value.trim(), size: f.size.value, finish: f.finish.value, notes: f.notes.value.trim(), photo })
-        .then(() => { f.outerHTML = `<div class="panel done-box custom-done"><h2 class="x3s">REQUEST SENT!</h2><p>Thank you! We will message you on WhatsApp with a price within 24 hours.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>` })
+        .then(() => { f.outerHTML = `<div class="panel done-box custom-done"><h2 class="x3s">REQUEST SENT!</h2><p>We will check whether your figure can be made and send you an update on WhatsApp within 24 hours.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>` })
         .catch(() => { err.textContent = 'Could not send. Try again, or send it to us on WhatsApp.'; btn.disabled = false });
     });
   }

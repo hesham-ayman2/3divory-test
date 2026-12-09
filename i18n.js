@@ -88,12 +88,15 @@
       'YOU ARE ON THE LIST!':'اسمك اتسجل!','We will message you on WhatsApp when it is back.':'هنبعتلك على واتساب أول ما يرجع.',
       'DISCOUNT CODE':'كود الخصم','APPLY':'فعّل',
       'CUSTOM FIGURE':'مجسم مخصوص','Custom Figure · 3DIVORY':'مجسم مخصوص · 3DIVORY','MAKE YOUR OWN HERO':'اعمل البطل بتاعك',
-      'Want a figure that is not in the shop? Send us a photo of any character (or yourself!) and we will reply on WhatsApp with a price within 24 hours.':'عايز مجسم مش موجود في المتجر؟ ابعتلنا صورة أي شخصية (أو صورتك انت!) وهنرد عليك على واتساب بالسعر خلال 24 ساعة.',
+      'Want a figure that is not in the shop? Send us a photo of any character (or yourself!).':'عايز مجسم مش موجود في المتجر؟ ابعتلنا صورة أي شخصية (أو صورتك انت!).',
+      'NOTE: We will check whether your figure can be made and send you an update on WhatsApp within 24 hours.':'ملحوظة: هنشوف لو مجسمك ينفع يتعمل، وهنبعتلك رد على واتساب خلال 24 ساعة.',
+      'We will check whether your figure can be made and send you an update on WhatsApp within 24 hours.':'هنشوف لو مجسمك ينفع يتعمل، وهنبعتلك رد على واتساب خلال 24 ساعة.',
+      'CREATE YOUR OWN FIGURE':'اعمل مجسمك الخاص',
       'PHOTO (OPTIONAL)':'صورة (اختياري)','▲ TAP TO UPLOAD A PHOTO':'▲ دوس عشان ترفع صورة','JPG / PNG':'JPG / PNG','TAP TO CHANGE THE PHOTO':'دوس عشان تغيّر الصورة',
       'CHARACTER NAME':'اسم الشخصية','Goku, Spider-Man, me...':'جوكو، سبايدر مان، أنا...','SIZE':'المقاس','FINISH':'التشطيب',
       'SMALL · ~10 CM':'صغير · ~10 سم','MEDIUM · ~15 CM':'وسط · ~15 سم','LARGE · ~25 CM':'كبير · ~25 سم','FULLY PAINTED':'متلون بالكامل','ONE COLOUR (NOT PAINTED)':'لون واحد (من غير تلوين)',
       'YOUR WHATSAPP':'رقم الواتساب بتاعك','Pose, colours, a gift...':'الوضعية، الألوان، هدية...','SEND REQUEST':'ابعت الطلب',
-      'REQUEST SENT!':'الطلب اتبعت!','Thank you! We will message you on WhatsApp with a price within 24 hours.':'شكراً! هنبعتلك على واتساب بالسعر خلال 24 ساعة.',
+      'REQUEST SENT!':'الطلب اتبعت!',
       'That photo could not be opened. Try another one.':'الصورة دي مافتحتش. جرب صورة تانية.','Could not send. Try again, or send it to us on WhatsApp.':'ماتبعتش. جرب تاني، أو ابعتهولنا على واتساب.',
       // page titles
       'Our Products · 3DIVORY':'منتجاتنا · 3DIVORY','Contact · 3DIVORY':'تواصل معنا · 3DIVORY','Policies · 3DIVORY':'السياسات · 3DIVORY'
