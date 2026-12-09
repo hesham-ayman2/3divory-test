@@ -720,3 +720,8 @@ html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 @media(max-width:560px){.ad-tiles{grid-template-columns:1fr 1fr;gap:10px}.ad-tile{padding:12px}.ad-tile.todo{grid-column:1/-1}.ad-tile b{font-size:13px}.ad-bars li{grid-template-columns:1fr auto}.ad-bars i{grid-column:1/-1;grid-row:2}.ad-chart{height:130px}}
 .ad-new{padding:2px 5px;font-size:7px;color:var(--bg);background:var(--p);animation:adBlink 1s steps(2) infinite}@keyframes adBlink{50%{opacity:.4}}@media(prefers-reduced-motion:reduce){.ad-new{animation:none}}
 .ad-test .key{margin-top:10px;color:var(--y)}
+.od-row.s-pending{border-color:var(--p)}.s-pending .od-sum i{border-color:var(--p);color:var(--p)}
+.ad-tile.todo.pend{border-color:var(--p)}.ad-tile.pend b{color:var(--p)}
+.od-pay{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px;background:var(--bg);border:3px dashed var(--p)}
+.od-pay p{flex:1 1 100%;margin:0;font-size:9px;line-height:2}
+@media(max-width:560px){.od-bar .filters{gap:10px}.od-bar .filters .key,.ad-tabs .key,.ad-period .key{padding:9px 10px;font-size:9px;min-height:40px}.ad-tabs,.ad-period{gap:10px}}

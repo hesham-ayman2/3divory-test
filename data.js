@@ -78,6 +78,7 @@ window.SITE_DEFAULT={
    "ar": "العفو! تحب تسأل عن حاجة تانية؟"
   },
   "track": {
+   "pending": {"en": "We got your order ⏳ We are waiting for your InstaPay transfer. Send the screenshot on WhatsApp and we will confirm it and start preparing.", "ar": "طلبك وصلنا ⏳ ومستنيين تحويل إنستاباي. ابعت سكرين شوت التحويل على واتساب وهنأكده ونبدأ نجهزه."},
    "new": {"en": "We got your order ✅ It is in line and we will start preparing it soon.", "ar": "طلبك وصلنا ✅ وهنبدأ نجهزه قريب."},
    "preparing": {"en": "Your order is being prepared 🛠️ We will ship it as soon as it is ready.", "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."},
    "shipped": {"en": "Your order has been shipped 🚚 It should reach you within 1 to 3 days.", "ar": "طلبك اتشحن 🚚 وهيوصلك خلال يوم لـ 3 أيام."},

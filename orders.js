@@ -5,7 +5,7 @@
   const root = document.getElementById('od'), { esc, egp, LANG } = TDX, S = window.SITE_DEFAULT || {};
   const T = (en, ar) => LANG === 'ar' ? ar : en;
   const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
-  const ST = { new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
+  const ST = { pending: T('WAITING FOR PAYMENT', 'مستني الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
   const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
   const NAMES = Object.fromEntries((S.products || []).map(p => [p.id, p.name]));
   const when = s => { try { return new Date(s).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch (e) { return s } };
@@ -60,7 +60,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796803755'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3?v=1796804784'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -108,9 +108,9 @@
   const before = p => p === 'today' ? range('today', new Date(Date.now() - 864e5)) : p === 'month' ? range('last') : p === 'last' ? range('last', new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)) : null;
   const inside = ([a, b]) => list.filter(o => { const t = new Date(o.date); return t >= a && t < b });
   function stats(orders) {
-    const ok = orders.filter(o => o.status !== 'cancelled');
+    const ok = orders.filter(o => o.status !== 'cancelled' && o.status !== 'pending');
     const sales = ok.reduce((s, o) => s + (+o.total || 0), 0);
-    return { all: orders.length, n: ok.length, sales, figures: ok.reduce((s, o) => s + items(o).reduce((a, i) => a + i.q, 0), 0), avg: ok.length ? Math.round(sales / ok.length) : 0, cancelled: orders.length - ok.length };
+    return { all: orders.length, n: ok.length, sales, pending: orders.filter(o => o.status === 'pending').length, figures: ok.reduce((s, o) => s + items(o).reduce((a, i) => a + i.q, 0), 0), avg: ok.length ? Math.round(sales / ok.length) : 0, cancelled: orders.filter(o => o.status === 'cancelled').length };
   }
   const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'عن اللي قبله')}</small>`;
 
@@ -122,7 +122,7 @@
   };
   function days(orders, [a, b]) {                           // sales per day (or per month for all time)
     const all = period === 'all', key = d => all ? `${d.getFullYear()}-${d.getMonth()}` : `${d.getDate()}`;
-    const sum = {}; orders.filter(o => o.status !== 'cancelled').forEach(o => { const k = key(new Date(o.date)); sum[k] = (sum[k] || 0) + (+o.total || 0) });
+    const sum = {}; orders.filter(o => o.status !== 'cancelled' && o.status !== 'pending').forEach(o => { const k = key(new Date(o.date)); sum[k] = (sum[k] || 0) + (+o.total || 0) });
     const cols = [];
     if (all) { if (!orders.length) return ''; const first = new Date(orders[orders.length - 1].date), now = new Date();
       for (let d = new Date(first.getFullYear(), first.getMonth(), 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1))
@@ -138,10 +138,11 @@
 
   function summary() {
     const r = range(period), now = inside(r), s = stats(now), prevR = before(period), p = prevR ? stats(inside(prevR)) : null;
-    const todo = list.filter(o => o.status === 'new' || o.status === 'preparing').length;
-    const top = {}; now.filter(o => o.status !== 'cancelled').forEach(o => items(o).forEach(i => { const t = top[i.id] || (top[i.id] = { q: 0, m: 0 }); t.q += i.q; t.m += i.q * i.price }));
-    const gov = {}; now.filter(o => o.status !== 'cancelled').forEach(o => { gov[o.gov || '?'] = (gov[o.gov || '?'] || 0) + 1 });
-    const pay = {}; now.filter(o => o.status !== 'cancelled').forEach(o => { const k = o.pay || '?', x = pay[k] || (pay[k] = { n: 0, m: 0 }); x.n++; x.m += +o.total || 0 });
+    const todo = list.filter(o => o.status === 'new' || o.status === 'preparing').length, waiting = list.filter(o => o.status === 'pending').length;
+    const done = o => o.status !== 'cancelled' && o.status !== 'pending';
+    const top = {}; now.filter(done).forEach(o => items(o).forEach(i => { const t = top[i.id] || (top[i.id] = { q: 0, m: 0 }); t.q += i.q; t.m += i.q * i.price }));
+    const gov = {}; now.filter(done).forEach(o => { gov[o.gov || '?'] = (gov[o.gov || '?'] || 0) + 1 });
+    const pay = {}; now.filter(done).forEach(o => { const k = o.pay || '?', x = pay[k] || (pay[k] = { n: 0, m: 0 }); x.n++; x.m += +o.total || 0 });
     const st = {}; now.forEach(o => { st[o.status] = (st[o.status] || 0) + 1 });
     const tile = (label, value, extra) => `<div class="ad-tile"><small>${label}</small><b>${value}</b>${extra || ''}</div>`;
     return `<div class="filters ad-period">${[['today', T('TODAY', 'النهارده')], ['month', T('THIS MONTH', 'الشهر ده')], ['last', T('LAST MONTH', 'الشهر اللي فات')], ['all', T('ALL TIME', 'من الأول')]]
@@ -151,9 +152,10 @@
         ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'اتلغى')}</small>` : ''))}
         ${tile(T('FIGURES SOLD', 'فيجرز اتباعت'), num(s.figures))}
         ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
-        <button class="ad-tile todo" type="button" data-todo><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b><small>${T('new + being prepared →', 'جديد + بيتجهز ←')}</small></button>
+        ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'مستني إنستاباي')}</small><b>${num(waiting)}</b><small>${T('check the transfer, then approve →', 'شوف التحويل ووافق ←')}</small></button>` : ''}
+        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b><small>${T('new + being prepared →', 'جديد + بيتجهز ←')}</small></button>
       </div>
-      <p class="hint">${T('Sales are order totals with shipping, without cancelled orders.', 'المبيعات = إجمالي الطلبات بالشحن، من غير الطلبات اللي اتلغت.')}</p>
+      <p class="hint">${T('Sales are order totals with shipping, without cancelled orders and InstaPay orders still waiting for approval.', 'المبيعات = إجمالي الطلبات بالشحن، من غير الطلبات اللي اتلغت وطلبات إنستاباي اللي لسه مستنية موافقتك.')}</p>
       ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`}</section>`}
       <div class="ad-grid">
         <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر فيجرز اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
@@ -205,6 +207,8 @@
       <div><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${egp(i.price * i.q)}</em></li>`).join('')}</ul>
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<h3 class="ad-h3">${T('HISTORY', 'السجل')}</h3><ul class="ad-hist">${hist}</ul>` : ''}</div>
+      ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>
+        <button class="btn" type="button" data-approve="${esc(o.no)}">${T('✓ APPROVE PAYMENT', '✓ وافق على الدفع')}</button><button class="key" type="button" data-reject="${esc(o.no)}">${T('✗ NOT PAID: CANCEL', '✗ مادفعش: إلغاء')}</button></div>` : ''}
       <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a></div>
     </div>`;
@@ -230,7 +234,7 @@
     const c = e.target.closest('[data-tip]'); if (c) return showTip(c);
     const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return draw() }
     const pp = e.target.closest('[data-p]'); if (pp) { period = pp.dataset.p; return draw() }
-    if (e.target.closest('[data-todo]')) { tab = 'list'; filter = 'new'; return draw() }
+    const td = e.target.closest('[data-todo]'); if (td) { tab = 'list'; filter = td.dataset.todo; return draw() }
     const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; return draw() }
     const act = e.target.closest('[data-act]'); if (act) {
       const a = act.dataset.act;
@@ -239,17 +243,22 @@
       if (a === 'allow') return Notification.requestPermission().then(draw);
       if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
     }
+    const ap = e.target.closest('[data-approve],[data-reject]'); if (ap) {
+      const no = ap.dataset.approve || ap.dataset.reject, to = ap.dataset.approve ? 'new' : 'cancelled';
+      if (to === 'cancelled' && !confirm(T('Cancel this order?', 'تلغي الطلب ده؟'))) return;
+      ap.disabled = true; return setStatus(no, to).catch(() => { ap.disabled = false });
+    }
     const b = e.target.closest('[data-open]'); if (!b) return;
     const no = b.dataset.open; unread.delete(no); if (open[no]) { delete open[no]; return draw() }
     open[no] = true; draw();
     src.get(no).then(r => { open[no] = r.order || undefined; if (!r.order) delete open[no]; draw() }).catch(() => { delete open[no]; draw() });
   });
+  const setStatus = (no, status) => src.status(no, status)
+    .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
+    .catch(e => { alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')); throw e });
   root.addEventListener('change', e => {
     const s = e.target.closest('[data-status]'); if (!s) return;
-    s.disabled = true;
-    src.status(s.dataset.status, s.value)
-      .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
-      .catch(() => { s.disabled = false; alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) });
+    s.disabled = true; setStatus(s.dataset.status, s.value).catch(() => { s.disabled = false });
   });
 
   TEST || pw ? load() : login();

@@ -92,13 +92,14 @@
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
       const body=JSON.stringify({lang:LANG,pay:state.pay,items:t.items.map(i=>({id:i.p.id,q:i.q})),...buyer});
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
-      const local=no=>({no,date:d.toISOString(),status:'new',history:[{status:'new',date:d.toISOString()}],pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
+      const first=state.pay==='instapay'?'pending':'new';   // InstaPay waits for the owner to approve the transfer
+      const local=no=>({no,date:d.toISOString(),status:first,history:[{status:first,date:d.toISOString()}],pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
       const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
       // test copies only: keep the whole order on this device, so the orders page has something to show
       const testOrder=o=>{testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
       // the GitHub test link only: there is no server to send the phone notification, so the page sends it (to a test channel)
       const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return;try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:'3divory-test-gd3o50iu',priority:4,tags:['package'],
-        click:location.href.replace(/[^/]*$/,'orders.html'),title:`TEST · New order #${o.no} · EGP ${o.total}`,message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
+        click:location.href.replace(/[^/]*$/,'orders.html'),title:`TEST · New order #${o.no} · EGP ${o.total}`+(o.status==='pending'?' · waiting for InstaPay':''),message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
 
@@ -112,6 +113,7 @@
           <h1 class="x3s">ORDER #${esc(no)}</h1>
           <p>${T('Thank you','شكراً يا')} ${esc(buyer.name)}! ${T('Your order total is','إجمالي طلبك')} <b>${egp(t.total)}</b>.</p>
           <p>${T('Send','حوّل')} <b>${egp(t.total)}</b> ${T('on InstaPay to','على إنستاباي على')} <b>${esc(C.instapayAddress||C.instapayPhone)}</b>${T(', then send the screenshot on WhatsApp.','، وبعدين ابعت سكرين شوت على واتساب.')}</p>
+          <p>⏳ ${T('Your order is <b>pending</b> until we confirm your transfer, then we start preparing it.','طلبك <b>مستني</b> لحد ما نأكد التحويل، وبعدها هنبدأ نجهزه.')}</p>
           <p class="hint">${T('WhatsApp opened with your order. Send the transfer screenshot there. If it did not open, use the button below.','الواتساب اتفتح وفيه طلبك. ابعت سكرين شوت التحويل هناك. لو ما اتفتحش، استخدم الزرار اللي تحت.')}</p>
           <div class="fbtn">${url(no)?`<a class="btn" href="${url(no)}" target="_blank" rel="noopener">${T('SEND ON WHATSAPP','ابعت على واتساب')}</a>`:''}<a class="key" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a></div></div>`;
         window.scrollTo(0,0)});return;
