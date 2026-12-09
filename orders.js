@@ -400,8 +400,8 @@
   const qs = {};                                          // per item: { price, lang, text, edited }
   const QMSG = {
     ok: {
-      en: (o, it, pr) => `Hi ${fname(o)} 👋\nWe have checked your custom design (${chName(it)}) in order #${o.no}, and we can make it for you ✅\nIts price is EGP ${n0(pr)}, so your new order total is EGP ${n0(newTotal(o, it, pr))} (shipping included).\nJust reply "OK" to confirm and we will start preparing it right away 💜`,
-      ar: (o, it, pr) => `أهلًا ${fname(o)} 👋\nشُفنا تصميمك الخاص (${chName(it)}) في طلب رقم #${o.no}، وهنقدر نعمله لك ✅\nسعره ${n0(pr)} ج.م، فالإجمالي الجديد لطلبك ${n0(newTotal(o, it, pr))} ج.م (شامل الشحن).\nلو موافق رد علينا بـ «موافق» وهنبدأ نجهزه على طول 💜` },
+      en: (o, it, pr) => `Hi ${fname(o)} 👋\nGood news: we can make your custom design (${chName(it)}) in order #${o.no} ✅\nPrice: EGP ${n0(pr)} · New order total: EGP ${n0(newTotal(o, it, pr))} (shipping included)\n\nPlease reply with a number:\n1️⃣ OK, go ahead\n2️⃣ Cancel the whole order${hasStock(o) ? '\n3️⃣ Keep only the ready-made items' : ''}`,
+      ar: (o, it, pr) => `أهلًا ${fname(o)} 👋\nتصميمك الخاص (${chName(it)}) في طلب رقم #${o.no} هنقدر نعمله ✅\nالسعر: ${n0(pr)} ج.م · الإجمالي الجديد: ${n0(newTotal(o, it, pr))} ج.م (شامل الشحن)\n\nرد علينا برقم:\n1️⃣ موافق\n2️⃣ إلغاء الطلب كله${hasStock(o) ? '\n3️⃣ كمّل بالمنتجات الجاهزة بس' : ''}` },
     no: {
       en: (o, it) => `Hi ${fname(o)},\nThank you for your custom design request (${chName(it)}) at 3DIVORY 🙏\nUnfortunately, after checking it we are not able to make this one.${hasStock(o) ? ' The rest of your order will go ahead as normal.' : ''}\nIf you like, send us another photo or a similar idea and we will gladly look at it, or pick something from our ready-made collection.`,
       ar: (o, it) => `أهلًا ${fname(o)}،\nشكرًا إنك طلبت تصميمك الخاص (${chName(it)}) من 3DIVORY 🙏\nللأسف بعد ما راجعناه مش هنقدر ننفذه بالشكل ده.${hasStock(o) ? ' وباقي طلبك هيمشي عادي.' : ''}\nلو تحب، ابعتلنا صورة تانية أو فكرة قريبة وهنشوفها معاك، أو اختار من منتجاتنا الجاهزة.` }
@@ -419,6 +419,10 @@
       const head = `<b>🎨 ${T('MAKE YOUR OWN', 'تصميمك الخاص')}: ${esc(chName(it))}</b><small>${esc(String(it.name || '').match(/\(([^)]*)\)\s*$/)?.[1] || '')}${it.notes ? ' · ' + esc(it.notes) : ''}</small>`;
       if (it.quote && !s.redo) return `<div class="od-quote done ${it.quote}">${head}
         <p>${it.quote === 'ok' ? `✓ ${T('Accepted', 'اتقبل')} · <b>${egp(it.price)}</b>` : `✗ ${T('Turned down', 'اترفض')}`}</p>
+        ${it.quote === 'ok' && o.status !== 'cancelled' ? `<div class="oq-reply"><small>${T('The customer replied:', 'العميل رد بـ:')}</small>
+          <span class="oq-r1">1️⃣ ${T('OK: nothing to do, prepare it', 'موافق: جهّزه، مفيش حاجة تعملها')}</span>
+          <button class="key" type="button" data-qcancel="${esc(o.no)}">2️⃣ ${T('Cancel the whole order', 'إلغاء الطلب كله')}</button>
+          ${hasStock(o) ? `<button class="key" type="button" data-qdrop="${k}">3️⃣ ${T('Keep only the ready-made items', 'كمّل بالجاهز بس')}</button>` : ''}</div>` : ''}
         <button class="key" type="button" data-qredo="${k}">${T('CHANGE / SEND AGAIN', 'غيّر / ابعت تاني')}</button></div>`;
       const kind = s.kind || 'ok', text = s.edited && s.text != null ? s.text : qText(o, i, kind);
       return `<div class="od-quote" data-q="${k}">${head}
@@ -435,7 +439,11 @@
     if (t.dataset.qtext) { const s = qs[t.dataset.qtext]; s.text = t.value; s.edited = true }
   });
   root.addEventListener('click', e => {
-    const b = e.target.closest('[data-qkind],[data-qlang],[data-qredo],[data-qsend]'); if (!b) return;
+    const b = e.target.closest('[data-qkind],[data-qlang],[data-qredo],[data-qsend],[data-qcancel],[data-qdrop]'); if (!b) return;
+    if (b.dataset.qcancel) { if (!confirm(T('Cancel the whole order?', 'تلغي الطلب كله؟'))) return; b.disabled = true; return setStatus(b.dataset.qcancel, 'cancelled').catch(() => { b.disabled = false }) }
+    if (b.dataset.qdrop) { if (!confirm(T('Remove the custom design and keep the ready-made items?', 'تشيل التصميم الخاص وتكمّل بالمنتجات الجاهزة؟'))) return;
+      const [no, i] = b.dataset.qdrop.split(':'); b.disabled = true;
+      return src.quote(no, +i, false, 0).then(r => { open[no] = r.order; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() }).catch(() => { b.disabled = false }) }
     if (b.dataset.qredo) { qs[b.dataset.qredo].redo = true; return draw() }
     if (b.dataset.qkind || b.dataset.qlang) { const [no, i, v] = (b.dataset.qkind || b.dataset.qlang).split(':'), s = qs[no + ':' + i];
       if (b.dataset.qkind) s.kind = v; else s.lang = v; s.edited = false; s.text = null; return draw() }

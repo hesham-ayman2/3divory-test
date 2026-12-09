@@ -160,3 +160,6 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .oq-msg textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:14px/1.6 system-ui;resize:vertical}
 .od-quote .btn.wa{align-self:flex-start}
 @media(prefers-color-scheme:dark){.od-quote{background:#1d1533;border-color:#3b2d66}}
+.oq-reply{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.oq-reply small{flex:1 1 100%;color:var(--mute);font-weight:600}
+.oq-r1{font-size:13px;color:#15803d;font-weight:600}
