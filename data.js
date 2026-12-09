@@ -87,9 +87,37 @@ window.SITE_DEFAULT={
    "notfound": {"en": "I could not find an order with this number. Please check it and send it again, or contact us on WhatsApp and our team will help you.", "ar": "مش لاقي طلب بالرقم ده. راجعه وابعته تاني، أو كلمنا على واتساب وفريقنا هيساعدك."},
    "error": {"en": "I can't check orders right now. Please contact us on WhatsApp and our team will help you.", "ar": "مش قادر أشوف الطلبات دلوقتي. كلمنا على واتساب وفريقنا هيساعدك."}
   },
+  "howareyou": {
+   "en": "I'm great, thanks for asking! 😄 How can I help you today?",
+   "ar": "الحمد لله تمام، شكرًا إنك سألت! 😄 أقدر أساعدك في إيه؟"
+  },
+  "praise": {
+   "en": "Thank you so much, that means a lot to us! 💜 Want to see all our figures?",
+   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل الفيجرز؟"
+  },
+  "complain": {
+   "en": "Sorry to hear that 😔 We really want to make it right. Please contact us on WhatsApp and our team will help you.",
+   "ar": "متزعلش 😔 إحنا عايزين نصلح أي حاجة مش عاجباك. كلمنا على واتساب وفريقنا هيساعدك."
+  },
+  "bye": {
+   "en": "Bye! Happy collecting, and come back anytime 👋",
+   "ar": "مع السلامة! نورتنا، وتعالى في أي وقت 👋"
+  },
+  "who": {
+   "en": "I'm Pixel, the 3DIVORY helper 🎮 I can help with our figures, prices, delivery, payment and your order. For anything else, our team is on WhatsApp.",
+   "ar": "أنا Pixel، مساعد 3DIVORY 🎮 أقدر أساعدك في الفيجرز والأسعار والتوصيل والدفع وطلبك. وأي حاجة تانية فريقنا موجود على واتساب."
+  },
+  "ok": {
+   "en": "Great! Anything else I can help you with?",
+   "ar": "تمام! تحب أساعدك في حاجة تانية؟"
+  },
+  "laugh": {
+   "en": "😄 Glad you're having fun! Need help with anything in the shop?",
+   "ar": "😄 مبسوط إنك مبسوط! محتاج حاجة من المتجر؟"
+  },
   "unsure": {
-   "en": "Tell me a bit more, or pick a topic below 👇",
-   "ar": "ممكن توضحلي أكتر؟ أو اختار من المواضيع اللي تحت 👇"
+   "en": "Happy to help! 😊 I can tell you about our figures, prices, delivery, payment or your order. Pick a topic below, or our team is on WhatsApp.",
+   "ar": "تحت أمرك! 😊 أقدر أقولك عن الفيجرز، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
   }
  },
  "contact": {

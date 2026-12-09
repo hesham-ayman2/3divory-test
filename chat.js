@@ -21,7 +21,16 @@
     printing: ['print', 'printed', 'printing', 'material', 'colour', 'color', 'size', 'plastic', 'quality', 'طباعه', 'مطبوع', 'خامه', 'لون', 'الوان', 'مقاس', 'حجم', 'بلاستيك', 'جوده'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'information', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي'],
     contact: ['contact', 'phone', 'call', 'number', 'whatsapp', 'email', 'mail', 'instagram', 'facebook', 'tiktok', 'social', 'talk', 'address', 'location', 'hours', 'open', 'تواصل', 'اتواصل', 'رقم', 'تليفون', 'موبايل', 'اكلم', 'اكلمكم', 'كلموني', 'واتس', 'واتساب', 'ايميل', 'انستجرام', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'سوشيال', 'عنوان', 'مكان', 'مواعيد', 'بتفتحوا'],
-    hello: ['hi', 'hello', 'hey', 'salam', 'اهلا', 'السلام', 'سلام', 'هاي', 'مرحبا', 'صباح', 'مساء'],
+    hello: ['hi', 'hello', 'hey', 'hii', 'salam', 'good morning', 'good evening', 'اهلا', 'السلام', 'سلام عليكم', 'هاي', 'هالو', 'مرحبا', 'صباح', 'مساء', 'ahlan'],
+    custom: ['custom', 'customize', 'personalized', 'my own design', 'special order', 'make me', 'مخصوص', 'مخصص', 'تصميم خاص', 'اطلب تصميم', 'تعملولي', 'تعملي', 'تعملوا لي', 'من تصميمي', 'شخصيه خاصه', 'صوره بتاعتي'],
+    // small talk: answered kindly, never "I don't understand"
+    howareyou: ['how are you', 'how r u', 'how are u', 'hows it going', 'whats up', 'wassup', 'ازيك', 'ازيكم', 'عامل ايه', 'عاملين ايه', 'اخبارك', 'اخباركم', 'ايه الاخبار', 'عامله ايه', 'izayak', 'ezayak', 'ezayek', '3amel eh', 'zay elfol'],
+    praise: ['nice', 'great', 'amazing', 'awesome', 'cool', 'love', 'beautiful', 'perfect', 'wow', 'best', 'good job', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', '7elw', 'gamed', 'to7fa'],
+    complain: ['bad', 'ugly', 'worst', 'terrible', 'awful', 'hate', 'scam', 'disappointed', 'not good', 'too expensive', 'وحش', 'وحشه', 'وحشين', 'زباله', 'سيء', 'سيئ', 'وحشه اوي', 'مش حلو', 'مش حلوه', 'مش عاجبني', 'نصب', 'نصابين', 'غالي', 'غاليه', 'غاليين', 'زفت', 'مقرف', 'خساره', 'w7sh', 'wehsh'],
+    bye: ['bye', 'goodbye', 'see you', 'good night', 'باي', 'مع السلامه', 'سلام عليكو', 'تصبح علي خير', 'يلا باي', 'bye bye'],
+    who: ['who are you', 'are you a bot', 'are you human', 'are you real', 'your name', 'انت مين', 'مين انت', 'انت بوت', 'انت روبوت', 'اسمك ايه', 'انت حقيقي', 'بني ادم'],
+    ok: ['ok', 'okay', 'k', 'alright', 'fine', 'sure', 'yes', 'no', 'تمام', 'ماشي', 'اوكي', 'اوك', 'طيب', 'حاضر', 'اه', 'ايوه', 'لا', 'خلاص', 'tamam', 'mashy'],
+    laugh: ['haha', 'hahaha', 'lol', 'lmao', 'ههه', 'هههه', 'ههههه', 'هههههه', 'خخخ', '😂', 'hhh'],
     thanks: ['thanks', 'thank you', 'thx', 'شكرا', 'متشكر', 'تسلم', 'ميرسي'],
     prices: ['prices', 'price list', 'catalog', 'figure', 'figures', 'products', 'buy', 'اسعار', 'منتجات', 'مجسم', 'مجسمات', 'فيجر', 'فيجرز', 'كاركتر', 'كاركترز', 'اشتري', 'تماثيل']
   };
@@ -60,12 +69,22 @@
     if (ship && (n.money || n.place)) out.push('fees');
     if (ship && n.time && !out.includes('order')) out.push('delivery');
     if (ship && !n.money && !n.time && !n.place && !n.order) out.push('delivery', 'fees');
+    if (n.custom) out.push('custom');
     if (prods.length) out.push('product');
     out.push(...['returns', 'payment', 'printing', 'privacy', 'contact'].filter(k => n[k]).sort((a, b) => n[b] - n[a]));
-    if (!out.length && (n.prices || n.money)) out.push('prices');
+    if (!out.length && (n.prices || n.money) && !n.custom) out.push('prices');
     if (!out.length && n.time) out.push('delivery');
+    // small talk: a complaint comes first (and the help that fits it); kind words replace a vague "figures" match
+    if (n.complain) { const i = out.indexOf('prices'); if (i >= 0) out.splice(i, 1); out.unshift('complain') }
+    if (n.praise && !n.complain && (!out.length || (out.length === 1 && out[0] === 'prices'))) out.splice(0, out.length, 'praise');
+    if (!out.length && n.who) out.push('who');
+    if (!out.length && n.howareyou) out.push('howareyou');
     if (!out.length && n.thanks) out.push('thanks');
+    if (!out.length && n.bye) out.push('bye');
     if (!out.length && n.hello) out.push('hello');
+    if (!out.length && n.laugh) out.push('laugh');
+    if (!out.length && n.ok) out.push('ok');
+    if (n.hello && out.length && !['hello', 'howareyou'].includes(out[0]) && out.length < 2 && !n.complain && !n.bye) out.unshift('hi');   // "hi, how much is Batman?" -> a short hi, then the answer
     return { list: [...new Set(out)].slice(0, 2), prods };
   }
 
@@ -99,7 +118,16 @@
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return p(L(`أسعار الفيجرز بتبدأ من ${money(min, 'ar')}. اكتبلي اسم الكاركتر وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل الفيجرز', 'See all figures', lang), 'ghost')}</div>` },
     hello: lang => p(T(CH.hello, lang)),
+    custom: lang => p(L('الفيجرز المخصوصة والتصميمات الخاصة فريقنا بيتفق عليها معاك. كلمنا على واتساب وفريقنا هيساعدك.', 'For custom figures and special designs, our team will sort it out with you. Please contact us on WhatsApp and our team will help you.', lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`,
+    hi: lang => p(L('أهلًا بيك! 👋', 'Hi there! 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
+    howareyou: lang => p(T(CH.howareyou, lang)),
+    praise: lang => p(T(CH.praise, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل الفيجرز', 'See all figures', lang), 'ghost')}</div>`,
+    complain: lang => p(T(CH.complain, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`,
+    bye: lang => p(T(CH.bye, lang)),
+    who: lang => p(T(CH.who, lang)),
+    ok: lang => p(T(CH.ok, lang)),
+    laugh: lang => p(T(CH.laugh, lang)),
     unsure: lang => p(T(CH.unsure, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`
   };
   function answer(q, forced) {
