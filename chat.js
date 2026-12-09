@@ -166,7 +166,7 @@
         { onText: ({ text }) => onText(text), modelTier: 'quick', cache: false }).then(r => r.text);
     }
     if (/^https?:$/.test(location.protocol)) return async msgs => {  // the shop's own AI on Cloudflare (worker.mjs)
-      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
+      const r = await fetch(/\.github\.io$/.test(location.hostname) ? 'https://test.3divory.com/api/chat' : '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
       if (!r.ok) throw new Error('chat ' + r.status); return (await r.json()).text;
     };
     return null;
