@@ -14,7 +14,7 @@
     out.push('CONTACT: WhatsApp ' + (C.phone || '') + (C.email ? ', email ' + C.email : '') + (C.hours ? ', open ' + C.hours + ' ' + (C.hours2 || '') : '') + '.');
     const K = SITE.checkout || {};
     const pays = [K.cod !== false && 'cash on delivery', K.instapay && 'InstaPay'].filter(Boolean);
-    out.push('HOW TO ORDER: add figures to the cart, press PAY NOW, fill in the delivery details on the checkout page and choose how to pay. The order then opens in WhatsApp so we confirm it with them. They can also press ORDER ON WHATSAPP on a figure page.');
+    out.push('HOW TO ORDER: add figures to the cart, press PAY NOW, fill in the delivery details on the checkout page and choose how to pay. Cash on delivery: the order is confirmed right away on the site with a 4-digit order number. InstaPay: WhatsApp opens so they can send the transfer screenshot, and the order is confirmed after we check it.');
     out.push('PAYMENT METHODS: ' + (pays.join(' or ') || 'ask on WhatsApp') + '.' + (K.card ? ' Cards are accepted.' : ' Card payment is coming soon.'));
     out.push('RETURN / PROBLEM REQUEST: the customer can send a request from the form on the contact page (choose "Return or a problem"), or contact us on WhatsApp and our team will help them.');
     out.push('FIGURES (id | name | series | price):');

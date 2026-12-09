@@ -58,7 +58,6 @@
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
             <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
           </div>`}
-          ${SITE.contact&&SITE.contact.whatsapp&&!p.soldOut?`<a class="key wa-order" target="_blank" rel="noopener" href="https://wa.me/${TDX.digits(SITE.contact.whatsapp)}?text=${encodeURIComponent('Hi 3DIVORY! I want to order: '+p.name+' ('+egp(p.price)+')')}">ORDER ON WHATSAPP</a>`:''}
         </div>
       </div>
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
