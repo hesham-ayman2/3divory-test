@@ -291,7 +291,7 @@
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<h3 class="ad-h3">${T('HISTORY', 'السجل')}</h3><ul class="ad-hist">${hist}</ul>` : ''}</div>
       ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>
-        <button class="btn" type="button" data-approve="${esc(o.no)}">${T('✓ APPROVE PAYMENT', '✓ وافق على الدفع')}</button><button class="key" type="button" data-reject="${esc(o.no)}">${T('✗ NOT PAID: CANCEL', '✗ مادفعش: إلغاء')}</button></div>` : ''}
+        ${payBtns(o)}</div>` : ''}
       <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a>` : ''}</div>
       ${X.orderExtra(o)}
@@ -356,7 +356,8 @@
     }
     const ap = e.target.closest('[data-approve],[data-reject]'); if (ap) {
       const no = ap.dataset.approve || ap.dataset.reject, to = ap.dataset.approve ? 'new' : 'cancelled';
-      if (to === 'cancelled' && !confirm(T('Cancel this order?', 'تلغي الطلب ده؟'))) return;
+      if (to === 'cancelled' && !confirm(T('Cancel this order and send the message on WhatsApp?', 'تلغي الطلب ده وتبعت الرسالة على واتساب؟'))) { e.preventDefault(); return }
+      if (ap.href) { e.preventDefault(); window.open(ap.href, '_blank', 'noopener') }   // WhatsApp with the ready message
       ap.disabled = true; return setStatus(no, to).catch(() => { ap.disabled = false });
     }
     const b = e.target.closest('[data-open]'); if (!b) return;
@@ -364,6 +365,27 @@
     open[no] = true; draw();
     src.get(no).then(r => { open[no] = r.order || undefined; if (!r.order) delete open[no]; draw() }).catch(() => { delete open[no]; draw() });
   });
+  // InstaPay: approve or refuse the transfer; each button also opens WhatsApp with a ready message in the customer's language
+  const PAYMSG = {
+    ok: {
+      en: o => `Hi ${fname(o)} 👋\nWe have received your InstaPay transfer of EGP ${n0(o.total)} for order #${o.no} ✅\nYour order is confirmed and we are starting to prepare it. We will let you know as soon as it ships 🚚\nThank you for choosing 3DIVORY 💜`,
+      ar: o => `أهلًا ${fname(o)} 👋\nوصلنا تحويل إنستاباي بمبلغ ${n0(o.total)} ج.م لطلبك رقم #${o.no} ✅\nطلبك اتأكد وهنبدأ نجهزه، وهنبلغك أول ما يتشحن 🚚\nشكرًا إنك اخترت 3DIVORY 💜` },
+    no: {
+      en: o => `Hi ${fname(o)},\nAbout your 3DIVORY order #${o.no}: unfortunately we could not confirm an InstaPay transfer of EGP ${n0(o.total)}, so we are not able to go ahead with this order.\nIf you have already sent it, please reply with the transfer screenshot and we will check it right away 🙏\nYou are also welcome to order again and choose cash on delivery.`,
+      ar: o => `أهلًا ${fname(o)}،\nبخصوص طلبك رقم #${o.no} من 3DIVORY: للأسف مقدرناش نأكد تحويل إنستاباي بمبلغ ${n0(o.total)} ج.م، فمش هنقدر نكمّل الطلب ده.\nلو حوّلت فعلًا، ابعتلنا سكرين شوت التحويل هنا وهنراجعه على طول 🙏\nوتقدر كمان تطلب تاني وتختار الدفع عند الاستلام.` }
+  };
+  const fname = o => String(o.name || '').trim().split(/\s+/)[0] || '';
+  const n0 = n => (Number(n) || 0).toLocaleString('en-US');
+  const waLink = (o, text) => o.phone ? `https://wa.me/2${encodeURIComponent(o.phone)}?text=${encodeURIComponent(text)}` : '';
+  function payBtns(o) {
+    const lg = o.lang === 'ar' ? 'ar' : 'en', okT = PAYMSG.ok[lg](o), noT = PAYMSG.no[lg](o);
+    const b = (kind, label, text, cls) => o.phone
+      ? `<a class="${cls}" href="${waLink(o, text)}" target="_blank" rel="noopener" data-${kind}="${esc(o.no)}">${label}</a>`
+      : `<button class="${cls}" type="button" data-${kind}="${esc(o.no)}">${label}</button>`;
+    return `<div class="od-paybtns">${b('approve', T('✓ APPROVE + SEND ON WHATSAPP', '✓ وافق وابعت على واتساب'), okT, 'btn')}${b('reject', T('✗ NOT RECEIVED + SEND ON WHATSAPP', '✗ موصلش وابعت على واتساب'), noT, 'key')}</div>
+      <details class="od-paymsg"><summary>${T('See the messages', 'شوف الرسايل')} (${lg === 'ar' ? 'عربي' : 'English'})</summary>
+        <p><b>✓</b> ${esc(okT).replace(/\n/g, '<br>')}</p><p><b>✗</b> ${esc(noT).replace(/\n/g, '<br>')}</p></details>`;
+  }
   const setStatus = (no, status) => src.status(no, status)
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
     .catch(e => { alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')); throw e });

@@ -143,3 +143,8 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .cd-pct input{width:64px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:15px system-ui}
 .cd-st{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);min-width:40px}
 @media(max-width:520px){.cd-list li{grid-template-columns:1fr auto auto;row-gap:8px}}
+.od-paybtns{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%}
+.od-paybtns a{text-decoration:none}
+.od-paymsg{flex:1 1 100%;font-size:13px}
+.od-paymsg summary{cursor:pointer;color:var(--mute);font-weight:600}
+.od-paymsg p{margin:8px 0 0;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;line-height:1.6}
