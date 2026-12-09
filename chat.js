@@ -16,7 +16,7 @@
     money: ['price', 'cost', 'fee', 'fees', 'how much', 'charge', 'بكام', 'كام', 'سعر', 'مصاريف', 'تكلفه', 'فلوس', 'تمن', 'bkam', 'b kam'],
     place: ['cairo', 'giza', 'alex', 'alexandria', 'governorate', 'city', 'القاهره', 'قاهره', 'الجيزه', 'جيزه', 'اسكندريه', 'الاسكندريه', 'محافظه', 'محافظات', 'الصعيد', 'المنصوره', 'طنطا', 'اسيوط', 'بورسعيد', 'السويس', 'الاسماعيليه'],
     order: ['order', 'my order', 'track', 'tracking', 'status', 'طلبي', 'الطلب', 'طلب', 'اوردر', 'الاوردر', 'اوردري'],
-    returns: ['return', 'refund', 'exchange', 'damaged', 'broken', 'cracked', 'money back', 'replace', 'استرجاع', 'استرداد', 'ارجاع', 'ارجع', 'مرتجع', 'استبدال', 'ابدل', 'كسر', 'مكسور', 'اتكسر', 'بايظ', 'تالف', 'raga3', 'rag3'],
+    returns: ['refunds', 'my money', 'cancel', 'فلوسي', 'ترجعولي', 'رجعولي', 'ارجعلي', 'الغي', 'الغاء', 'return', 'refund', 'exchange', 'damaged', 'broken', 'cracked', 'money back', 'replace', 'استرجاع', 'استرداد', 'ارجاع', 'ارجع', 'مرتجع', 'استبدال', 'ابدل', 'كسر', 'مكسور', 'اتكسر', 'بايظ', 'تالف', 'raga3', 'rag3'],
     payment: ['pay', 'payment', 'cash', 'card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم'],
     printing: ['print', 'printed', 'printing', 'material', 'colour', 'color', 'size', 'plastic', 'quality', 'طباعه', 'مطبوع', 'خامه', 'لون', 'الوان', 'مقاس', 'حجم', 'بلاستيك', 'جوده'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'information', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي'],
@@ -26,7 +26,7 @@
     // small talk: answered kindly, never "I don't understand"
     howareyou: ['how are you', 'how r u', 'how are u', 'hows it going', 'whats up', 'wassup', 'ازيك', 'ازيكم', 'عامل ايه', 'عاملين ايه', 'اخبارك', 'اخباركم', 'ايه الاخبار', 'عامله ايه', 'izayak', 'ezayak', 'ezayek', '3amel eh', 'zay elfol'],
     praise: ['nice', 'great', 'amazing', 'awesome', 'cool', 'love', 'beautiful', 'perfect', 'wow', 'best', 'good job', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', '7elw', 'gamed', 'to7fa'],
-    complain: ['bad', 'ugly', 'worst', 'terrible', 'awful', 'hate', 'scam', 'disappointed', 'not good', 'too expensive', 'وحش', 'وحشه', 'وحشين', 'زباله', 'سيء', 'سيئ', 'وحشه اوي', 'مش حلو', 'مش حلوه', 'مش عاجبني', 'نصب', 'نصابين', 'غالي', 'غاليه', 'غاليين', 'زفت', 'مقرف', 'خساره', 'w7sh', 'wehsh'],
+    complain: ['angry', 'upset', 'unhappy', 'not happy', 'late', 'delayed', 'still waiting', 'rude', 'wrong item', 'missing', 'mad', 'زعلان', 'زعلانه', 'مضايق', 'متضايق', 'مش راضي', 'مش مبسوط', 'اتأخر', 'اتاخر', 'متاخر', 'متأخر', 'لسه موصلش', 'محدش رد', 'محدش بيرد', 'غلط', 'ناقص', 'مستفز', 'قرفتوني', 'bad', 'ugly', 'worst', 'terrible', 'awful', 'hate', 'scam', 'disappointed', 'not good', 'too expensive', 'وحش', 'وحشه', 'وحشين', 'زباله', 'سيء', 'سيئ', 'وحشه اوي', 'مش حلو', 'مش حلوه', 'مش عاجبني', 'نصب', 'نصابين', 'غالي', 'غاليه', 'غاليين', 'زفت', 'مقرف', 'خساره', 'w7sh', 'wehsh'],
     bye: ['bye', 'goodbye', 'see you', 'good night', 'باي', 'مع السلامه', 'سلام عليكو', 'تصبح علي خير', 'يلا باي', 'bye bye'],
     who: ['who are you', 'are you a bot', 'are you human', 'are you real', 'your name', 'انت مين', 'مين انت', 'انت بوت', 'انت روبوت', 'اسمك ايه', 'انت حقيقي', 'بني ادم'],
     ok: ['ok', 'okay', 'k', 'alright', 'fine', 'sure', 'yes', 'no', 'تمام', 'ماشي', 'اوكي', 'اوك', 'طيب', 'حاضر', 'اه', 'ايوه', 'لا', 'خلاص', 'tamam', 'mashy'],
@@ -65,7 +65,8 @@
     const prods = findProducts(text, toks), out = [];
     const ship = n.ship || n.place;
     const where = / فين | where | status | track/.test(text);
-    if (n.order && (n.time || where || !ship)) out.push('order');
+    // cancelling, refunds or a complaint about an order go to the team on WhatsApp, not to the order lookup
+    if (n.order && !n.returns && !n.complain && (n.time || where || !ship)) out.push('order');
     if (ship && (n.money || n.place)) out.push('fees');
     if (ship && n.time && !out.includes('order')) out.push('delivery');
     if (ship && !n.money && !n.time && !n.place && !n.order) out.push('delivery', 'fees');
@@ -111,7 +112,7 @@
     delivery: lang => fromPol(polLines(/SHIP|DELIVER/i, /deliver|days/i, lang), lang, askTeam(lang)),
     fees: lang => fromPol(polLines(/SHIP|DELIVER/i, /fee|cost|EGP/i, lang), lang, askTeam(lang)),
     order: lang => p(T(CH.order, lang)),
-    returns: lang => { const l = polLines(/RETURN|EXCHANGE/i, null, lang); return l.length ? l.map(p).join('') + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` : p(T(CH.returns, lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` },
+    returns: lang => p(T(CH.returns, lang)) + polLines(/RETURN|EXCHANGE/i, null, lang).map(p).join('') + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>`,
     payment: lang => { const K = SITE.checkout || {}, ways = [K.cod !== false && L('كاش عند الاستلام', 'cash on delivery', lang), K.instapay && L('بإنستاباي', 'InstaPay', lang)].filter(Boolean);
       return p(ways.length ? L('تقدر تدفع ', 'You can pay by ', lang) + ways.join(L(' أو ', ' or ', lang)) + L(' وإنت بتأكد الطلب.', ' at checkout.', lang) + (K.card ? '' : ' ' + (lang === 'ar' ? K.cardNote_ar || '' : K.cardNote || '')) : L('كلمنا على واتساب وفريقنا هيساعدك.', 'Please contact us on WhatsApp and our team will help you.', lang))
         + polLines(/PAYMENT/i, null, lang).map(p).join('') + `<div class="ch-acts">${more(lang)}</div>` },
@@ -292,7 +293,7 @@
   const prevA = box.querySelector('.ch-arr.prev'), nextA = box.querySelector('.ch-arr.next');
   const arrows = () => { const max = chips.scrollWidth - chips.clientWidth, x = Math.abs(chips.scrollLeft);
     prevA.hidden = !(max > 2 && x > 2); nextA.hidden = !(max > 2 && x < max - 2) };
-  const slide = dir => { const rtl = getComputedStyle(chips).direction === 'rtl'; chips.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.max(120, chips.clientWidth * .7), behavior: 'smooth' }) };
+  const slide = dir => chips.scrollBy({ left: dir * Math.max(120, chips.clientWidth * .7), behavior: 'smooth' });
   prevA.addEventListener('click', () => slide(-1)); nextA.addEventListener('click', () => slide(1));
   chips.addEventListener('scroll', arrows, { passive: true }); addEventListener('resize', arrows);
   fab.addEventListener('click', () => requestAnimationFrame(arrows));

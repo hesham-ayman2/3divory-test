@@ -45,8 +45,8 @@ window.SITE_DEFAULT={
    "ar": "أكيد! ابعتلي رقم الطلب وأنا أشوفهولك. هو رقم من 4 أرقام زي 4821، وهتلاقيه في صفحة تأكيد الطلب."
   },
   "returns": {
-   "en": "Did your figure arrive damaged? Please contact us on WhatsApp and our team will help you.",
-   "ar": "المنتج وصلك فيه كسر؟ كلمنا على واتساب وفريقنا هيساعدك."
+   "en": "Sorry about that! For any refund, return or exchange, please contact us on WhatsApp and our team will take care of it with you.",
+   "ar": "متأسفين جدًا على كده! لو محتاج ترجّع فلوسك أو ترجّع أو تبدّل منتج، كلمنا على واتساب وفريقنا هيتابع معاك ويحلها."
   },
   "payment": {
    "en": "You can pay cash on delivery or by InstaPay when you check out. Card payment is coming soon.",
@@ -96,8 +96,8 @@ window.SITE_DEFAULT={
    "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل المنتجات؟"
   },
   "complain": {
-   "en": "Sorry to hear that 😔 We really want to make it right. Please contact us on WhatsApp and our team will help you.",
-   "ar": "متزعلش 😔 إحنا عايزين نصلح أي حاجة مش عاجباك. كلمنا على واتساب وفريقنا هيساعدك."
+   "en": "We're really sorry your experience wasn't what you expected 🙏 Your feedback matters to us and we want to make it right. Please contact us on WhatsApp and our team will follow up with you personally.",
+   "ar": "متأسفين جدًا إن التجربة مكانتش زي ما تتمنى 🙏 رأيك يهمنا وعايزين نصلحها معاك. كلمنا على واتساب وفريقنا هيتابع معاك بنفسه."
   },
   "bye": {
    "en": "Bye! Happy collecting, and come back anytime 👋",
@@ -116,8 +116,8 @@ window.SITE_DEFAULT={
    "ar": "😄 مبسوط إنك مبسوط! محتاج حاجة من المتجر؟"
   },
   "unsure": {
-   "en": "Happy to help! 😊 I can tell you about our figures, prices, delivery, payment or your order. Pick a topic below, or our team is on WhatsApp.",
-   "ar": "تحت أمرك! 😊 أقدر أقولك عن المنتجات، الأسعار، التوصيل، الدفع أو طلبك. اختار من تحت، أو فريقنا موجود على واتساب."
+   "en": "Sorry, I couldn't understand your message 🙏 Could you write it again a bit more clearly? You can also pick a question below, or reach our team on WhatsApp.",
+   "ar": "معلش، الكلام اللي كتبته مش واضح بالنسبالي 🙏 ممكن تكتبه تاني بشكل أوضح؟ أو اختار سؤال من تحت، أو كلم فريقنا على واتساب."
   }
  },
  "contact": {
