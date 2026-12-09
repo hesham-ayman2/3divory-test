@@ -46,7 +46,7 @@ window.SITE_DEFAULT={
   },
   "returns": {
    "en": "Did your figure arrive damaged? Please contact us on WhatsApp and our team will help you.",
-   "ar": "الفيجر وصلك فيه كسر؟ كلمنا على واتساب وفريقنا هيساعدك."
+   "ar": "المنتج وصلك فيه كسر؟ كلمنا على واتساب وفريقنا هيساعدك."
   },
   "payment": {
    "en": "You can pay cash on delivery or by InstaPay when you check out. Card payment is coming soon.",
@@ -54,7 +54,7 @@ window.SITE_DEFAULT={
   },
   "printing": {
    "en": "Every figure is 3D printed for you. Colours can look a little different from the photos.",
-   "ar": "كل فيجر بيتطبع 3D مخصوص ليك. الألوان ممكن تفرق شوية عن الصور."
+   "ar": "كل قطعة بتتطبع 3D مخصوص ليك. الألوان ممكن تفرق شوية عن الصور."
   },
   "privacy": {
    "en": "We only use your name, phone and address to deliver your order, and share them only with the delivery company.",
@@ -82,7 +82,7 @@ window.SITE_DEFAULT={
    "new": {"en": "We got your order ✅ It is in line and we will start preparing it soon.", "ar": "طلبك وصلنا ✅ وهنبدأ نجهزه قريب."},
    "preparing": {"en": "Your order is being prepared 🛠️ We will ship it as soon as it is ready.", "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."},
    "shipped": {"en": "Your order has been shipped 🚚 It should reach you within 1 to 3 days.", "ar": "طلبك اتشحن 🚚 وهيوصلك خلال يوم لـ 3 أيام."},
-   "delivered": {"en": "Your order has been delivered 🎉 Enjoy your new figure!", "ar": "طلبك اتسلم 🎉 استمتع بالفيجر الجديد!"},
+   "delivered": {"en": "Your order has been delivered 🎉 Enjoy your new figure!", "ar": "طلبك اتسلم 🎉 استمتع بيه!"},
    "cancelled": {"en": "This order was cancelled. If you have any questions, please contact us on WhatsApp and our team will help you.", "ar": "الطلب ده اتلغى. لو عندك أي سؤال، كلمنا على واتساب وفريقنا هيساعدك."},
    "notfound": {"en": "I could not find an order with this number. Please check it and send it again, or contact us on WhatsApp and our team will help you.", "ar": "مش لاقي طلب بالرقم ده. راجعه وابعته تاني، أو كلمنا على واتساب وفريقنا هيساعدك."},
    "error": {"en": "I can't check orders right now. Please contact us on WhatsApp and our team will help you.", "ar": "مش قادر أشوف الطلبات دلوقتي. كلمنا على واتساب وفريقنا هيساعدك."}
@@ -197,7 +197,7 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "If your figure arrives damaged, contact us within [X] days of delivery with clear photos.",
-      "ar": "لو المنتج وصلك فيه كسر، تواصل معنا خلال [X] أيام من الاستلام مع صور واضحة."
+      "ar": "لو المنتج وصلك فيه كسر، كلمنا خلال [X] أيام من الاستلام وابعت صور واضحة."
      },
      {
       "en": "We will [replace the figure / refund the price] after checking the photos.",

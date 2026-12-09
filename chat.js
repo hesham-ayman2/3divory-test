@@ -112,8 +112,8 @@
     fees: lang => fromPol(polLines(/SHIP|DELIVER/i, /fee|cost|EGP/i, lang), lang, askTeam(lang)),
     order: lang => p(T(CH.order, lang)),
     returns: lang => { const l = polLines(/RETURN|EXCHANGE/i, null, lang); return l.length ? l.map(p).join('') + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` : p(T(CH.returns, lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` },
-    payment: lang => { const K = SITE.checkout || {}, ways = [K.cod !== false && L('الدفع عند الاستلام', 'cash on delivery', lang), K.instapay && L('إنستاباي', 'InstaPay', lang)].filter(Boolean);
-      return p(ways.length ? L('تقدر تدفع ', 'You can pay by ', lang) + ways.join(L(' أو ', ' or ', lang)) + L(' في صفحة إتمام الطلب.', ' at checkout.', lang) + (K.card ? '' : ' ' + (lang === 'ar' ? K.cardNote_ar || '' : K.cardNote || '')) : L('كلمنا على واتساب وفريقنا هيساعدك.', 'Please contact us on WhatsApp and our team will help you.', lang))
+    payment: lang => { const K = SITE.checkout || {}, ways = [K.cod !== false && L('كاش عند الاستلام', 'cash on delivery', lang), K.instapay && L('بإنستاباي', 'InstaPay', lang)].filter(Boolean);
+      return p(ways.length ? L('تقدر تدفع ', 'You can pay by ', lang) + ways.join(L(' أو ', ' or ', lang)) + L(' وإنت بتأكد الطلب.', ' at checkout.', lang) + (K.card ? '' : ' ' + (lang === 'ar' ? K.cardNote_ar || '' : K.cardNote || '')) : L('كلمنا على واتساب وفريقنا هيساعدك.', 'Please contact us on WhatsApp and our team will help you.', lang))
         + polLines(/PAYMENT/i, null, lang).map(p).join('') + `<div class="ch-acts">${more(lang)}</div>` },
     printing: lang => fromPol(polLines(/PRINT/i, null, lang), lang, askTeam(lang)),
     privacy: lang => fromPol(polLines(/PRIVACY/i, null, lang), lang, askTeam(lang)),
@@ -127,7 +127,7 @@
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return p(L(`أسعار المنتجات تبدأ من ${money(min, 'ar')}. اكتبلي اسم الشخصية وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')}</div>` },
     hello: lang => p(T(CH.hello, lang)),
-    custom: lang => p(L('أكيد! من صفحة "تصميمك الخاص" ارفع صورة الشخصية وأضفها للعربة، ونرسل لك السعر على واتساب خلال 24 ساعة.', 'Yes, we make custom figures! On the Make Your Own page, upload a photo and add it to your cart, on its own or with figures from the shop. Within 24 hours we tell you on WhatsApp if we can make it, and its price.', lang)) + `<div class="ch-acts">${btn('custom.html', L('اطلب تصميمك الخاص', 'Request a custom figure', lang))}${waBtn(lang)}</div>`,
+    custom: lang => p(L('أكيد! من صفحة "تصميمك الخاص" ارفع صورة الشخصية وضيفها للعربة، وهنبعتلك السعر على واتساب خلال 24 ساعة.', 'Yes, we make custom figures! On the Make Your Own page, upload a photo and add it to your cart, on its own or with figures from the shop. Within 24 hours we tell you on WhatsApp if we can make it, and its price.', lang)) + `<div class="ch-acts">${btn('custom.html', L('اطلب تصميمك الخاص', 'Request a custom figure', lang))}${waBtn(lang)}</div>`,
     hi: lang => p(L('أهلًا بيك! 👋', 'Hi there! 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
     howareyou: lang => p(T(CH.howareyou, lang)),

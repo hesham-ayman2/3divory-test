@@ -46,7 +46,7 @@
       'Orders are shipped within [X] working days after confirmation.':'الطلبات بتتشحن خلال [X] أيام عمل بعد التأكيد.',
       'Delivery inside [Cairo and Giza] takes [X to X] days. Other governorates take [X to X] days.':'التوصيل جوه [القاهرة والجيزة] بياخد من [X لـ X] أيام. باقي المحافظات من [X لـ X] أيام.',
       'Shipping fee: [EGP XX]. Free shipping on orders over [EGP XXXX].':'مصاريف الشحن: [XX ج.م]. الشحن مجاني للطلبات فوق [XXXX ج.م].',
-      'If your figure arrives damaged, contact us within [X] days of delivery with clear photos.':'لو المنتج وصلك فيه كسر، تواصل معنا خلال [X] أيام من الاستلام مع صور واضحة.',
+      'If your figure arrives damaged, contact us within [X] days of delivery with clear photos.':'لو المنتج وصلك فيه كسر، كلمنا خلال [X] أيام من الاستلام وابعت صور واضحة.',
       'We will [replace the figure / refund the price] after checking the photos.':'هن[بدل المنتج / نرجعلك فلوسك] بعد ما نشوف الصور.',
       'Returns are not accepted for [reason, for example: figures that were used or changed].':'مش بنقبل استرجاع في حالة [السبب، مثلاً: منتج اتستخدم أو اتعدل].',
       'We accept [cash on delivery, InstaPay, mobile wallets, cards].':'بنقبل [الدفع عند الاستلام، إنستاباي، المحافظ الإلكترونية، الكروت].',
