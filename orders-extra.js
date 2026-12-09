@@ -68,7 +68,7 @@ window.TDXAdminX = ctx => {
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
       <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
         ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'امسح')}</button>` : ''}</div></form>`;
-    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD FIGURE', 'ضيف مجسم')}</button>`}</div>
+    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD FIGURE', 'ضيف منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
       <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
@@ -117,10 +117,10 @@ window.TDXAdminX = ctx => {
       <div><b>${esc(c.character)}</b>${c.order ? ` <small class="ib-ord">${T('ORDER', 'أوردر')} #${esc(c.order)}</small>` : ''} <small>${esc(SZ[c.size] || c.size)} · ${esc(FN[c.finish] || c.finish)}</small><br><small>${esc(c.name)} · ${esc(c.phone)} · ${when(c.date)}</small>${c.notes ? `<p>${esc(c.notes)}</p>` : ''}</div>
       <div class="ib-btns"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(c.phone)}?text=${encodeURIComponent(`Hi ${c.name}! Thanks for your custom figure request (${c.character}) at 3DIVORY 🙌`)}">WHATSAPP</a>
         ${c.status !== 'done' ? `<button class="key" type="button" data-cudone="${esc(c.id)}">✓ ${T('DONE', 'خلصت')}</button>` : ''}<button class="key danger" type="button" data-cudel="${esc(c.id)}">${T('DELETE', 'امسح')}</button></div></li>`;
-    return `<h2>${T('Custom figure requests', 'طلبات المجسمات المخصوصة')} · ${cu.filter(c => c.status !== 'done').length}</h2>
+    return `<h2>${T('Custom figure requests', 'طلبات التصميم الخاص')} · ${cu.filter(c => c.status !== 'done').length}</h2>
       ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'مفيش طلبات لسه.')}</p>`}
       <h2>${T('Reviews to approve', 'تقييمات مستنية موافقتك')} · ${wait.length}</h2>
-      <p class="hint">${T('A review shows on the figure page only after you approve it.', 'التقييم بيظهر في صفحة المجسم بس بعد ما توافق عليه.')}</p>
+      <p class="hint">${T('A review shows on the figure page only after you approve it.', 'التقييم بيظهر في صفحة المنتج بس بعد ما توافق عليه.')}</p>
       ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'مفيش حاجة مستنية.')}</p>`}
       ${okd.length ? `<details class="ad-more"><summary>${T('Reviews on the site', 'التقييمات اللي في السايت')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
   }
@@ -138,12 +138,12 @@ window.TDXAdminX = ctx => {
   function orderExtra(o) {
     const k = pickMsg[o.no] || ({ new: 'confirmed', pending: 'confirmed', preparing: 'preparing', shipped: 'shipped', delivered: 'delivered' }[o.status] || 'confirmed');
     const text = MSG[k][1](o).trim();
-    return `${o.phone ? `<div class="ox-box"><b>💬 ${T('Message the customer on WhatsApp', 'ابعت رسالة للزبون على واتساب')}</b>
+    return `${o.phone ? `<details class="ox-box"><summary>💬 ${T('Ready WhatsApp messages', 'رسايل واتساب جاهزة')}</summary>
         <div class="ox-picks">${Object.entries(MSG).map(([id, [l]]) => `<button class="key${id === k ? ' on' : ''}" type="button" data-msg="${esc(o.no)}:${id}">${l}</button>`).join('')}</div>
         <p class="ox-text">${esc(text).replace(/\n/g, '<br>')}</p>
-        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND ON WHATSAPP', 'ابعت على واتساب')}</a></div>` : ''}
-      <div class="ox-box ox-note"><b>📝 ${T('Private note (only you see it)', 'ملاحظة خاصة (انت بس اللي بتشوفها)')}</b>
-        <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'اتصلت بيه، هيستلم بكرة بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></div>`;
+        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND ON WHATSAPP', 'ابعت على واتساب')}</a></details>` : ''}
+      <details class="ox-box ox-note"${o.note ? ' open' : ''}><summary>📝 ${T('Private note', 'ملاحظة خاصة')}${o.note ? ' ✓' : ''}</summary>
+        <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'اتصلت بيه، هيستلم بكرة بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></details>`;
   }
 
   // ---------- Excel download ----------
@@ -163,7 +163,7 @@ window.TDXAdminX = ctx => {
       const os = (r.orders || []).filter(o => String(o.date) >= from && String(o.date) < to).sort((a, b) => String(a.date).localeCompare(String(b.date)));
       const STn = ctx.ST, PAY = ctx.PAY;
       const rows = [[T('Order no.', 'رقم الطلب'), T('Date', 'التاريخ'), T('Status', 'الحالة'), T('Name', 'الاسم'), T('Mobile', 'الموبايل'), T('Governorate', 'المحافظة'), T('Area', 'المنطقة'), T('Address', 'العنوان'),
-        T('Figures', 'المجسمات'), T('Pieces', 'عدد القطع'), T('Subtotal', 'المجموع'), T('Discount', 'الخصم'), T('Code', 'الكود'), T('Shipping', 'الشحن'), T('COD fee', 'رسوم الاستلام'), T('Total', 'الإجمالي'), T('Payment', 'الدفع'), T('Customer notes', 'ملاحظات الزبون'), T('My note', 'ملاحظتي')]];
+        T('Figures', 'المنتجات'), T('Pieces', 'عدد القطع'), T('Subtotal', 'المجموع'), T('Discount', 'الخصم'), T('Code', 'الكود'), T('Shipping', 'الشحن'), T('COD fee', 'رسوم الاستلام'), T('Total', 'الإجمالي'), T('Payment', 'الدفع'), T('Customer notes', 'ملاحظات الزبون'), T('My note', 'ملاحظتي')]];
       os.forEach(o => rows.push([Number(o.no) || o.no, new Date(o.date).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }), STn[o.status] || o.status, o.name || '', o.phone || '', o.gov || '', o.area || '', o.address || '',
         (o.items || []).map(i => `${i.q} x ${i.name}`).join(', '), (o.items || []).reduce((s, i) => s + (+i.q || 0), 0), +o.sub || 0, +o.disc || 0, o.code || '', +o.ship || 0, +o.fee || 0, +o.total || 0, PAY[o.pay] || o.pay || '', o.notes || '', o.note || '']));
       const live = os.filter(o => o.status !== 'cancelled' && o.status !== 'pending');
@@ -182,7 +182,7 @@ window.TDXAdminX = ctx => {
     if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
     if (q('[data-pcancel]')) { adding = false; editing = ''; draw(); return true }
     if ((b = q('[data-pedit]'))) { editing = editing === b.dataset.pedit ? '' : b.dataset.pedit; adding = false; draw(); return true }
-    if ((b = q('[data-pdel]'))) { if (!confirm(T('Delete this figure from the shop?', 'تمسح المجسم ده من المتجر؟'))) return true; cat.added = cat.added.filter(p => p.id !== b.dataset.pdel); delete cat.over[b.dataset.pdel]; editing = ''; await saveCat(); draw(); return true }
+    if ((b = q('[data-pdel]'))) { if (!confirm(T('Delete this figure from the shop?', 'تمسح المنتج ده من المتجر؟'))) return true; cat.added = cat.added.filter(p => p.id !== b.dataset.pdel); delete cat.over[b.dataset.pdel]; editing = ''; await saveCat(); draw(); return true }
     if ((b = q('[data-wdone]'))) { await src.waitsDone(b.dataset.wdone).catch(() => {}); waits = waits.filter(w => w.pid !== b.dataset.wdone); draw(); return true }
     if ((b = q('[data-cdel]'))) { if (!confirm(T('Delete this code?', 'تمسح الكود ده؟'))) return true; codes.splice(+b.dataset.cdel, 1); codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if ((b = q('[data-rok]'))) { b.disabled = true; await src.review(b.dataset.rok, 'ok').catch(() => {}); inbox = null; draw(); return true }
@@ -234,7 +234,7 @@ window.TDXAdminX = ctx => {
           setOver(id, 'hidden', !!(f.hidden && f.hidden.checked)); editing = '';
         }
         await saveCat(); draw();
-      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'ضيف صورة للمجسم.') : T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }
+      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'ضيف صورة للمنتج.') : T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }
       return true;
     }
     return false;

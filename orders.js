@@ -232,7 +232,7 @@
       <div class="ad-tiles">
         ${tile(T('SALES', 'المبيعات'), egp(s.sales), p ? change(s.sales, p.sales) : '')}
         ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'اتلغى')}</small>` : ''))}
-        ${tile(T('FIGURES SOLD', 'فيجرز اتباعت'), num(s.figures))}
+        ${tile(T('FIGURES SOLD', 'قطع اتباعت'), num(s.figures))}
         ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
         ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'مستني إنستاباي')}</small><b>${num(waiting)}</b><small>${T('check the transfer, then approve →', 'شوف التحويل ووافق ←')}</small></button>` : ''}
         <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b><small>${T('new + being prepared →', 'جديد + بيتجهز ←')}</small></button>
@@ -240,7 +240,7 @@
       <p class="hint">${T('Sales are order totals with shipping, without cancelled orders and InstaPay orders still waiting for approval.', 'المبيعات = إجمالي الطلبات بالشحن، من غير الطلبات اللي اتلغت وطلبات إنستاباي اللي لسه مستنية موافقتك.')}</p>
       ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`}</section>`}
       <div class="ad-grid">
-        <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر فيجرز اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
+        <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر منتجات اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
           .map(([id, t]) => ({ k: NAMES[id] || id, v: t.q, show: `${t.q} · ${egp(t.m)}`, tip: `${NAMES[id] || id}: ${t.q} ${T('sold', 'اتباع')}, ${egp(t.m)}` })))}</section>
         <section class="panel ad-box"><h2>${T('WHERE ORDERS GO', 'الطلبات رايحة فين')}</h2>${bars(Object.entries(gov).sort((a, b) => b[1] - a[1]).slice(0, 8)
           .map(([k, v]) => ({ k, v, tip: `${k}: ${v} ${T('orders', 'طلب')}` })), ' ' + T('orders', 'طلب'))}</section>
@@ -295,15 +295,15 @@
     const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
     const hist = (o.history || []).map(h => `<li>${esc(ST[h.status] || h.status)} · ${when(h.date)}</li>`).join('');
     return `<div class="od-det">
-      <dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'الإيميل'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl>
-      <div><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}${i.id === 'custom' ? ' · ' + T('price: send it on WhatsApp (photo in INBOX)', 'السعر: ابعته على واتساب (الصورة في الوارد)') : ''}</small></span><em>${i.id === 'custom' ? T('QUOTE', 'تسعير') : egp(i.price * i.q)}</em></li>`).join('')}</ul>
-        <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
-        ${hist ? `<h3 class="ad-h3">${T('HISTORY', 'السجل')}</h3><ul class="ad-hist">${hist}</ul>` : ''}</div>
-      ${quoteBoxes(o)}
+      <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">📞 ${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">💬 WHATSAPP</a>` : ''}</div>
       ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>
         ${payBtns(o)}</div>` : ''}
-      <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a>` : ''}</div>
+      ${quoteBoxes(o)}
+      <section class="od-sec"><h3>👤 ${T('Customer', 'العميل')}</h3><dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'الإيميل'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl></section>
+      <section class="od-sec"><h3>🧾 ${T('Order', 'الطلب')}</h3><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}${i.id === 'custom' ? ' · ' + T('custom design: price it below', 'تصميم خاص: سعّره تحت') : ''}</small></span><em>${i.id === 'custom' ? T('QUOTE', 'تسعير') : egp(i.price * i.q)}</em></li>`).join('')}</ul>
+        <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
+        ${hist ? `<details class="od-hist"><summary>${T('History', 'السجل')}</summary><ul class="ad-hist">${hist}</ul></details>` : ''}</section>
       ${X.orderExtra(o)}
       ${o.remote ? `<p class="hint">${T('Test link: this order came from another device, so its name, phone and address are not shown here (they would be public). On Cloudflare you will see everything.', 'لينك التجربة: الطلب ده جه من جهاز تاني، فالاسم والموبايل والعنوان مش ظاهرين هنا (عشان ما يبقوش متاحين لأي حد). على Cloudflare هتشوف كل حاجة.')}</p>` : ''}
     </div>`;
@@ -311,17 +311,14 @@
 
   function draw() {
     const active = document.activeElement && document.activeElement.matches('[data-search]');
-    root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'أدمن 3DIVORY')}</h1>
-      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed from here (this app on this phone). Make a test order from here:', 'نسخة تجربة: دي الطلبات اللي اتعملت من هنا بس (من الأبلكيشن ده على الموبايل ده). اعمل طلب تجربة من هنا:')} <a class="key" href="shop.html">${T('OPEN THE SHOP', 'افتح المتجر')}</a>${list.length ? ` <button class="key" type="button" data-act="wipe">🗑 ${T('DELETE ALL TEST ORDERS', 'امسح كل طلبات التجربة')}</button>` : ''}</p>` : ''}
-      <div class="ad-tabs" role="tablist">
-        <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
-        <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
-        <button class="key${tab === 'prod' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'prod'}" data-tab="prod">📦 ${T('PRODUCTS', 'المنتجات')}</button>
-        <button class="key${tab === 'codes' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'codes'}" data-tab="codes">🏷️ ${T('PROMO CODES', 'أكواد الخصم')}</button>
-        <button class="key${tab === 'inbox' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'inbox'}" data-tab="inbox">📥 ${T('INBOX', 'الوارد')}${X.newCount() ? ` <mark class="ad-new">${X.newCount()}</mark>` : ''}</button>
-        <button class="key${tab === 'alerts' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'alerts'}" data-tab="alerts">🔔 ${T('ALERTS', 'التنبيهات')}</button>
-        <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button>
-        <button class="key" type="button" data-act="lock">🔒 ${T('LOCK', 'اقفل')}</button></div>
+    const tabBtn = (k, ic, en, ar, n) => `<button class="ad-tab${tab === k ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}"><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${T(en, ar)}</span>${n ? `<mark class="ad-new">${n}</mark>` : ''}</button>`;
+    root.innerHTML = `<header class="ad-top"><h1>3DIVORY <small>${T('Admin', 'الأدمن')}</small></h1>
+        <div class="ad-top-act"><button class="ic-btn" type="button" data-act="reload" aria-label="${T('Refresh', 'تحديث')}" title="${T('Refresh', 'تحديث')}">⟳</button><button class="ic-btn" type="button" data-act="lock" aria-label="${T('Lock', 'اقفل')}" title="${T('Lock', 'اقفل')}">🔒</button></div></header>
+      ${TEST ? `<details class="ad-test"><summary>🧪 ${T('Test copy', 'نسخة تجربة')}</summary><p>${T('These are only the orders placed from this phone (and test orders from other phones, without personal details).', 'دي الطلبات اللي اتعملت من الموبايل ده بس (وطلبات التجربة من موبايلات تانية من غير بيانات شخصية).')}</p>
+        <div class="ad-test-btns"><a class="key" href="shop.html">${T('OPEN THE SHOP', 'افتح المتجر')}</a>${list.length ? `<button class="key danger" type="button" data-act="wipe">🗑 ${T('DELETE ALL TEST ORDERS', 'امسح كل طلبات التجربة')}</button>` : ''}</div></details>` : ''}
+      <nav class="ad-tabs" role="tablist">
+        ${tabBtn('sum', '📊', 'Home', 'الرئيسية')}${tabBtn('list', '📋', 'Orders', 'الطلبات', list.filter(x => x.status === 'pending' || x.status === 'new').length)}${tabBtn('prod', '📦', 'Products', 'المنتجات')}${tabBtn('codes', '🏷️', 'Codes', 'الأكواد')}${tabBtn('inbox', '📥', 'Inbox', 'الوارد', X.newCount())}${tabBtn('alerts', '🔔', 'Alerts', 'التنبيهات')}
+      </nav>
       ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : tab === 'prod' ? X.productsTab() : tab === 'codes' ? X.codesTab() : tab === 'inbox' ? X.inboxTab() : orders()}`;
     if (active) { const i = root.querySelector('[data-search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
   }
