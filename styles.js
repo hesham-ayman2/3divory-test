@@ -84,7 +84,7 @@ window.TDX=(()=>{
     return `<article class="card themed${p.soldOut?' is-sold':''}" style="${themeVars(st.t)}">
     ${link?`<a class="pic stage" href="${link}" aria-label="${esc(p.name)}">${pic}</a>`:`<div class="pic stage">${pic}</div>`}
     <div class="info"><h3>${link?`<a href="${link}">${esc(p.name)}</a>`:esc(p.name)}</h3><span class="meta">${esc(L(p,'meta'))}</span>
-      <div class="row"><span class="price">${egp(p.price)}</span>${p.soldOut?`<a class="add soldout" href="${link||'#'}"><span>SOLD OUT</span></a>`:`<button class="add" type="button" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>`}</div></div></article>`};
+      <div class="row"><span class="price">${egp(p.price)}</span>${p.soldOut?`<a class="add soldout" href="${link||'#'}"><span>SOLD OUT</span></a>`:`<button class="add" type="button" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button><button class="buy-now sm" type="button" data-buy="${esc(p.id)}">PAY NOW</button>`}</div></div></article>`};
   const CATS=[['heroes','HEROES'],['cartoons','CARTOONS'],['game','GAME CHARACTERS'],['anime','ANIME'],['decor','DECOR & MORE']];
   // the site's data: the admin's saved copy in this browser, otherwise the file data.js;
   // then the owner's product changes from the orders page (catalog.js) on top, unless raw is asked for (the site editor)

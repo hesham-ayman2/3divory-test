@@ -64,7 +64,7 @@
       "FIGURE NOT FOUND":'المجسم مش موجود','This figure is not in the shop.':'المجسم ده مش موجود في المتجر.',
       "BACK TO SHOP":'ارجع للشوب','GAME OVER: 404':'جيم أوفر: 404',"This page does not exist. Press start to go back to the shop.":'الصفحة دي مش موجودة. ارجع للشوب وكمّل.',"NO FIGURES HERE YET":'لسه مفيش مجسمات هنا','SALE':'خصم',"LIMITED":'ليميتد',
       // checkout
-      'PAY NOW':'ادفع الآن',"YOUR ORDER":'الأوردر بتاعك','SUBTOTAL':'المجموع','SHIPPING':'الشحن','FREE':'مجاني','PICK YOUR GOVERNORATE':'اختار المحافظة',
+      'PAY NOW':'اطلب دلوقتي',"YOUR ORDER":'الأوردر بتاعك','SUBTOTAL':'المجموع','SHIPPING':'الشحن','FREE':'مجاني','PICK YOUR GOVERNORATE':'اختار المحافظة',
       'CASH ON DELIVERY FEE':'رسوم الدفع عند الاستلام','DELIVERY':'التوصيل','PAYMENT':'الدفع','DONE':'تم',
       '1 · DELIVERY':'1 · التوصيل','2 · PAYMENT':'2 · الدفع','3 · DONE':'3 · تم','STAGE 1: DELIVERY':'المرحلة 1: التوصيل','STAGE 2: PAYMENT':'المرحلة 2: الدفع',
       'FULL NAME':'الاسم بالكامل','MOBILE NUMBER':'رقم الموبايل','EMAIL (OPTIONAL)':'الإيميل (اختياري)','GOVERNORATE':'المحافظة','CHOOSE':'اختار','CITY / AREA':'المدينة / المنطقة','ADDRESS':'العنوان',
