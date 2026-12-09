@@ -66,9 +66,9 @@ window.TDXAdminX = ctx => {
       <label class="full">${T('DESCRIPTION', 'الوصف')}<textarea name="desc" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
       <label class="full">${T('PHOTO', 'الصورة')}${isNew ? '' : ` <small>(${T('leave empty to keep the photo', 'سيبها فاضية عشان الصورة تفضل زي ما هي')})</small>`}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
-      <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
+      <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
         ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'امسح')}</button>` : ''}</div></form>`;
-    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD FIGURE', 'ضيف منتج')}</button>`}</div>
+    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
       <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
@@ -81,7 +81,7 @@ window.TDXAdminX = ctx => {
             <button class="lnk" type="button" data-pedit="${esc(p.id)}">${editing === p.id ? T('Close', 'اقفل') : T('Edit', 'تعديل')}</button></div></div>
         ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص مستنيه' : 'أشخاص مستنيينه')}</summary>
           <p class="hint">${T('When it is back, message them:', 'لما يرجع، ابعتلهم:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
-          <button class="key" type="button" data-wdone="${esc(p.id)}">${T('DONE, CLEAR THE LIST', 'خلاص، امسح القايمة')}</button></details>` : ''}
+          <button class="key" type="button" data-wdone="${esc(p.id)}">${T('CLEAR LIST', 'مسح القائمة')}</button></details>` : ''}
         ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>`;
   }
 
@@ -93,7 +93,7 @@ window.TDXAdminX = ctx => {
       <form class="cd-add" data-cadd>
         <label>${T('NEW CODE', 'كود جديد')}<input name="code" placeholder="SUMMER20" maxlength="20" autocapitalize="characters" autocomplete="off" required></label>
         <label>${T('DISCOUNT %', 'نسبة الخصم %')}<input name="pct" type="number" inputmode="numeric" min="1" max="90" placeholder="20" required></label>
-        <button class="btn" type="submit">+ ${T('ADD CODE', 'ضيف الكود')}</button></form>
+        <button class="btn" type="submit">+ ${T('ADD CODE', 'إضافة كود')}</button></form>
       <p class="hint">${T('Letters, numbers, - and _ only. Discount from 1% to 90%.', 'حروف إنجليزي وأرقام و - و _ بس. الخصم من 1% لـ 90%.')}</p>
       ${codes.length ? `<ul class="cd-list">${codes.map((k, i) => `<li class="${k.on !== false ? '' : 'off'}"><b>${esc(k.code)}</b>
         <span class="cd-pct"><input type="number" min="1" max="90" value="${+k.pct}" data-cpct="${i}" aria-label="%">%</span>
@@ -111,7 +111,7 @@ window.TDXAdminX = ctx => {
     const rv = inbox.reviews || [], wait = rv.filter(r => r.status !== 'ok'), okd = rv.filter(r => r.status === 'ok'), cu = inbox.custom || [];
     const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
     const rvCard = r => `<li class="ib-card"><div><b>${esc(r.name)}${r.city ? ' · ' + esc(r.city) : ''}</b> <span class="st">${stars(+r.stars || 0)}</span><br><small>${esc((ps[r.pid] || {}).name || r.pname || r.pid)} · ${when(r.date)}</small><p>${esc(r.text)}</p></div>
-      <div class="ib-btns">${r.status !== 'ok' ? `<button class="btn" type="button" data-rok="${esc(r.id)}">✓ ${T('SHOW ON THE SITE', 'اعرضه في السايت')}</button>` : ''}<button class="key danger" type="button" data-rdel="${esc(r.id)}">${T('DELETE', 'امسح')}</button></div></li>`;
+      <div class="ib-btns">${r.status !== 'ok' ? `<button class="btn" type="button" data-rok="${esc(r.id)}">✓ ${T('APPROVE', 'نشر')}</button>` : ''}<button class="key danger" type="button" data-rdel="${esc(r.id)}">${T('DELETE', 'امسح')}</button></div></li>`;
     const SZ = { small: T('Small ~10 cm', 'صغير ~10 سم'), medium: T('Medium ~15 cm', 'وسط ~15 سم'), large: T('Large ~25 cm', 'كبير ~25 سم') }, FN = { painted: T('Fully painted', 'متلون بالكامل'), 'one-colour': T('One colour', 'لون واحد') };
     const cuCard = c => `<li class="ib-card${c.status === 'done' ? ' is-done' : ''}">${c.photo ? (photos[c.id] ? `<a href="${esc(photos[c.id])}" target="_blank" rel="noopener"><img src="${esc(photos[c.id])}" alt=""></a>` : '<span class="ib-noimg">📷</span>') : '<span class="ib-noimg">—</span>'}
       <div><b>${esc(c.character)}</b>${c.order ? ` <small class="ib-ord">${T('ORDER', 'أوردر')} #${esc(c.order)}</small>` : ''} <small>${esc(SZ[c.size] || c.size)} · ${esc(FN[c.finish] || c.finish)}</small><br><small>${esc(c.name)} · ${esc(c.phone)} · ${when(c.date)}</small>${c.notes ? `<p>${esc(c.notes)}</p>` : ''}</div>
@@ -141,7 +141,7 @@ window.TDXAdminX = ctx => {
     return `${o.phone ? `<details class="ox-box"><summary>💬 ${T('Ready WhatsApp messages', 'رسايل واتساب جاهزة')}</summary>
         <div class="ox-picks">${Object.entries(MSG).map(([id, [l]]) => `<button class="key${id === k ? ' on' : ''}" type="button" data-msg="${esc(o.no)}:${id}">${l}</button>`).join('')}</div>
         <p class="ox-text">${esc(text).replace(/\n/g, '<br>')}</p>
-        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND ON WHATSAPP', 'ابعت على واتساب')}</a></details>` : ''}
+        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND', 'إرسال')}</a></details>` : ''}
       <details class="ox-box ox-note"${o.note ? ' open' : ''}><summary>📝 ${T('Private note', 'ملاحظة خاصة')}${o.note ? ' ✓' : ''}</summary>
         <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'اتصلت بيه، هيستلم بكرة بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></details>`;
   }
@@ -234,7 +234,7 @@ window.TDXAdminX = ctx => {
           setOver(id, 'hidden', !!(f.hidden && f.hidden.checked)); editing = '';
         }
         await saveCat(); draw();
-      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'ضيف صورة للمنتج.') : T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }
+      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'ضيف صورة للمنتج.') : T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }
       return true;
     }
     return false;
