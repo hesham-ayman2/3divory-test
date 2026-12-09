@@ -89,7 +89,7 @@
       "DISCOUNT CODE":'عندك كود خصم؟',"APPLY":'فعّل',
       "MAKE IT YOURS":'اعمله على مزاجك',"Make It Yours · 3DIVORY":'اعمله على مزاجك · 3DIVORY',"YOUR IDEA, PRINTED":'فكرتك، متطبعة',
       "Got a character in mind that is not in the shop? Send us a photo (even of yourself!).":'في دماغك كاراكتر مش موجود عندنا؟ ابعتلنا صورته (أو صورتك انت!).',
-      "NOTE: We will check if your figure can be made and send you an update on WhatsApp within 24 hours.":'ملحوظة: هنشيّك لو مجسمك ينفع يتعمل، ونبعتلك أبديت على واتساب خلال 24 ساعة.',
+      "NOTE: We will check if we can make your figure or not, and get back to you on WhatsApp within 24 hours.":'ملحوظة: هنشيّك إذا كنا نقدر نعمل المجسم ده ولا لأ، وهنرد عليك على واتساب خلال 24 ساعة.',
       "We will check if your figure can be made and send you an update on WhatsApp within 24 hours.":'هنشيّك لو مجسمك ينفع يتعمل، ونبعتلك أبديت على واتساب خلال 24 ساعة.',
       "MAKE IT YOURS":'اعمله على مزاجك',
       'PHOTO (OPTIONAL)':'صورة (اختياري)',"▲ TAP TO UPLOAD A PHOTO":'▲ دوس وارفع صورة','JPG / PNG':'JPG / PNG','TAP TO CHANGE THE PHOTO':'دوس عشان تغيّر الصورة',
