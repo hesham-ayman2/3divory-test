@@ -87,22 +87,22 @@ window.TDXShop = (() => {
     let photo = '';
     const shrink = file => new Promise((ok, no) => {               // photos are made smaller before sending (max 1000 px)
       const img = new Image(), u = URL.createObjectURL(file);
-      img.onload = () => { const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', TEST ? .7 : .82)) };
+      img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .75)) };
       img.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')) }; img.src = u;
     });
     const drop = cf.querySelector('.drop'), inp = cf.querySelector('[name=photo]');
     inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return;
       shrink(f).then(d => { photo = d; drop.innerHTML = `<img src="${d}" alt=""><small>TAP TO CHANGE THE PHOTO</small>` }).catch(() => { cf.querySelector('.ferr').textContent = 'That photo could not be opened. Try another one.' }) });
     cf.addEventListener('submit', e => {
-      e.preventDefault(); const f = cf, err = f.querySelector('.ferr'), ph = f.phone.value.replace(/\D/g, '');
+      e.preventDefault(); const f = cf, err = f.querySelector('.ferr');
       if (f.website.value) return;
-      if (!f.name.value.trim() || !f.character.value.trim()) return err.textContent = 'Fill in the empty boxes.';
-      if (!phoneOk(ph)) return err.textContent = 'Check your mobile number (11 digits, starts with 01).';
-      const btn = f.querySelector('button[type=submit]'); btn.disabled = true; err.textContent = '';
-      api.custom({ name: f.name.value.trim(), phone: ph, character: f.character.value.trim(), size: f.size.value, finish: f.finish.value, notes: f.notes.value.trim(), photo })
-        .then(() => { f.outerHTML = `<div class="panel done-box custom-done"><h2 class="x3s">REQUEST SENT!</h2><p>We will check if your figure can be made and send you an update on WhatsApp within 24 hours.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>` })
-        .catch(() => { err.textContent = 'Could not send. Try again, or send it to us on WhatsApp.'; btn.disabled = false });
+      if (!f.character.value.trim()) { f.character.focus(); return err.textContent = 'Write the character name.' }
+      if (!window.CART) return err.textContent = 'Could not send. Try again.';
+      const r = CART.addMade({ character: f.character.value.trim().slice(0, 80), size: f.size.value, finish: f.finish.value, notes: f.notes.value.trim().slice(0, 500), photo });
+      if (r !== 'ok') return err.textContent = 'Your cart is full. Check out first, then add more.';
+      err.textContent = ''; f.reset(); photo = ''; drop.innerHTML = '<b>▲ TAP TO UPLOAD A PHOTO</b><small>JPG / PNG</small>';
+      CART.say('ADDED TO YOUR CART!'); CART.open();
     });
   }
   return { api, TEST, KEYS };

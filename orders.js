@@ -7,7 +7,7 @@
   const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
   const ST = { pending: T('WAITING FOR PAYMENT', 'مستني الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
   const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
-  const NAMES = Object.fromEntries((S.products || []).map(p => [p.id, p.name]));
+  const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE IT YOURS (custom)', 'اعمله على مزاجك (كاستم)') });
   const when = s => { try { return new Date(s).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch (e) { return s } };
   const num = n => (Number(n) || 0).toLocaleString('en-US');
 
@@ -287,7 +287,7 @@
     const hist = (o.history || []).map(h => `<li>${esc(ST[h.status] || h.status)} · ${when(h.date)}</li>`).join('');
     return `<div class="od-det">
       <dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'الإيميل'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl>
-      <div><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${egp(i.price * i.q)}</em></li>`).join('')}</ul>
+      <div><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}${i.id === 'custom' ? ' · ' + T('price: send it on WhatsApp (photo in INBOX)', 'السعر: ابعته على واتساب (الصورة في الوارد)') : ''}</small></span><em>${i.id === 'custom' ? T('QUOTE', 'تسعير') : egp(i.price * i.q)}</em></li>`).join('')}</ul>
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<h3 class="ad-h3">${T('HISTORY', 'السجل')}</h3><ul class="ad-hist">${hist}</ul>` : ''}</div>
       ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>

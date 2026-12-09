@@ -83,14 +83,21 @@
   let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
   for(const k in cart) if(!byId[k]||byId[k].hidden||byId[k].soldOut) delete cart[k];   // gone, hidden or sold out since it was added
   const save=()=>{try{localStorage.setItem('3divory-cart',JSON.stringify(cart))}catch(e){}};
+  // custom figures ("make it yours") sit in the cart too; they have no price until the shop checks them
+  let made=[];try{made=JSON.parse(localStorage.getItem('3divory-made'))||[]}catch(e){}
+  const saveMade=()=>{try{localStorage.setItem('3divory-made',JSON.stringify(made));return true}catch(e){return false}};
+  const madeLabel=m=>[{small:'SMALL',medium:'MEDIUM',large:'LARGE'}[m.size]||m.size,{painted:'PAINTED','one-colour':'ONE COLOUR'}[m.finish]||m.finish].join(' · ');
   const list=$('items'),totalEl=$('total'),countEl=$('count'),checkout=$('checkout');
   const render=()=>{
     const ids=Object.keys(cart);
-    countEl.textContent=ids.reduce((s,k)=>s+cart[k],0);
-    totalEl.textContent=egp(ids.reduce((s,k)=>s+cart[k]*byId[k].price,0));
-    checkout.disabled=!ids.length;
-    list.innerHTML=ids.length?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`;return `<li><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+    countEl.textContent=ids.reduce((s,k)=>s+cart[k],0)+made.length;
+    totalEl.textContent=egp(ids.reduce((s,k)=>s+cart[k]*byId[k].price,0))+(made.length?' + ?':'');
+    checkout.disabled=!ids.length&&!made.length;
+    list.innerHTML=(ids.length||made.length)?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`;return `<li><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
       <div><h4><a href="${href}">${esc(it.name)}</a></h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
+      +made.map(m=>`<li class="made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
+      <div><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE IT YOURS</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
+      +(made.length?'<li class="made-note">We will check if we can make your custom figure and send you the price on WhatsApp within 24 hours.</li>':'')
       :'<li class="empty" style="display:block">YOUR CART IS EMPTY (FOR NOW)<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
   };
   render();
@@ -111,6 +118,7 @@
     say('+'+n+' '+byId[b.dataset.id].name+' IN YOUR CART');
   });
   list.addEventListener('click',e=>{
+    const rm=e.target.closest('[data-rm]');if(rm){made=made.filter(m=>m.cid!==rm.dataset.rm);saveMade();render();return}
     const b=e.target.closest('.q');if(!b)return;
     const k=b.dataset.id;cart[k]+= +b.dataset.d;if(cart[k]<=0)delete cart[k];save();render();
   });
@@ -121,7 +129,9 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
   checkout.addEventListener('click',()=>{location.href='checkout.html'});
   // shared with the checkout page
-  window.CART={items:()=>Object.keys(cart).filter(k=>byId[k]).map(k=>({p:byId[k],q:cart[k]})),clear:()=>{cart={};save();render()},say};
+  window.CART={items:()=>Object.keys(cart).filter(k=>byId[k]).map(k=>({p:byId[k],q:cart[k]})),made:()=>made.slice(),madeLabel,
+    addMade:m=>{if(made.length>=5)return 'full';made.push({...m,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});if(!saveMade()){made.pop();m.photo='';made.push({...m,cid:Date.now().toString(36)});if(!saveMade()){made.pop();return 'full'}}render();return 'ok'},
+    open:()=>open(true),clear:()=>{cart={};made=[];save();saveMade();render()},say};
 
   // mobile menu
   const nav=$('nav'),mb=$('menuBtn');
