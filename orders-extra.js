@@ -7,6 +7,7 @@ window.TDXAdminX = ctx => {
   const lsGet = (k, d = []) => { try { return JSON.parse(localStorage.getItem(K[k]) || 'null') || d } catch (e) { return d } };
   const lsSet = (k, v) => { try { localStorage.setItem(K[k], JSON.stringify(v)) } catch (e) { alert(T('This phone is out of space for test data. Delete some photos or test items.', 'مساحة التجربة على الموبايل خلصت. امسح شوية صور أو حاجات تجربة.')); throw e } };
   const post = body => api('', { method: 'POST', body: JSON.stringify(body) });
+  if (TEST) try { if (localStorage.getItem(K.codes) === null) localStorage.setItem(K.codes, JSON.stringify([{ code: 'WELCOME10', pct: 10, on: true, uses: 0 }])) } catch (e) {}
 
   // ---------- where the data lives ----------
   const src = TEST ? {

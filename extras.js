@@ -9,6 +9,8 @@ window.TDXShop = (() => {
   const KEYS = { reviews: '3divory-reviews-test', waits: '3divory-waits-test', custom: '3divory-custom-test', codes: '3divory-codes-test' };
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(KEYS[k]) || '[]') } catch (e) { return [] } };
   const lsSet = (k, v) => { try { localStorage.setItem(KEYS[k], JSON.stringify(v)); return true } catch (e) { return false } };
+  // test copy: start with the WELCOME10 code (10% off) until the owner changes the codes
+  if (TEST) try { if (localStorage.getItem(KEYS.codes) === null) localStorage.setItem(KEYS.codes, JSON.stringify([{ code: 'WELCOME10', pct: 10, on: true, uses: 0 }])) } catch (e) {}
   const post = (path, body) => fetch('api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j });
   const ping = (title, message) => { if (!GH) return; try { fetch('https://ntfy.sh/', { method: 'POST', keepalive: true, body: JSON.stringify({ topic: '3divory-test-gd3o50iu', tags: ['bell'], title, message, click: location.href.replace(/[^/]*$/, 'orders.html') }) }).catch(() => {}) } catch (e) {} };

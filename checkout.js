@@ -31,7 +31,7 @@
       ${t.items.length?`<div class="promo">${promo?`<p class="promo-ok">✓ ${T('CODE','الكود')} ${esc(promo.code)}: ${promo.pct}% ${T('OFF','خصم')} <button class="key" type="button" data-unpromo>${T('REMOVE','حذف')}</button></p>`
         :`<label for="promoIn">DISCOUNT CODE</label><div class="promo-row"><input id="promoIn" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="key" type="button" data-promo>APPLY</button></div>${promoErr?`<p class="ferr">${esc(promoErr)}</p>`:''}`}</div>`:''}
       <dl class="co-sum">${t.items.length?`<div><dt>SUBTOTAL</dt><dd>${egp(t.sub)}</dd></div>`:''}
-      ${t.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(t.code)})</dt><dd>- ${egp(t.disc)}</dd></div>`:''}
+      ${t.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(t.code)})</dt><dd>- <span>${egp(t.disc)}</span></dd></div>`:''}
       <div><dt>SHIPPING</dt><dd>${!t.items.length?'WITH THE PRICE':t.known?(t.ship?egp(t.ship):'FREE'):'PICK YOUR GOVERNORATE'}</dd></div>
       ${t.fee?`<div><dt>CASH ON DELIVERY FEE</dt><dd>${egp(t.fee)}</dd></div>`:''}
       <div class="tot"><dt>TOTAL</dt><dd>${t.items.length?egp(t.total)+(t.made.length?' + ?':''):'PRICE IN 24H'}</dd></div></dl>
@@ -112,7 +112,7 @@
       const local=no=>({no,date:d.toISOString(),status:first,history:[{status:first,date:d.toISOString()}],pay:state.pay,...buyer,items:[...t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),...madeItems],sub:t.sub,disc:t.disc,code:t.code,ship:t.ship,fee:t.fee,total:t.total});
       const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
       // test copies only: keep the whole order on this device, so the orders page has something to show
-      const testOrder=o=>{pinging=testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
+      const testOrder=o=>{pinging=testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)));if(o.code){const k=JSON.parse(localStorage.getItem('3divory-codes-test')||'[]'),c=k.find(x=>x.code===o.code);if(c){c.uses=(+c.uses||0)+1;localStorage.setItem('3divory-codes-test',JSON.stringify(k))}}}catch(err){}return o};
       // the GitHub test link only: there is no server to send the phone notification, so the page sends it (to a test channel)
       let pinging=null;
       const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return null;const jobs=[];
@@ -176,7 +176,7 @@
             <ul class="co-items">${o.items.map(i=>{const p=(SITE.products||[]).find(x=>x.id===i.id)||{};return `<li>${i.id==='custom'?'<i class="made-q">?</i>':`<img src="${esc(p.thumb||p.img||'')}" alt="">`}<span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${i.id==='custom'?T('PRICE IN 24H','السعر خلال 24 ساعة'):egp(i.price*i.q)}</em></li>`}).join('')}</ul>
             ${o.items.some(i=>i.id==='custom')?`<p class="note-box made-box">${T('We will check your custom figure and send you its price on WhatsApp within 24 hours.','نرسل لك سعر تصميمك الخاص على واتساب خلال 24 ساعة.')}</p>`:''}
             <dl class="co-sum"><div><dt>${T('SUBTOTAL','المجموع')}</dt><dd>${egp(o.sub)}</dd></div>
-              ${o.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(o.code||'')})</dt><dd>- ${egp(o.disc)}</dd></div>`:''}
+              ${o.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(o.code||'')})</dt><dd>- <span>${egp(o.disc)}</span></dd></div>`:''}
               <div><dt>${T('SHIPPING','الشحن')}</dt><dd>${o.ship?egp(o.ship):T('FREE','مجاني')}</dd></div>
               ${o.fee?`<div><dt>${T('CASH ON DELIVERY FEE','رسوم الدفع عند الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>`:''}
               <div class="tot"><dt>${T('TOTAL','الإجمالي')}</dt><dd>${o.items.some(i=>i.id!=='custom')?egp(o.total)+(o.items.some(i=>i.id==='custom')?' + ?':''):T('PRICE IN 24H','السعر خلال 24 ساعة')}</dd></div></dl></section>
