@@ -184,7 +184,7 @@
   const TEST_COPY = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
   let waitingForNo = false;
   const digitsEn = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-  function orderNo(q) {                                  // order numbers are simple: 1, 2, 3 ... ("#12", "order 12", "طلب رقم 12", or just "12" once asked)
+  function orderNo(q) {                                  // order numbers are 4 digits: "#4821", "order 4821", "طلب رقم 4821", or just "4821" once asked
     const s = digitsEn(q), m = s.match(/#\s*(\d{1,7})(?!\d)/) || s.match(/(?:order|طلب|طلبي|اوردر|أوردر|الاوردر|الأوردر)\s*(?:number|no\.?|num|رقم|نمبر)?\s*[:#]?\s*(\d{1,7})\s*[?.!؟]*$/i)
       || (waitingForNo ? s.match(/^\D{0,20}?(\d{1,7})\D{0,20}$/) : null);
     return m ? String(parseInt(m[1], 10)) : '';
@@ -196,7 +196,10 @@
       if (r.status === 404 && isJson) return null;
     } catch (e) {}
     if (TEST_COPY) {                                     // test copies have no server: look in this browser's own orders
-      try { const h = JSON.parse(localStorage.getItem('3divory-orders') || '[]').find(x => x.no === no); return h ? { no, status: 'new', date: h.date } : null } catch (e) {}
+      try {
+        const t = JSON.parse(localStorage.getItem('3divory-test-orders') || '[]').find(x => x.no === no); if (t) return t;   // with any status set on the orders page
+        const h = JSON.parse(localStorage.getItem('3divory-orders') || '[]').find(x => x.no === no); return h ? { no, status: 'new', date: h.date } : null
+      } catch (e) {}
     }
     throw new Error('no server');
   }

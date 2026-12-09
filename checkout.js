@@ -81,8 +81,9 @@
       if(!state.pay||(state.pay==='card'&&!C.card)){document.getElementById('coErr').textContent='Choose a payment method.';return}
       if(bad.length){document.getElementById('coErr').textContent=bad.includes('phone')?'Check your mobile number (11 digits, starts with 01).':bad.includes('email')?T('Check your email address.','راجع الإيميل.'):'Fill in the empty boxes.';f.querySelector('[name='+bad[0]+']').focus();return}
       const t=totals(),d=new Date();
-      // order numbers are simple: 1, 2, 3 ... The server gives the real one; with no server, this browser counts its own
-      const localNo=()=>{let n=1;try{n=(parseInt(localStorage.getItem('3divory-last-no'),10)||0)+1;localStorage.setItem('3divory-last-no',String(n))}catch(err){}return String(n)};
+      // order numbers are 4 digits, picked at random. The server gives the real one; with no server, this browser picks one
+      const localNo=()=>{let used=[];try{used=JSON.parse(localStorage.getItem('3divory-orders')||'[]').map(o=>o.no)}catch(err){}
+        let n;do{n=String(1000+Math.floor(Math.random()*9000))}while(used.includes(n)&&used.length<8000);return n};
       const pay={cod:'Cash on delivery',instapay:'InstaPay',card:'Card'}[state.pay];
       const msg=no=>['NEW ORDER #'+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),'',
         'Subtotal: '+egp(t.sub),'Shipping: '+(t.ship?egp(t.ship):'Free'),...(t.fee?['COD fee: '+egp(t.fee)]:[]),'TOTAL: '+egp(t.total),'',
@@ -91,14 +92,17 @@
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
       const body=JSON.stringify({lang:LANG,pay:state.pay,items:t.items.map(i=>({id:i.p.id,q:i.q})),...buyer});
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
-      const local=no=>({no,date:d.toISOString(),pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
+      const local=no=>({no,date:d.toISOString(),status:'new',history:[{status:'new',date:d.toISOString()}],pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
+      const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
+      // test copies only: keep the whole order on this device, so the orders page has something to show
+      const testOrder=o=>{try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
 
       if(state.pay==='instapay'){                       // straight to WhatsApp to send the transfer screenshot
         const w=WA?window.open('about:blank','_blank'):null; // open it now (phones block it later), point it at WhatsApp once we have the number
         const btn=f.querySelector('[type=submit]');btn.disabled=true;
-        save().then(o=>o.no).catch(()=>localNo()).then(no=>{
+        save().then(o=>o.no).catch(()=>{const no=localNo();if(preview)testOrder(local(no));return no}).then(no=>{
         if(w){try{w.opener=null;w.location.href=url(no)}catch(err){}}
         remember(local(no));CART.clear();
         root.innerHTML=`<div class="done-box"><p class="stage-clear x3d">STAGE CLEAR!</p>
@@ -112,8 +116,7 @@
 
       // cash on delivery: save it, then show the confirmation page
       const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.querySelector('span').textContent=T('PLACING ORDER...','بنأكد طلبك...');
-      const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
-      save().catch(e=>preview?local(localNo()):Promise.reject(e)).then(o=>{remember(o);CART.clear();confirmed(o)})
+      save().catch(e=>preview?testOrder(local(localNo())):Promise.reject(e)).then(o=>{remember(o);CART.clear();confirmed(o)})
         .catch(()=>{                                     // no server: send it on WhatsApp as before
           btn.disabled=false;btn.querySelector('span').textContent=T('PLACE ORDER','أكد الطلب');
           const no=localNo();

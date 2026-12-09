@@ -1,0 +1,233 @@
+// The shop owner's private page: a sales summary, every order (newest first), and new-order alerts.
+// On Cloudflare it opens with the ADMIN_PASSWORD secret (Worker settings → Variables and Secrets).
+// On the test copies (Claude preview, GitHub link) there is no server: it shows the orders placed on this device.
+{
+  const root = document.getElementById('od'), { esc, egp, LANG } = TDX, S = window.SITE_DEFAULT || {};
+  const T = (en, ar) => LANG === 'ar' ? ar : en;
+  const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
+  const ST = { new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
+  const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
+  const NAMES = Object.fromEntries((S.products || []).map(p => [p.id, p.name]));
+  const when = s => { try { return new Date(s).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch (e) { return s } };
+  const num = n => (Number(n) || 0).toLocaleString('en-US');
+
+  // ---------- where the orders come from ----------
+  let pw = ''; try { pw = sessionStorage.getItem('3divory-pw') || '' } catch (e) {}
+  const api = (q = '', opt = {}) => fetch('/api/orders' + q, { ...opt, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + pw } })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j });
+  const testAll = () => { try { return JSON.parse(localStorage.getItem('3divory-test-orders') || '[]') } catch (e) { return [] } };
+  const testSave = a => { try { localStorage.setItem('3divory-test-orders', JSON.stringify(a)) } catch (e) {} };
+  const src = TEST ? {
+    list: async () => ({ orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' }),
+    get: async no => ({ order: testAll().find(o => o.no === no) }),
+    status: async (no, status) => { const a = testAll(), o = a.find(x => x.no === no); o.status = status; (o.history = o.history || []).push({ status, date: new Date().toISOString() }); testSave(a); return { order: o } },
+    test: async () => { throw Object.assign(new Error('test copy'), { status: 503 }) }
+  } : {
+    list: () => api(),
+    get: no => api('?no=' + encodeURIComponent(no)),
+    status: (no, status) => api('', { method: 'POST', body: JSON.stringify({ no, status }) }),
+    test: () => api('', { method: 'POST', body: JSON.stringify({ test: 'notify' }) })
+  };
+
+  let list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
+
+  function login(msg) {
+    root.innerHTML = `<h1 class="ph x3d">${T('ADMIN', 'الأدمن')}</h1>
+      <form class="mform od-login panel" id="odLogin"><label class="full">${T('PASSWORD', 'الباسورد')}<input name="pw" type="password" autocomplete="current-password" required></label>
+      <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${T('OPEN', 'افتح')}</button></div></form>`;
+    root.querySelector('input').focus();
+  }
+  root.addEventListener('submit', e => { if (e.target.id !== 'odLogin') return; e.preventDefault(); pw = e.target.pw.value; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} load() });
+
+  function load(quiet) {
+    if (!quiet) root.setAttribute('aria-busy', 'true');
+    return src.list().then(r => {
+      list = (r.orders || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); topic = r.notify || '';
+      const nos = list.map(o => o.no);
+      if (seen) { const added = list.filter(o => !seen.has(o.no)); if (added.length) alertNew(added) }
+      seen = new Set(nos);
+      draw();
+    }).catch(e => {
+      if (quiet) return;
+      pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {}
+      login(e.status === 401 ? T('Wrong password.', 'الباسورد غلط.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات لسه مش متظبطة على Cloudflare.') : T('Could not load the orders. Try again.', 'معرفناش نجيب الطلبات. جرب تاني.'));
+    }).finally(() => root.removeAttribute('aria-busy'));
+  }
+
+  // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
+  function beep() {
+    try {
+      const a = new (window.AudioContext || window.webkitAudioContext)();
+      [0, .16, .32].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = [660, 880, 1320][i];
+        g.gain.setValueAtTime(.08, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .14); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .15) });
+    } catch (e) {}
+  }
+  function alertNew(added) {
+    fresh += added.length; document.title = `(${fresh}) ` + document.title.replace(/^\(\d+\) /, '');
+    beep();
+    const o = added[0], text = `${T('New order', 'طلب جديد')} #${o.no} · ${egp(o.total)}`;
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('3DIVORY', { body: text + (added.length > 1 ? ` (+${added.length - 1})` : ''), tag: '3divory-order' }) } catch (e) {}
+    const t = document.createElement('div'); t.className = 'ad-toast'; t.setAttribute('role', 'status'); t.textContent = '🔔 ' + text;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
+  }
+  setInterval(() => { if (list.length || seen) load(true) }, 30000);
+  window.addEventListener('focus', () => { fresh = 0; document.title = document.title.replace(/^\(\d+\) /, '') });
+
+  // ---------- the numbers ----------
+  const items = o => Array.isArray(o.items) ? o.items : String(o.items || '').split('|').filter(Boolean).map(x => { const [id, q, price] = x.split('*'); return { id, q: +q || 0, price: +price || 0 } });
+  function range(p, base = new Date()) {
+    const y = base.getFullYear(), m = base.getMonth(), d = base.getDate();
+    if (p === 'today') return [new Date(y, m, d), new Date(y, m, d + 1)];
+    if (p === 'month') return [new Date(y, m, 1), new Date(y, m + 1, 1)];
+    if (p === 'last') return [new Date(y, m - 1, 1), new Date(y, m, 1)];
+    return [new Date(0), new Date(8.64e15)];
+  }
+  const before = p => p === 'today' ? range('today', new Date(Date.now() - 864e5)) : p === 'month' ? range('last') : p === 'last' ? range('last', new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)) : null;
+  const inside = ([a, b]) => list.filter(o => { const t = new Date(o.date); return t >= a && t < b });
+  function stats(orders) {
+    const ok = orders.filter(o => o.status !== 'cancelled');
+    const sales = ok.reduce((s, o) => s + (+o.total || 0), 0);
+    return { all: orders.length, n: ok.length, sales, figures: ok.reduce((s, o) => s + items(o).reduce((a, i) => a + i.q, 0), 0), avg: ok.length ? Math.round(sales / ok.length) : 0, cancelled: orders.length - ok.length };
+  }
+  const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'عن اللي قبله')}</small>`;
+
+  // a list of bars: label, value, the number shown, and what the hover/tap tooltip says
+  const bars = (rows, unit) => {
+    const max = Math.max(1, ...rows.map(r => r.v));
+    return rows.length ? `<ul class="ad-bars">${rows.map(r => `<li title="${esc(r.tip || '')}"><span>${esc(r.k)}</span><i><b style="width:${Math.max(2, r.v / max * 100)}%"></b></i><em>${esc(r.show != null ? r.show : num(r.v) + (unit || ''))}</em></li>`).join('')}</ul>`
+      : `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`;
+  };
+  function days(orders, [a, b]) {                           // sales per day (or per month for all time)
+    const all = period === 'all', key = d => all ? `${d.getFullYear()}-${d.getMonth()}` : `${d.getDate()}`;
+    const sum = {}; orders.filter(o => o.status !== 'cancelled').forEach(o => { const k = key(new Date(o.date)); sum[k] = (sum[k] || 0) + (+o.total || 0) });
+    const cols = [];
+    if (all) { if (!orders.length) return ''; const first = new Date(orders[orders.length - 1].date), now = new Date();
+      for (let d = new Date(first.getFullYear(), first.getMonth(), 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1))
+        cols.push({ k: key(d), label: d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { month: 'short', year: '2-digit' }) }) }
+    else for (let d = new Date(a); d < b; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))
+      cols.push({ k: key(d), label: d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }), day: d.getDate() });
+    const max = Math.max(1, ...cols.map(c => sum[c.k] || 0));
+    return `<div class="ad-chart" role="img" aria-label="${T('Sales per day', 'المبيعات كل يوم')}">${cols.map(c => {
+      const v = sum[c.k] || 0;
+      return `<div class="col${v ? '' : ' zero'}" tabindex="0" data-tip="${esc(c.label + ': ' + egp(v))}"><b style="height:${v ? Math.max(4, v / max * 100) : 0}%"></b><small>${all || c.day === 1 || c.day % 5 === 0 ? esc(all ? c.label : String(c.day)) : ''}</small></div>`
+    }).join('')}</div><p class="ad-tip" aria-live="polite"></p>`;
+  }
+
+  function summary() {
+    const r = range(period), now = inside(r), s = stats(now), prevR = before(period), p = prevR ? stats(inside(prevR)) : null;
+    const todo = list.filter(o => o.status === 'new' || o.status === 'preparing').length;
+    const top = {}; now.filter(o => o.status !== 'cancelled').forEach(o => items(o).forEach(i => { const t = top[i.id] || (top[i.id] = { q: 0, m: 0 }); t.q += i.q; t.m += i.q * i.price }));
+    const gov = {}; now.filter(o => o.status !== 'cancelled').forEach(o => { gov[o.gov || '?'] = (gov[o.gov || '?'] || 0) + 1 });
+    const pay = {}; now.filter(o => o.status !== 'cancelled').forEach(o => { const k = o.pay || '?', x = pay[k] || (pay[k] = { n: 0, m: 0 }); x.n++; x.m += +o.total || 0 });
+    const st = {}; now.forEach(o => { st[o.status] = (st[o.status] || 0) + 1 });
+    const tile = (label, value, extra) => `<div class="ad-tile"><small>${label}</small><b>${value}</b>${extra || ''}</div>`;
+    return `<div class="filters ad-period">${[['today', T('TODAY', 'النهارده')], ['month', T('THIS MONTH', 'الشهر ده')], ['last', T('LAST MONTH', 'الشهر اللي فات')], ['all', T('ALL TIME', 'من الأول')]]
+        .map(([k, l]) => `<button class="key${period === k ? ' on' : ''}" type="button" data-p="${k}">${l}</button>`).join('')}</div>
+      <div class="ad-tiles">
+        ${tile(T('SALES', 'المبيعات'), egp(s.sales), p ? change(s.sales, p.sales) : '')}
+        ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'اتلغى')}</small>` : ''))}
+        ${tile(T('FIGURES SOLD', 'فيجرز اتباعت'), num(s.figures))}
+        ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
+        <button class="ad-tile todo" type="button" data-todo><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b><small>${T('new + being prepared →', 'جديد + بيتجهز ←')}</small></button>
+      </div>
+      <p class="hint">${T('Sales are order totals with shipping, without cancelled orders.', 'المبيعات = إجمالي الطلبات بالشحن، من غير الطلبات اللي اتلغت.')}</p>
+      ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`}</section>`}
+      <div class="ad-grid">
+        <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر فيجرز اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
+          .map(([id, t]) => ({ k: NAMES[id] || id, v: t.q, show: `${t.q} · ${egp(t.m)}`, tip: `${NAMES[id] || id}: ${t.q} ${T('sold', 'اتباع')}, ${egp(t.m)}` })))}</section>
+        <section class="panel ad-box"><h2>${T('WHERE ORDERS GO', 'الطلبات رايحة فين')}</h2>${bars(Object.entries(gov).sort((a, b) => b[1] - a[1]).slice(0, 8)
+          .map(([k, v]) => ({ k, v, tip: `${k}: ${v} ${T('orders', 'طلب')}` })), ' ' + T('orders', 'طلب'))}</section>
+        <section class="panel ad-box"><h2>${T('PAYMENT', 'طريقة الدفع')}</h2>${bars(Object.entries(pay).sort((a, b) => b[1].n - a[1].n)
+          .map(([k, x]) => ({ k: PAY[k] || k, v: x.n, show: `${x.n} · ${egp(x.m)}`, tip: `${PAY[k] || k}: ${x.n} ${T('orders', 'طلب')}, ${egp(x.m)}` })))}</section>
+        <section class="panel ad-box"><h2>${T('ORDER STATUS', 'حالة الطلبات')}</h2>${bars(Object.keys(ST).filter(k => st[k]).map(k => ({ k: ST[k], v: st[k], tip: `${ST[k]}: ${st[k]}` })), ' ' + T('orders', 'طلب'))}</section>
+      </div>
+      ${alertsBox()}`;
+  }
+
+  function alertsBox() {
+    const browser = window.Notification ? Notification.permission : 'none';
+    return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
+      <h3>${T('1 · On your phone, even when the site is closed', '1 · على موبايلك، حتى لو الموقع مقفول')}</h3>
+      ${TEST ? `<p class="hint">${T('This works once the site is on Cloudflare. On this test link there is no server to send it.', 'ده بيشتغل لما الموقع يترفع على Cloudflare. لينك التجربة ده مفيهوش سيرفر يبعت الإشعار.')}</p>` : topic ? `<ol class="ad-steps">
+        <li>${T('Install the free app', 'نزّل الأبلكيشن المجاني')} <b>ntfy</b> (${T('Play Store / App Store', 'Play Store أو App Store')}).</li>
+        <li>${T('Tap + (Subscribe to topic) and type exactly:', 'دوس + (Subscribe to topic) واكتب بالظبط:')} <code>${esc(topic)}</code></li>
+        <li>${T('Press the button to check it works:', 'دوس الزرار عشان تتأكد إنه شغال:')} <button class="key" type="button" data-act="testping">${T('SEND A TEST', 'ابعت تجربة')}</button></li></ol>
+        <p class="hint">${T('Keep that name private: anyone who has it sees the order alerts (number, total, figures and governorate only).', 'خلي الاسم ده سر: أي حد معاه هيشوف التنبيهات (رقم الطلب والإجمالي والفيجرز والمحافظة بس).')}</p>`
+        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
+      <h3>${T('2 · On this device, while this page is open', '2 · على الجهاز ده، والصفحة دي مفتوحة')}</h3>
+      <p class="hint">${T('The page checks for new orders every 30 seconds, plays a sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت وتطلع رسالة.')}</p>
+      ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('TURN ON POP-UPS', 'شغّل الرسائل')}</button>`}
+      <button class="key" type="button" data-act="beep">${T('TEST THE SOUND', 'جرب الصوت')}</button></section>`;
+  }
+
+  function orders() {
+    const q = search.trim().toLowerCase();
+    const count = k => list.filter(o => k === 'all' || o.status === k).length;
+    const shown = list.filter(o => (filter === 'all' || o.status === filter) && (!q || String(o.no).includes(q) || String(o.name || '').toLowerCase().includes(q) || String(o.gov || '').toLowerCase().includes(q)));
+    return `<div class="od-bar"><div class="filters">${[['all', T('ALL', 'الكل')], ...Object.entries(ST)].map(([k, l]) => `<button class="key${filter === k ? ' on' : ''}" type="button" data-f="${k}">${l} · ${count(k)}</button>`).join('')}</div></div>
+      <label class="ad-search">${T('SEARCH: ORDER NUMBER, NAME OR GOVERNORATE', 'دوّر: رقم الطلب أو الاسم أو المحافظة')}<input type="search" data-search value="${esc(search)}" autocomplete="off"></label>
+      ${shown.length ? `<ul class="od-list">${shown.map(o => `<li class="od-row s-${esc(o.status)}">
+        <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
+          <b>#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
+        ${open[o.no] ? detail(open[o.no]) : ''}</li>`).join('')}</ul>`
+        : `<p class="locked">${T('No orders here yet.', 'مفيش طلبات هنا لسه.')}</p>`}`;
+  }
+
+  function detail(o) {
+    if (o === true) return `<div class="od-det"><p class="hint">${T('Loading...', 'بيحمّل...')}</p></div>`;
+    const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+    const hist = (o.history || []).map(h => `<li>${esc(ST[h.status] || h.status)} · ${when(h.date)}</li>`).join('');
+    return `<div class="od-det">
+      <dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'الإيميل'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl>
+      <div><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}</small></span><em>${egp(i.price * i.q)}</em></li>`).join('')}</ul>
+        <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
+        ${hist ? `<h3 class="ad-h3">${T('HISTORY', 'السجل')}</h3><ul class="ad-hist">${hist}</ul>` : ''}</div>
+      <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a></div>
+    </div>`;
+  }
+
+  function draw() {
+    const active = document.activeElement && document.activeElement.matches('[data-search]');
+    root.innerHTML = `<h1 class="ph x3d">${T('ADMIN', 'الأدمن')}</h1>
+      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed on this device.', 'نسخة تجربة: دي الطلبات اللي اتعملت من الجهاز ده بس.')}</p>` : ''}
+      <div class="ad-tabs" role="tablist">
+        <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
+        <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
+        <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button></div>
+      ${tab === 'sum' ? summary() : orders()}`;
+    if (active) { const i = root.querySelector('[data-search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
+  }
+
+  const showTip = el => { const t = el.closest('.ad-box').querySelector('.ad-tip'); if (t) t.textContent = el.dataset.tip };
+  root.addEventListener('mouseover', e => { const c = e.target.closest('[data-tip]'); if (c) showTip(c) });
+  root.addEventListener('focusin', e => { const c = e.target.closest('[data-tip]'); if (c) showTip(c) });
+  root.addEventListener('input', e => { if (e.target.matches('[data-search]')) { search = e.target.value; draw() } });
+  root.addEventListener('click', e => {
+    const c = e.target.closest('[data-tip]'); if (c) return showTip(c);
+    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return draw() }
+    const pp = e.target.closest('[data-p]'); if (pp) { period = pp.dataset.p; return draw() }
+    if (e.target.closest('[data-todo]')) { tab = 'list'; filter = 'new'; return draw() }
+    const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; return draw() }
+    const act = e.target.closest('[data-act]'); if (act) {
+      const a = act.dataset.act;
+      if (a === 'reload') return load();
+      if (a === 'beep') return beep();
+      if (a === 'allow') return Notification.requestPermission().then(draw);
+      if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
+    }
+    const b = e.target.closest('[data-open]'); if (!b) return;
+    const no = b.dataset.open; if (open[no]) { delete open[no]; return draw() }
+    open[no] = true; draw();
+    src.get(no).then(r => { open[no] = r.order || undefined; if (!r.order) delete open[no]; draw() }).catch(() => { delete open[no]; draw() });
+  });
+  root.addEventListener('change', e => {
+    const s = e.target.closest('[data-status]'); if (!s) return;
+    s.disabled = true;
+    src.status(s.dataset.status, s.value)
+      .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
+      .catch(() => { s.disabled = false; alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) });
+  });
+
+  TEST || pw ? load() : login();
+}

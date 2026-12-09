@@ -681,3 +681,40 @@ html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 .od-act select{min-height:44px;padding:8px;font:10px "Press Start 2P","ArPix",monospace;color:#fff;background:var(--bg);border:3px solid var(--v)}
 @media(max-width:860px){.od-sum{grid-template-columns:1fr auto;}.od-sum span:nth-of-type(n+2){display:none}.od-det{grid-template-columns:1fr}}
 .od-det .co-items li{grid-template-columns:1fr auto}
+
+/* ---------- admin: summary, charts and alerts (orders.html) ---------- */
+.ad-test{margin:0 0 18px;padding:10px 14px;font-size:9px;line-height:1.9;color:var(--bg);background:var(--c)}
+.ad-tabs{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 26px}.ad-tabs .key.on,.ad-period .key.on{background:var(--y);color:var(--bg)}
+.ad-period{margin:0 0 20px}
+.ad-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:0 0 10px}
+.ad-tile{display:grid;gap:8px;align-content:start;padding:16px;background:var(--panel);border:3px solid var(--v);color:var(--ink);font:inherit;text-align:start}
+.ad-tile small{font-size:8px;line-height:1.7;color:var(--mute)}
+.ad-tile b{font-weight:400;font-size:clamp(14px,2.2vw,20px);color:var(--y);unicode-bidi:plaintext}
+.ad-tile small.up{color:#3ddc84}.ad-tile small.down{color:var(--p)}
+.ad-tile.todo{border-color:var(--y);cursor:pointer}.ad-tile.todo:is(:hover,:focus-visible){background:#3a1f74}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:18px 0}
+.ad-box{padding:18px}.ad-box.wide{margin:18px 0}
+.ad-box h2{margin:0 0 16px;font-weight:400;font-size:11px;line-height:1.6;color:var(--c)}
+.ad-box h3,.ad-h3{margin:18px 0 8px;font-weight:400;font-size:9px;line-height:1.8;color:var(--y)}
+.ad-bars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ad-bars li{display:grid;grid-template-columns:minmax(80px,1fr) 1.4fr auto;gap:10px;align-items:center;font-size:8px;line-height:1.6}
+.ad-bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ad-bars i{display:block;height:12px;background:var(--bg)}
+.ad-bars i b{display:block;height:100%;background:var(--y);border-radius:0 4px 4px 0}
+[dir=rtl] .ad-bars i b{border-radius:4px 0 0 4px}
+.ad-bars em{font-style:normal;color:var(--mute);unicode-bidi:plaintext}
+.ad-chart{direction:ltr;display:flex;align-items:stretch;gap:2px;height:170px;padding:0 0 22px;border-bottom:2px solid var(--v);position:relative}
+.ad-chart .col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;position:relative;cursor:pointer;outline-offset:2px}
+.ad-chart .col b{display:block;background:var(--y);border-radius:4px 4px 0 0;min-height:0}
+.ad-chart .col:is(:hover,:focus-visible) b{background:var(--c)}
+.ad-chart .col.zero:is(:hover,:focus-visible){background:rgba(255,255,255,.05)}
+.ad-chart .col small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:7px;color:var(--mute);white-space:nowrap}
+.ad-tip{min-height:1.8em;margin:14px 0 0;font-size:9px;color:var(--ink)}
+.ad-steps{margin:0;padding-inline-start:20px;display:grid;gap:12px;font-size:9px;line-height:2}
+.ad-steps code{padding:3px 6px;background:var(--bg);color:var(--c);font-size:10px;word-break:break-all;user-select:all}
+.ad-alerts .key{margin:6px 10px 0 0}.ad-alerts .ok{font-size:9px;color:#3ddc84}
+.ad-search{display:grid;gap:8px;margin:0 0 20px;font-size:8px;color:var(--c);max-width:460px}
+.ad-search input{min-height:44px;padding:8px 12px;font:12px "Cairo",system-ui,sans-serif;color:#fff;background:var(--bg);border:3px solid var(--v)}
+.ad-hist{list-style:none;margin:0;padding:0;font-size:8px;line-height:2;color:var(--mute)}
+.ad-toast{position:fixed;z-index:99;inset-block-start:16px;inset-inline:16px auto;max-width:calc(100vw - 32px);padding:14px 18px;font-size:10px;line-height:1.7;color:var(--bg);background:var(--y);border:3px solid var(--bg);box-shadow:6px 6px 0 var(--p)}
+@media(max-width:560px){.ad-tiles{grid-template-columns:1fr 1fr;gap:10px}.ad-tile{padding:12px}.ad-tile.todo{grid-column:1/-1}.ad-tile b{font-size:13px}.ad-bars li{grid-template-columns:1fr auto}.ad-bars i{grid-column:1/-1;grid-row:2}.ad-chart{height:130px}}

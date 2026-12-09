@@ -41,8 +41,8 @@ window.SITE_DEFAULT={
    ]
   },
   "order": {
-   "en": "Sure! Send me your order number and I will check it for you. It is a simple number like 12, and you will find it on your order confirmation page.",
-   "ar": "أكيد! ابعتلي رقم الطلب وأنا أشوفهولك. هو رقم بسيط زي 12، وهتلاقيه في صفحة تأكيد الطلب."
+   "en": "Sure! Send me your order number and I will check it for you. It is a 4-digit number like 4821, and you will find it on your order confirmation page.",
+   "ar": "أكيد! ابعتلي رقم الطلب وأنا أشوفهولك. هو رقم من 4 أرقام زي 4821، وهتلاقيه في صفحة تأكيد الطلب."
   },
   "returns": {
    "en": "Did your figure arrive damaged? Please contact us on WhatsApp and our team will help you.",
