@@ -118,7 +118,7 @@
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return p(L(`أسعار المنتجات تبدأ من ${money(min, 'ar')}. اكتبلي اسم الشخصية وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')}</div>` },
     hello: lang => p(T(CH.hello, lang)),
-    custom: lang => p(L('أكيد! من صفحة "تصميمك الخاص" ارفع صورة الشخصية وأضفها للعربة، ونرسل لك السعر على واتساب خلال 24 ساعة.', 'Yes, we make custom figures! On the Make It Yours page, upload a photo and add it to your cart, on its own or with figures from the shop. Within 24 hours we tell you on WhatsApp if we can make it, and its price.', lang)) + `<div class="ch-acts">${btn('custom.html', L('اطلب تصميمك الخاص', 'Request a custom figure', lang))}${waBtn(lang)}</div>`,
+    custom: lang => p(L('أكيد! من صفحة "تصميمك الخاص" ارفع صورة الشخصية وأضفها للعربة، ونرسل لك السعر على واتساب خلال 24 ساعة.', 'Yes, we make custom figures! On the Make Your Own page, upload a photo and add it to your cart, on its own or with figures from the shop. Within 24 hours we tell you on WhatsApp if we can make it, and its price.', lang)) + `<div class="ch-acts">${btn('custom.html', L('اطلب تصميمك الخاص', 'Request a custom figure', lang))}${waBtn(lang)}</div>`,
     hi: lang => p(L('أهلًا بيك! 👋', 'Hi there! 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
     howareyou: lang => p(T(CH.howareyou, lang)),

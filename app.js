@@ -85,7 +85,7 @@
   let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
   for(const k in cart) if(!byId[k]||byId[k].hidden||byId[k].soldOut) delete cart[k];   // gone, hidden or sold out since it was added
   const save=()=>{try{localStorage.setItem('3divory-cart',JSON.stringify(cart))}catch(e){}};
-  // custom figures ("make it yours") sit in the cart too; they have no price until the shop checks them
+  // custom figures ("make your own") sit in the cart too; they have no price until the shop checks them
   let made=[];try{made=JSON.parse(localStorage.getItem('3divory-made'))||[]}catch(e){}
   const saveMade=()=>{try{localStorage.setItem('3divory-made',JSON.stringify(made));return true}catch(e){return false}};
   const madeLabel=m=>[{small:'SMALL',medium:'MEDIUM',large:'LARGE'}[m.size]||m.size,{painted:'PAINTED','one-colour':'ONE COLOUR'}[m.finish]||m.finish].join(' · ');
@@ -108,7 +108,7 @@
       <div class="ci-b"><h4><a href="${href}">${esc(it.name)}</a></h4>${meta?`<small class="ci-m">${esc(meta)}</small>`:''}
       <div class="qty"><span class="stp"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button></span><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
       +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
-      <div class="ci-b"><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE IT YOURS</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
+      <div class="ci-b"><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE YOUR OWN</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
       +(made.length?'<li class="made-note">We will check if we can make your custom figure and send you the price on WhatsApp within 24 hours.</li>':'')
       :`<li class="empty"><span class="empty-ic">${cartIcon}</span><b>YOUR CART IS EMPTY (FOR NOW)</b><a class="key" href="shop.html">START SHOPPING</a></li>`;
   };

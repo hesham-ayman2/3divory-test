@@ -26,7 +26,7 @@
       const disc=promo?Math.round(sub*promo.pct/100):0;return {items,sub,ship,fee,disc,code:promo?promo.code:'',total:sub-disc+ship+fee,known:!!g,made}};
 
     const summary=()=>{const t=totals();return `<h2 class="x3s">YOUR ORDER</h2>
-      <ul class="co-items">${t.items.map(i=>`<li><img src="${esc(i.p.thumb||i.p.img)}" alt=""><span><b>${esc(i.p.name)}</b><small>x ${i.q}</small></span><em>${egp(i.p.price*i.q)}</em></li>`).join('')}${t.made.map(m=>`<li class="made">${m.photo?`<img src="${m.photo}" alt="">`:'<i class="made-q">?</i>'}<span><b>${esc(m.character)}</b><small>MAKE IT YOURS · ${esc(CART.madeLabel(m))}</small></span><em>PRICE IN 24H</em></li>`).join('')}</ul>
+      <ul class="co-items">${t.items.map(i=>`<li><img src="${esc(i.p.thumb||i.p.img)}" alt=""><span><b>${esc(i.p.name)}</b><small>x ${i.q}</small></span><em>${egp(i.p.price*i.q)}</em></li>`).join('')}${t.made.map(m=>`<li class="made">${m.photo?`<img src="${m.photo}" alt="">`:'<i class="made-q">?</i>'}<span><b>${esc(m.character)}</b><small>MAKE YOUR OWN · ${esc(CART.madeLabel(m))}</small></span><em>PRICE IN 24H</em></li>`).join('')}</ul>
       ${t.made.length?'<p class="note-box made-box">'+(t.items.length?'TOTAL is for the shop figures. ':'')+'We will check your custom figure and send you its price on WhatsApp within 24 hours. You only pay for it once you agree.</p>':''}
       ${t.items.length?`<div class="promo">${promo?`<p class="promo-ok">✓ ${T('CODE','الكود')} ${esc(promo.code)}: ${promo.pct}% ${T('OFF','خصم')} <button class="key" type="button" data-unpromo>${T('REMOVE','حذف')}</button></p>`
         :`<label for="promoIn">DISCOUNT CODE</label><div class="promo-row"><input id="promoIn" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="key" type="button" data-promo>APPLY</button></div>${promoErr?`<p class="ferr">${esc(promoErr)}</p>`:''}`}</div>`:''}
@@ -98,13 +98,13 @@
       const localNo=()=>{let used=[];try{used=JSON.parse(localStorage.getItem('3divory-orders')||'[]').map(o=>o.no)}catch(err){}
         let n;do{n=String(1000+Math.floor(Math.random()*9000))}while(used.includes(n)&&used.length<8000);return n};
       const pay={cod:'Cash on delivery',instapay:'InstaPay',card:'Card'}[state.pay];
-      const msg=no=>['NEW ORDER #'+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),...t.made.map(m=>`1 x MAKE IT YOURS: ${m.character} (${CART.madeLabel(m)}): price in 24h`),'',
+      const msg=no=>['NEW ORDER #'+no,'',...t.items.map(i=>`${i.q} x ${i.p.name}: ${egp(i.p.price*i.q)}`),...t.made.map(m=>`1 x MAKE YOUR OWN: ${m.character} (${CART.madeLabel(m)}): price in 24h`),'',
         'Subtotal: '+egp(t.sub),...(t.disc?[`Discount (${t.code}): -`+egp(t.disc)]:[]),'Shipping: '+(t.ship?egp(t.ship):'Free'),...(t.fee?['COD fee: '+egp(t.fee)]:[]),'TOTAL: '+egp(t.total),'',
         'Payment: '+pay,'Name: '+state.name.trim(),'Mobile: '+ph,'Address: '+[state.address,state.area,state.gov].map(s=>String(s).trim()).join(', '),...(state.notes.trim()?['Notes: '+state.notes.trim()]:[])].join('\n');
       const url=no=>WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg(no)+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت صورة تحويل إنستاباي هنا.'):''))}`:'';
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
       const body=JSON.stringify({lang:LANG,pay:state.pay,code:t.code,items:t.items.map(i=>({id:i.p.id,q:i.q})),custom:t.made.map(m=>({character:m.character,size:m.size,finish:m.finish,notes:m.notes,photo:!!m.photo})),...buyer});
-      const madeItems=t.made.map(m=>({id:'custom',name:`MAKE IT YOURS: ${m.character} (${CART.madeLabel(m)})`,price:0,q:1}));
+      const madeItems=t.made.map(m=>({id:'custom',name:`MAKE YOUR OWN: ${m.character} (${CART.madeLabel(m)})`,price:0,q:1}));
       // each custom figure also goes to the INBOX with its photo, marked with the order number
       const sendMade=no=>Promise.all(t.made.map(m=>window.TDXShop?TDXShop.api.custom({name:buyer.name,phone:buyer.phone,character:m.character,size:m.size,finish:m.finish,notes:m.notes,photo:m.photo||'',order:no}).catch(()=>{}):0));
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};

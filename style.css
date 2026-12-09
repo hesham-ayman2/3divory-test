@@ -937,14 +937,11 @@ html[lang=ar] .rel b{direction:ltr;text-align:right}
 html[dir=rtl] .mform select,html[lang=ar] .mform select{background-position:left 14px center}
 .mform input,.mform select,.mform textarea{border-radius:0}
 html[lang=ar] .ph.x3d{line-height:1.5;margin-bottom:.35em}
-html[lang=ar] .stages li{font:700 14px/1.2 "ArText","Cairo",sans-serif}
-html[lang=ar] .co-form h2.co-h{font:700 17px/1.4 "ArText","Cairo",sans-serif}
-html[lang=ar] .co-form h2.co-h span{font-size:17px}
-html[lang=ar] .mform :is(input,select,textarea){font:500 16px/1.6 "Cairo",sans-serif;letter-spacing:0}
-html[lang=ar] .mform label{font:700 14px/1.4 "ArText","Cairo",sans-serif}
-@media(max-width:560px){.stages li{gap:6px;padding:9px 4px;font-size:8px}.stages li i{width:18px;height:18px;font-size:8px}html[lang=ar] .stages li{font-size:13px}}
+@media(max-width:560px){.stages li{gap:6px;padding:9px 4px;font-size:8px}.stages li i{width:18px;height:18px;font-size:8px}html[lang=ar] .stages li{font-size:12px}}
 .co-wrap .ph,main .ph + .stages{margin-top:0}
 .ph + .stages{margin-top:14px}
 html[lang=ar] .ph.x3d + .stages{margin-top:18px}
-html[lang=ar] form.mform :is(input,select,textarea):not(#_){font-family:"Cairo",sans-serif;font-size:16px;font-weight:500;letter-spacing:0}
-html[lang=ar] form.mform label:not(#_){font-size:12px}
+
+/* Arabic checkout: the game (pixel) font, laid out so nothing overlaps */
+html[lang=ar] .stages li{font:400 13px/1.6 "Press Start 2P","ArPix",monospace}
+html[lang=ar] .co-form h2.co-h{font:400 16px/1.7 "Press Start 2P","ArPix",monospace;letter-spacing:0}

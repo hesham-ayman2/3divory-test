@@ -131,3 +131,15 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .xl-go{background:#1d6f42;border-color:#1d6f42}
 @media(max-width:520px){.px-form{grid-template-columns:1fr}.cd-list li{grid-template-columns:1fr auto auto;row-gap:4px}}
 @media(prefers-color-scheme:dark){.px-wait{background:#2b2210}.ox-note{background:#2a2614}.ox-note textarea{background:#121216;color:var(--ink)}.ox-text{background:#183a1e;color:#e9f7e9}.ib-noimg{background:#2a2a31}.xl-btn{background:#13301f;color:#7fdca4;border-color:#2f7d4f}}
+/* promo codes tab */
+.px-codes{margin-top:0}
+.cd-add{align-items:flex-end;gap:10px}
+.cd-add label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:600}
+.cd-add input[name=code]{width:170px}.cd-add input[name=pct]{width:110px}
+.cd-list{margin-top:14px}
+.cd-list li{grid-template-columns:1fr auto auto auto auto auto}
+.cd-list li.off{opacity:.55}
+.cd-pct{display:flex;align-items:center;gap:4px;font-weight:600}
+.cd-pct input{width:64px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:15px system-ui}
+.cd-st{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);min-width:40px}
+@media(max-width:520px){.cd-list li{grid-template-columns:1fr auto auto;row-gap:8px}}

@@ -82,17 +82,25 @@ window.TDXAdminX = ctx => {
         ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص مستنيه' : 'أشخاص مستنيينه')}</summary>
           <p class="hint">${T('When it is back, message them:', 'لما يرجع، ابعتلهم:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
           <button class="key" type="button" data-wdone="${esc(p.id)}">${T('DONE, CLEAR THE LIST', 'خلاص، امسح القايمة')}</button></details>` : ''}
-        ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>
-      ${codesBox()}`;
+        ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>`;
   }
 
-  // ---------- discount codes (inside PRODUCTS) ----------
-  function codesBox() {
-    return `<section class="ad-box px-codes"><h3>🏷️ ${T('Discount codes', 'أكواد الخصم')}</h3>
-      <p class="hint">${T('Customers type the code at checkout. The discount is on the figures, not the shipping.', 'الزبون بيكتب الكود في صفحة الدفع. الخصم على المجسمات، مش على الشحن.')}</p>
-      ${(codes || []).length ? `<ul class="cd-list">${codes.map((k, i) => `<li><b>${esc(k.code)}</b><span>${+k.pct}%</span><small>${T('used', 'اتستخدم')} ${+k.uses || 0}×</small>
-        <label class="sw"><input type="checkbox" data-con="${i}"${k.on !== false ? ' checked' : ''}><span></span></label><button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'امسح')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet.', 'مفيش أكواد لسه.')}</p>`}
-      <form class="cd-add" data-cadd><input name="code" placeholder="WELCOME10" maxlength="20" autocapitalize="characters" required aria-label="${T('Code', 'الكود')}"><input name="pct" type="number" min="1" max="90" placeholder="10" required aria-label="%"><span>%</span><button class="btn" type="submit">${T('ADD CODE', 'ضيف كود')}</button></form></section>`;
+  // ---------- PROMO CODES tab: the owner adds, changes, pauses and deletes discount codes ----------
+  function codesTab() {
+    if (!cat || codes === null) { loadCat(); return `<p class="hint">${T('Loading...', 'بيحمّل...')}</p>` }
+    return `<section class="ad-box px-codes"><h3>🏷️ ${T('Promo codes', 'أكواد الخصم')} · ${codes.length}</h3>
+      <p class="hint">${T('Customers type the code at checkout. The discount is on the products, not the shipping. Changes work on the shop right away.', 'العميل بيكتب الكود في صفحة إتمام الطلب. الخصم على المنتجات، مش على الشحن. أي تعديل بيشتغل في المتجر على طول.')}</p>
+      <form class="cd-add" data-cadd>
+        <label>${T('NEW CODE', 'كود جديد')}<input name="code" placeholder="SUMMER20" maxlength="20" autocapitalize="characters" autocomplete="off" required></label>
+        <label>${T('DISCOUNT %', 'نسبة الخصم %')}<input name="pct" type="number" inputmode="numeric" min="1" max="90" placeholder="20" required></label>
+        <button class="btn" type="submit">+ ${T('ADD CODE', 'ضيف الكود')}</button></form>
+      <p class="hint">${T('Letters, numbers, - and _ only. Discount from 1% to 90%.', 'حروف إنجليزي وأرقام و - و _ بس. الخصم من 1% لـ 90%.')}</p>
+      ${codes.length ? `<ul class="cd-list">${codes.map((k, i) => `<li class="${k.on !== false ? '' : 'off'}"><b>${esc(k.code)}</b>
+        <span class="cd-pct"><input type="number" min="1" max="90" value="${+k.pct}" data-cpct="${i}" aria-label="%">%</span>
+        <small>${T('used', 'اتستخدم')} ${+k.uses || 0}×</small>
+        <label class="sw" title="${T('On / off', 'شغال / واقف')}"><input type="checkbox" data-con="${i}"${k.on !== false ? ' checked' : ''}><span></span></label>
+        <em class="cd-st">${k.on !== false ? T('ON', 'شغال') : T('OFF', 'واقف')}</em>
+        <button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'امسح')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet. Add your first one above.', 'مفيش أكواد لسه. ضيف أول كود من فوق.')}</p>`}</section>`;
   }
 
   // ---------- INBOX tab: reviews to approve, custom figure requests ----------
@@ -191,6 +199,7 @@ window.TDXAdminX = ctx => {
     const t = e.target;
     if (t.dataset.price !== undefined) { setOver(t.dataset.price, 'price', Math.max(0, Math.round(+t.value || 0))); await saveCat(); return true }
     if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
+    if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'الخصم من 1 لـ 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.note !== undefined) {
       const no = t.dataset.note, s = document.querySelector(`[data-saved="${CSS.escape(no)}"]`);
@@ -233,5 +242,5 @@ window.TDXAdminX = ctx => {
   const SEL = '[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo]';
   const owns = e => !!e.target.closest(SEL);
   const refresh = () => { inbox = null; cat = null };
-  return { productsTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
+  return { productsTab, codesTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
 };

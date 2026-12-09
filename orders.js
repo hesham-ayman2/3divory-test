@@ -7,7 +7,7 @@
   const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
   const ST = { pending: T('WAITING FOR PAYMENT', 'مستني الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
   const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
-  const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE IT YOURS (custom)', 'اعمله على مزاجك (كاستم)') });
+  const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE YOUR OWN (custom)', 'اعمله على مزاجك (كاستم)') });
   const when = s => { try { return new Date(s).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch (e) { return s } };
   const num = n => (Number(n) || 0).toLocaleString('en-US');
 
@@ -117,7 +117,7 @@
       if (!inboxAsked) { inboxAsked = true; X.loadInbox() }        // for the INBOX count
       // a quiet check does not redraw while the owner is typing or editing products
       const typing = root.contains(document.activeElement) && document.activeElement.matches('input:not([data-search]),textarea,select');
-      if (quiet && (typing || tab === 'prod' || tab === 'inbox')) return;
+      if (quiet && (typing || tab === 'prod' || tab === 'codes' || tab === 'inbox')) return;
       draw();
       if (goTo) { const no = goTo; goTo = ''; history.replaceState(null, '', location.pathname); openOrder(no) }
     }).catch(e => {
@@ -307,11 +307,12 @@
         <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
         <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
         <button class="key${tab === 'prod' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'prod'}" data-tab="prod">📦 ${T('PRODUCTS', 'المنتجات')}</button>
+        <button class="key${tab === 'codes' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'codes'}" data-tab="codes">🏷️ ${T('PROMO CODES', 'أكواد الخصم')}</button>
         <button class="key${tab === 'inbox' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'inbox'}" data-tab="inbox">📥 ${T('INBOX', 'الوارد')}${X.newCount() ? ` <mark class="ad-new">${X.newCount()}</mark>` : ''}</button>
         <button class="key${tab === 'alerts' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'alerts'}" data-tab="alerts">🔔 ${T('ALERTS', 'التنبيهات')}</button>
         <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button>
         <button class="key" type="button" data-act="lock">🔒 ${T('LOCK', 'اقفل')}</button></div>
-      ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : tab === 'prod' ? X.productsTab() : tab === 'inbox' ? X.inboxTab() : orders()}`;
+      ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : tab === 'prod' ? X.productsTab() : tab === 'codes' ? X.codesTab() : tab === 'inbox' ? X.inboxTab() : orders()}`;
     if (active) { const i = root.querySelector('[data-search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
   }
 
@@ -367,7 +368,7 @@
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
     .catch(e => { alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')); throw e });
   root.addEventListener('change', e => {
-    if (e.target.matches('[data-price],[data-stock],[data-con],[data-note]')) return X.change(e);
+    if (e.target.matches('[data-price],[data-stock],[data-con],[data-cpct],[data-note]')) return X.change(e);
     const s = e.target.closest('[data-status]'); if (!s) return;
     s.disabled = true; setStatus(s.dataset.status, s.value).catch(() => { s.disabled = false });
   });
