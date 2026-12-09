@@ -95,7 +95,10 @@
       const local=no=>({no,date:d.toISOString(),status:'new',history:[{status:'new',date:d.toISOString()}],pay:state.pay,...buyer,items:t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),sub:t.sub,ship:t.ship,fee:t.fee,total:t.total});
       const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
       // test copies only: keep the whole order on this device, so the orders page has something to show
-      const testOrder=o=>{try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
+      const testOrder=o=>{testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)))}catch(err){}return o};
+      // the GitHub test link only: there is no server to send the phone notification, so the page sends it (to a test channel)
+      const testPing=o=>{if(!/\.github\.io$/.test(location.hostname))return;try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:'3divory-test-gd3o50iu',priority:4,tags:['package'],
+        click:location.href.replace(/[^/]*$/,'orders.html'),title:`TEST · New order #${o.no} · EGP ${o.total}`,message:[(o.items||[]).map(i=>`${i.q} x ${i.name}`).join(', '),`${o.gov} · ${pay}`].join('\n')})}).catch(()=>{})}catch(err){}};
       const save=()=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})
         .then(r=>r.ok?r.json():Promise.reject(r.status)).then(r=>r.order);
 
