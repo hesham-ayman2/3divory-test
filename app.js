@@ -61,7 +61,7 @@
         </div>
       </div>
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
-      <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
+      <h2 class="x3s rel-h">MORE YOU WILL LOVE</h2>
       <div class="grid" id="related">${items.filter(i=>i.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4).map(i=>card(i)).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
       let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
@@ -91,7 +91,7 @@
     checkout.disabled=!ids.length;
     list.innerHTML=ids.length?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`;return `<li><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
       <div><h4><a href="${href}">${esc(it.name)}</a></h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
-      :'<li class="empty" style="display:block">YOUR CART IS EMPTY<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
+      :'<li class="empty" style="display:block">YOUR CART IS EMPTY (FOR NOW)<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
   };
   render();
   // a BACK button on every page but the home page: back to where you came from (or the shop)

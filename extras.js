@@ -39,7 +39,7 @@ window.TDXShop = (() => {
       const top = document.getElementById('pdRate');
       if (top) { top.hidden = !list.length; top.innerHTML = list.length ? `<span class="st">${stars(avg)}</span> ${avg.toFixed(1)} · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}` : '' }
       rv.innerHTML = `<div class="rv-box"><h2 class="x3s">REVIEWS</h2>
-        ${list.length ? `<p class="rv-avg"><span class="st">${stars(avg)}</span> ${avg.toFixed(1)} / 5 · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}</p>` : `<p class="rv-none">No reviews yet.</p>`}
+        ${list.length ? `<p class="rv-avg"><span class="st">${stars(avg)}</span> ${avg.toFixed(1)} / 5 · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}</p>` : `<p class="rv-none">No reviews yet. Be the first!</p>`}
         ${list.slice(0, 20).map(r => `<div class="rv"><span class="rv-av">${esc((r.name || '?').trim().slice(0, 2).toUpperCase())}</span><div><b>${esc(r.name)}${r.city ? ' · ' + esc(r.city) : ''}</b><span class="st">${stars(+r.stars || 0)}</span><p>${esc(r.text)}</p></div></div>`).join('')}
         ${sent ? `<p class="rv-ok">Thanks for your review!</p>`
           : writing ? `<form class="mform rv-form" id="rvForm" novalidate>
@@ -76,7 +76,7 @@ window.TDXShop = (() => {
       e.preventDefault(); const f = e.target, ph = f.phone.value.replace(/\D/g, ''), err = f.querySelector('.ferr');
       if (!phoneOk(ph)) return err.textContent = 'Check your mobile number (11 digits, starts with 01).';
       f.querySelector('button').disabled = true;
-      api.wait(wb.dataset.id, ph).then(() => { wb.innerHTML = `<div class="wait-box"><h3 class="x3s">YOU ARE ON THE LIST!</h3><p>We will message you on WhatsApp when it is back.</p></div>` })
+      api.wait(wb.dataset.id, ph).then(() => { wb.innerHTML = `<div class="wait-box"><h3 class="x3s">YOU'RE ON THE LIST!</h3><p>We will message you on WhatsApp when it is back.</p></div>` })
         .catch(() => { err.textContent = 'Could not send. Try again.'; f.querySelector('button').disabled = false });
     });
   }
@@ -101,7 +101,7 @@ window.TDXShop = (() => {
       if (!phoneOk(ph)) return err.textContent = 'Check your mobile number (11 digits, starts with 01).';
       const btn = f.querySelector('button[type=submit]'); btn.disabled = true; err.textContent = '';
       api.custom({ name: f.name.value.trim(), phone: ph, character: f.character.value.trim(), size: f.size.value, finish: f.finish.value, notes: f.notes.value.trim(), photo })
-        .then(() => { f.outerHTML = `<div class="panel done-box custom-done"><h2 class="x3s">REQUEST SENT!</h2><p>We will check whether your figure can be made and send you an update on WhatsApp within 24 hours.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>` })
+        .then(() => { f.outerHTML = `<div class="panel done-box custom-done"><h2 class="x3s">REQUEST SENT!</h2><p>We will check if your figure can be made and send you an update on WhatsApp within 24 hours.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>` })
         .catch(() => { err.textContent = 'Could not send. Try again, or send it to us on WhatsApp.'; btn.disabled = false });
     });
   }

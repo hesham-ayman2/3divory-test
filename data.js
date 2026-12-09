@@ -6,11 +6,11 @@ window.SITE_DEFAULT={
   "tagline": "ART IN EVERY DIMENSION",
   "sub": "3D PRINTED FIGURES · HEROES & GAME CHARACTERS",
   "start": "START SHOPPING",
-  "start_ar": "ابدأ التسوق"
+  "start_ar": "يلا نتسوق"
  },
  "shop": {
-  "lead": "Real 3D printed figures. Pick your favourite and add it to the cart.",
-  "lead_ar": "مجسمات حقيقية مطبوعة 3D. اختار اللي يعجبك وضيفه للسلة.",
+  "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
+  "lead_ar": "مجسمات 3D حقيقية. اختار الفيفوريت بتاعك وضيفه للكارت.",
   "note": "Prices shown are samples until the real price list is added.",
   "note_ar": "الأسعار المعروضة مبدئية لحد ما نضيف الأسعار الحقيقية."
  },
@@ -121,8 +121,8 @@ window.SITE_DEFAULT={
   }
  },
  "contact": {
-  "lead": "Questions about a figure, an order or delivery? Our player is on it. Follow us, call us or send a message.",
-  "lead_ar": "عندك سؤال عن مجسم أو طلب أو توصيل؟ اللاعب بتاعنا جاهز. تابعنا أو كلمنا أو ابعتلنا رسالة.",
+  "lead": "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.",
+  "lead_ar": "عندك سؤال عن مجسم أو أوردر أو توصيل؟ إحنا موجودين. تابعنا، كلمنا، أو ابعتلنا رسالة.",
   "phone": "+20 100 000 0000",
   "whatsapp": "201000000000",
   "email": "3divory@example.com",

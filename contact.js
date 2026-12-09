@@ -104,7 +104,7 @@
     e.preventDefault();const d=new FormData(form),via=(e.submitter||{}).dataset?.via||'wa';
     const miss=['name','reach','msg'].filter(k=>!String(d.get(k)||'').trim());
     form.querySelectorAll('[name]').forEach(el=>el.toggleAttribute('aria-invalid',miss.includes(el.name)));
-    if(miss.length){err.textContent='GAME OVER? NOT YET! Fill in the empty boxes.';form.querySelector('[name='+miss[0]+']').focus();return}
+    if(miss.length){err.textContent='ALMOST THERE! Fill in the empty boxes.';form.querySelector('[name='+miss[0]+']').focus();return}
     err.textContent='';
     const body=`Name: ${d.get('name')}\nContact: ${d.get('reach')}\nAbout: ${d.get('topic')}\n\n${d.get('msg')}`;
     const url=via==='mail'?`mailto:${MAIL}?subject=${encodeURIComponent('3DIVORY: '+d.get('topic'))}&body=${encodeURIComponent(body)}`:`https://wa.me/${WA}?text=${encodeURIComponent(body)}`;
