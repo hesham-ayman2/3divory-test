@@ -162,7 +162,7 @@
             <dl class="ok-to">${row(T('NAME','الاسم'),o.name)}${row(T('MOBILE','الموبايل'),o.phone)}${row(T('EMAIL','الإيميل'),o.email)}${row(T('ADDRESS','العنوان'),o.address)}${row(T('AREA','المنطقة'),o.area)}${row(T('GOVERNORATE','المحافظة'),gov)}${row(T('NOTES','ملاحظات'),o.notes)}
               ${row(T('PAYMENT','الدفع'),T('Cash on delivery','الدفع عند الاستلام'))}</dl></section>
         </div>
-        <div class="fbtn"><a class="btn" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a>${WA?`<a class="key" href="https://wa.me/${WA}" target="_blank" rel="noopener">${T('QUESTIONS? WHATSAPP','عندك سؤال؟ واتساب')}</a>`:''}${/\.github\.io$/.test(location.hostname)?`<a class="key" href="orders.html">${T('TEST: OPEN ADMIN','تجربة: افتح الأدمن')}</a>`:''}</div>
+        <div class="fbtn"><a class="btn" href="shop.html">${T('BACK TO SHOP','ارجع للمتجر')}</a>${WA?`<a class="key" href="https://wa.me/${WA}" target="_blank" rel="noopener">${T('QUESTIONS? WHATSAPP','عندك سؤال؟ واتساب')}</a>`:''}</div>
       </div>`;
       window.scrollTo(0,0);
     }

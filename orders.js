@@ -40,13 +40,39 @@
   let tg = { token: false, chat: false }, list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
   const SEEN_KEY = '3divory-admin-seen' + (TEST ? '-test' : ''), unread = new Set();
 
+  // test link: no server, so the lock is a password chosen on this device (only its SHA-256 is kept here)
+  const LOCK_KEY = '3divory-admin-lock', OK_KEY = '3divory-admin-ok';
+  const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('3divory|' + t)))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const lockHash = () => { try { return localStorage.getItem(LOCK_KEY) || '' } catch (e) { return '' } };
+  let unlocked = false; try { unlocked = !!lockHash() && sessionStorage.getItem(OK_KEY) === lockHash() } catch (e) {}
+
   function login(msg) {
+    const setup = TEST && !lockHash();
     root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'أدمن 3DIVORY')}</h1>
-      <form class="mform od-login panel" id="odLogin"><label class="full">${T('PASSWORD', 'الباسورد')}<input name="pw" type="password" autocomplete="current-password" required></label>
-      <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${T('OPEN', 'افتح')}</button></div></form>`;
+      <form class="mform od-login panel" id="odLogin">
+      ${setup ? `<p class="hint full">${T('First time on this device: choose an admin password. Keep it to yourself.', 'أول مرة على الجهاز ده: اختار باسورد للأدمن. خليه معاك انت بس.')}</p>` : ''}
+      <label class="full">${setup ? T('NEW PASSWORD', 'باسورد جديد') : T('PASSWORD', 'الباسورد')}<input name="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 6 : 1}" required></label>
+      ${setup ? `<label class="full">${T('TYPE IT AGAIN', 'اكتبه تاني')}<input name="pw2" type="password" autocomplete="new-password" required></label>` : ''}
+      <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${setup ? T('SAVE & OPEN', 'احفظ وافتح') : T('OPEN', 'افتح')}</button></div></form>`;
     root.querySelector('input').focus();
   }
-  root.addEventListener('submit', e => { if (e.target.id !== 'odLogin') return; e.preventDefault(); pw = e.target.pw.value; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} load() });
+  root.addEventListener('submit', async e => {
+    if (e.target.id !== 'odLogin') return; e.preventDefault();
+    const v = e.target.pw.value;
+    if (!TEST) { pw = v; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} return load() }
+    if (!lockHash()) {
+      if (v.length < 6) return login(T('Use at least 6 characters.', 'استخدم 6 حروف أو أرقام على الأقل.'));
+      if (v !== e.target.pw2.value) return login(T('The two passwords are not the same.', 'الباسوردين مش زي بعض.'));
+      try { localStorage.setItem(LOCK_KEY, await sha(v)) } catch (x) {}
+    }
+    const h = await sha(v);
+    if (h !== lockHash()) return login(T('Wrong password.', 'الباسورد غلط.'));
+    unlocked = true; try { sessionStorage.setItem(OK_KEY, h) } catch (x) {} load();
+  });
+  function lock() {
+    pw = ''; unlocked = false; try { sessionStorage.removeItem('3divory-pw'); sessionStorage.removeItem(OK_KEY) } catch (x) {}
+    list = []; open = {}; login();
+  }
 
   // opened from a phone alert (orders.html?no=4821): go straight to that order
   let goTo = new URLSearchParams(location.search).get('no') || '';
@@ -76,7 +102,7 @@
 
   // ---------- new-order alerts while this page is open: a sound, a pop-up and a badge ----------
   // the new-order sound: the file sounds/new-order.mp3 when it is there, or else a small "ka-ching" made here
-  const ding = new Audio('sounds/new-order.mp3?v=1796807217'); ding.preload = 'auto';
+  const ding = new Audio('sounds/new-order.mp3'); ding.preload = 'auto';
   let dingOk = true; ding.addEventListener('error', () => { dingOk = false });
   function beep() {
     if (dingOk) { ding.currentTime = 0; const p = ding.play(); if (p && p.catch) p.catch(synth); return }
@@ -108,8 +134,9 @@
     const t = document.createElement('div'); t.className = 'ad-toast'; t.setAttribute('role', 'status'); t.textContent = '🔔 ' + text;
     document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
   }
-  setInterval(() => { if (seen) load(true) }, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) load(true) });   // back to the app: check right away
+  const isOpen = () => seen && (TEST ? unlocked : pw);
+  setInterval(() => { if (isOpen()) load(true) }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) load(true) });   // back to the app: check right away
   window.addEventListener('focus', () => { fresh = 0; document.title = document.title.replace(/^\(\d+\) /, '') });
 
   // ---------- the numbers ----------
@@ -248,7 +275,8 @@
         <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
         <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
         <button class="key${tab === 'alerts' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'alerts'}" data-tab="alerts">🔔 ${T('ALERTS', 'التنبيهات')}</button>
-        <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button></div>
+        <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button>
+        <button class="key" type="button" data-act="lock">🔒 ${T('LOCK', 'اقفل')}</button></div>
       ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : orders()}`;
     if (active) { const i = root.querySelector('[data-search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
   }
@@ -266,6 +294,7 @@
     const act = e.target.closest('[data-act]'); if (act) {
       const a = act.dataset.act;
       if (a === 'reload') return load();
+      if (a === 'lock') return lock();
       if (a === 'beep') return beep();
       if (a === 'allow') return Notification.requestPermission().then(draw);
       const say = m => { const p = root.querySelector('.ad-msg'); if (p) p.textContent = m };
@@ -302,5 +331,5 @@
     s.disabled = true; setStatus(s.dataset.status, s.value).catch(() => { s.disabled = false });
   });
 
-  TEST || pw ? load() : login();
+  (TEST ? unlocked : pw) ? load() : login();
 }
