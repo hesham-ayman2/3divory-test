@@ -273,7 +273,7 @@
   function draw() {
     const active = document.activeElement && document.activeElement.matches('[data-search]');
     root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'أدمن 3DIVORY')}</h1>
-      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed from here (this app on this phone). Make a test order from here:', 'نسخة تجربة: دي الطلبات اللي اتعملت من هنا بس (من الأبلكيشن ده على الموبايل ده). اعمل طلب تجربة من هنا:')} <a class="key" href="shop.html">${T('OPEN THE SHOP', 'افتح المتجر')}</a></p>` : ''}
+      ${TEST ? `<p class="ad-test">${T('TEST COPY: these are only the orders placed from here (this app on this phone). Make a test order from here:', 'نسخة تجربة: دي الطلبات اللي اتعملت من هنا بس (من الأبلكيشن ده على الموبايل ده). اعمل طلب تجربة من هنا:')} <a class="key" href="shop.html">${T('OPEN THE SHOP', 'افتح المتجر')}</a>${list.length ? ` <button class="key" type="button" data-act="wipe">🗑 ${T('DELETE ALL TEST ORDERS', 'امسح كل طلبات التجربة')}</button>` : ''}</p>` : ''}
       <div class="ad-tabs" role="tablist">
         <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
         <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
@@ -298,6 +298,10 @@
       const a = act.dataset.act;
       if (a === 'reload') return load();
       if (a === 'lock') return lock();
+      if (a === 'wipe' && TEST) {                          // test link only: start again with no orders
+        if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `تمسح كل طلبات التجربة (${list.length}) من الجهاز ده؟ مش هتقدر ترجعها.`))) return;
+        testSave([]); try { localStorage.removeItem(SEEN_KEY) } catch (x) {} seen = new Set(); unread.clear(); open = {}; return load();
+      }
       if (a === 'beep') return beep();
       if (a === 'allow') return Notification.requestPermission().then(draw);
       const say = m => { const p = root.querySelector('.ad-msg'); if (p) p.textContent = m };
