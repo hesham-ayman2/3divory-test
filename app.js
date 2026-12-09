@@ -44,7 +44,7 @@
         <div class="pd-info">
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
-          <p class="pd-meta">${esc(L(p,'meta'))}</p>
+          <p class="pd-meta">${esc((p.meta||''))}</p>
           <p class="pd-price x3s">${egp(p.price)}</p><p class="pd-rate" id="pdRate" hidden></p>
           ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
@@ -104,7 +104,7 @@
     const dn=$('dhN');if(dn)dn.textContent=n?n+(n===1?' ITEM':' ITEMS'):'';
     totalEl.textContent=money();
     checkout.disabled=!n;
-    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`,meta=L(it,'meta');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`,meta=(it.meta||'');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
       <div class="ci-b"><h4><a href="${href}">${esc(it.name)}</a></h4>${meta?`<small class="ci-m">${esc(meta)}</small>`:''}
       <div class="qty"><span class="stp"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button></span><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
       +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>

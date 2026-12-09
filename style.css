@@ -896,3 +896,4 @@ html[lang=ar] .pol summary .pt{font-family:"Press Start 2P","ArText",monospace;f
 #related.rel-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html[lang=ar] .pd-price{font-family:"Press Start 2P","ArText",monospace;font-weight:400}
+html[lang=ar] :is(.info .meta,.pd-meta,.ci-m){unicode-bidi:plaintext;text-align:right}

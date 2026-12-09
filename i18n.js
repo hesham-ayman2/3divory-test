@@ -23,12 +23,12 @@
       "HOT":'الأكثر طلبًا','NEW':'جديد',"SET":'طقم',"ADD TO CART":'أضف للعربة',"ADDED!":'أُضيف!',
       'SPEED UP!':'أسرع!','LEVEL UP!':'ليفل أب!','CHECKMATE!':'كش ملك!',
       'Prices shown are samples until the real price list is added.':'الأسعار دي مبدئية.',
-      'DC · Caped hero on base':'DC · على قاعدة','Marvel · With spider legs':'Marvel · بأرجل العنكبوت',
-      'Sega · Posable joints · New look':'Sega · مفاصل متحركة','Fallout · On base':'Fallout · على قاعدة',
-      'Hanna-Barbera · Big size':'Hanna-Barbera · حجم كبير','Disney · Cheeky pose':'Disney · وضعية مرحة','Marvel · Chibi style':'Marvel · ستايل تشيبي',
-      'DC · Full black statue':'DC · تمثال أسود','Marvel · Wood-tone print':'Marvel · لون خشبي','Marvel · Desk stand':'Marvel · ستاند مكتب',
-      'Attack on Titan · Set of 2':'Attack on Titan · طقم قطعتين','Sanrio · On round base':'Sanrio · قاعدة دائرية','Posable joints':'مفاصل متحركة',
-      'Full board and pieces':'رقعة كاملة بالقطع','Display car model':'موديل عربية للعرض','Wall art + keychain + hook':'لوحة + ميدالية + شماعة',
+      
+      
+      
+      
+      
+      
       // contact
       "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.":'عندك سؤال؟ كلمنا أو ابعتلنا رسالة.',
       'WORLD 1-1':'العالم 1-1','FOLLOW US':'تابعنا','FOLLOW US!':'تابعنا!','REPLAY':'إعادة','PLAYER INFO':'بياناتنا',
