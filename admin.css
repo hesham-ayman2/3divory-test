@@ -148,3 +148,15 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .od-paymsg{flex:1 1 100%;font-size:13px}
 .od-paymsg summary{cursor:pointer;color:var(--mute);font-weight:600}
 .od-paymsg p{margin:8px 0 0;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;line-height:1.6}
+/* make your own: price it or turn it down */
+.od-quote{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:14px;background:#f5f0ff;border:1px solid #d8cbff;border-radius:12px}
+.od-quote>b{font-size:15px}.od-quote>small{color:var(--mute);margin-top:-6px}
+.od-quote.done{background:var(--card)}.od-quote.done.ok p{color:#15803d;margin:0}.od-quote.done.no p{color:#b91c1c;margin:0}
+.od-quote.done button{align-self:flex-start}
+.oq-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.oq-row label,.oq-msg{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.oq-row input{width:140px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px system-ui}
+.oq-tabs{display:flex;gap:6px}
+.oq-msg textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:14px/1.6 system-ui;resize:vertical}
+.od-quote .btn.wa{align-self:flex-start}
+@media(prefers-color-scheme:dark){.od-quote{background:#1d1533;border-color:#3b2d66}}

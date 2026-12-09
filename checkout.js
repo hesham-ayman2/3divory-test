@@ -21,20 +21,20 @@
 
     let promo=null,promoErr='';                        // a discount code: {code, pct}; the server checks it again when the order is saved
     const totals=()=>{const items=CART.items(),made=CART.made?CART.made():[];const sub=items.reduce((s,i)=>s+i.p.price*i.q,0);
-      const g=GOV.find(x=>x[0]===state.gov);let ship=g&&items.length?(g[2]?+C.shipCairo:+C.shipOther):0;
-      if(C.freeOver&&sub>=+C.freeOver)ship=0;const fee=state.pay==='cod'&&items.length?+C.codFee||0:0;
+      const g=GOV.find(x=>x[0]===state.gov);let ship=g&&(items.length||made.length)?(g[2]?+C.shipCairo:+C.shipOther):0;
+      if(C.freeOver&&sub>=+C.freeOver)ship=0;const fee=state.pay==='cod'&&(items.length||made.length)?+C.codFee||0:0;
       const disc=promo?Math.round(sub*promo.pct/100):0;return {items,sub,ship,fee,disc,code:promo?promo.code:'',total:sub-disc+ship+fee,known:!!g,made}};
 
     const summary=()=>{const t=totals();return `<h2 class="x3s">YOUR ORDER</h2>
       <ul class="co-items">${t.items.map(i=>`<li><img src="${esc(i.p.thumb||i.p.img)}" alt=""><span><b>${esc(i.p.name)}</b><small>x ${i.q}</small></span><em>${egp(i.p.price*i.q)}</em></li>`).join('')}${t.made.map(m=>`<li class="made">${m.photo?`<img src="${m.photo}" alt="">`:'<i class="made-q">?</i>'}<span><b>${esc(m.character)}</b><small>MAKE YOUR OWN · ${esc(CART.madeLabel(m))}</small></span><em>PRICE IN 24H</em></li>`).join('')}</ul>
-      ${t.made.length?'<p class="note-box made-box">'+(t.items.length?'TOTAL is for the shop figures. ':'')+'We will check your custom figure and send you its price on WhatsApp within 24 hours. You only pay for it once you agree.</p>':''}
+      ${t.made.length?'<p class="note-box made-box">'+(t.items.length?'TOTAL is for the shop figures and shipping. ':'TOTAL is the shipping fee. ')+'We will check your custom figure and send you its price on WhatsApp within 24 hours. You only pay for it once you agree.</p>':''}
       ${t.items.length?`<div class="promo">${promo?`<p class="promo-ok">✓ ${T('CODE','الكود')} ${esc(promo.code)}: ${promo.pct}% ${T('OFF','خصم')} <button class="key" type="button" data-unpromo>${T('REMOVE','حذف')}</button></p>`
         :`<label for="promoIn">DISCOUNT CODE</label><div class="promo-row"><input id="promoIn" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="key" type="button" data-promo>APPLY</button></div>${promoErr?`<p class="ferr">${esc(promoErr)}</p>`:''}`}</div>`:''}
       <dl class="co-sum">${t.items.length?`<div><dt>SUBTOTAL</dt><dd>${egp(t.sub)}</dd></div>`:''}
       ${t.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(t.code)})</dt><dd>- <span>${egp(t.disc)}</span></dd></div>`:''}
-      <div><dt>SHIPPING</dt><dd>${!t.items.length?'WITH THE PRICE':t.known?(t.ship?egp(t.ship):'FREE'):'PICK YOUR GOVERNORATE'}</dd></div>
+      <div><dt>SHIPPING</dt><dd>${t.known?(t.ship?egp(t.ship):'FREE'):'PICK YOUR GOVERNORATE'}</dd></div>
       ${t.fee?`<div><dt>CASH ON DELIVERY FEE</dt><dd>${egp(t.fee)}</dd></div>`:''}
-      <div class="tot"><dt>TOTAL</dt><dd>${t.items.length?egp(t.total)+(t.made.length?' + ?':''):'PRICE IN 24H'}</dd></div></dl>
+      <div class="tot"><dt>TOTAL</dt><dd>${t.items.length||t.known?egp(t.total)+(t.made.length?' + ?':''):'PRICE IN 24H'}</dd></div></dl>
       ${C.freeOver?`<p class="hint">Free shipping on orders over ${egp(C.freeOver)}.</p>`:''}`};
 
     const onlyMade=()=>!CART.items().length&&CART.made&&CART.made().length>0;
@@ -104,7 +104,7 @@
       const url=no=>WA?`https://wa.me/${WA}?text=${encodeURIComponent(msg(no)+(state.pay==='instapay'?'\n\n'+T('I will send the InstaPay transfer screenshot here.','هبعت صورة تحويل إنستاباي هنا.'):''))}`:'';
       const buyer={name:state.name.trim(),phone:ph,email:em,gov:state.gov,area:state.area.trim(),address:state.address.trim(),notes:state.notes.trim()};
       const body=JSON.stringify({lang:LANG,pay:state.pay,code:t.code,items:t.items.map(i=>({id:i.p.id,q:i.q})),custom:t.made.map(m=>({character:m.character,size:m.size,finish:m.finish,notes:m.notes,photo:!!m.photo})),...buyer});
-      const madeItems=t.made.map(m=>({id:'custom',name:`MAKE YOUR OWN: ${m.character} (${CART.madeLabel(m)})`,price:0,q:1}));
+      const madeItems=t.made.map(m=>({id:'custom',name:`MAKE YOUR OWN: ${m.character} (${CART.madeLabel(m)})`,price:0,q:1,...(m.notes?{notes:String(m.notes).slice(0,400)}:{})}));
       // each custom figure also goes to the INBOX with its photo, marked with the order number
       const sendMade=no=>Promise.all(t.made.map(m=>window.TDXShop?TDXShop.api.custom({name:buyer.name,phone:buyer.phone,character:m.character,size:m.size,finish:m.finish,notes:m.notes,photo:m.photo||'',order:no}).catch(()=>{}):0));
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
@@ -179,7 +179,7 @@
               ${o.disc?`<div class="disc"><dt>${T('DISCOUNT','الخصم')} (${esc(o.code||'')})</dt><dd>- <span>${egp(o.disc)}</span></dd></div>`:''}
               <div><dt>${T('SHIPPING','الشحن')}</dt><dd>${o.ship?egp(o.ship):T('FREE','مجاني')}</dd></div>
               ${o.fee?`<div><dt>${T('CASH ON DELIVERY FEE','رسوم الدفع عند الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>`:''}
-              <div class="tot"><dt>${T('TOTAL','الإجمالي')}</dt><dd>${o.items.some(i=>i.id!=='custom')?egp(o.total)+(o.items.some(i=>i.id==='custom')?' + ?':''):T('PRICE IN 24H','السعر خلال 24 ساعة')}</dd></div></dl></section>
+              <div class="tot"><dt>${T('TOTAL','الإجمالي')}</dt><dd>${o.items.some(i=>i.id!=='custom')||o.ship?egp(o.total)+(o.items.some(i=>i.id==='custom')?' + ?':''):T('PRICE IN 24H','السعر خلال 24 ساعة')}</dd></div></dl></section>
           <section class="panel"><h2 class="x3s">${T('DELIVER TO','التوصيل إلى')}</h2>
             <dl class="ok-to">${row(T('NAME','الاسم'),o.name)}${row(T('MOBILE','الموبايل'),o.phone)}${row(T('EMAIL','الإيميل'),o.email)}${row(T('ADDRESS','العنوان'),o.address)}${row(T('AREA','المنطقة'),o.area)}${row(T('GOVERNORATE','المحافظة'),gov)}${row(T('NOTES','ملاحظات'),o.notes)}
               ${row(T('PAYMENT','الدفع'),T('Cash on delivery','الدفع عند الاستلام'))}</dl></section>
