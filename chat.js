@@ -100,14 +100,23 @@
   const p = s => `<p>${esc(s)}</p>`;
   const SOCIAL = { ig: 'Instagram', tt: 'TikTok', xx: 'X', fb: 'Facebook', yt: 'YouTube', sc: 'Snapchat', web: 'Website' };
 
+  // rule questions are answered with the policies page's own written lines (lines still holding [placeholders] are skipped)
+  const POL = (SITE.policies && SITE.policies.sections) || [];
+  const filled = x => x && !/\[[^\]]*\]/.test(x);
+  const polLines = (sec, test, lang) => { const s = POL.find(x => sec.test(x.title || '')); if (!s) return [];
+    return s.items.filter(i => filled(i.en) && (!test || test.test(i.en))).map(i => lang === 'ar' && filled(i.ar) ? i.ar : i.en) };
+  const fromPol = (lines, lang, fallback) => lines.length ? lines.map(p).join('') + `<div class="ch-acts">${more(lang)}</div>` : fallback;
+  const askTeam = lang => p(L('التفاصيل دي هتلاقيها في صفحة السياسات، ولو محتاج مساعدة فريقنا موجود على واتساب.', 'You can find this on our policies page, and our team is on WhatsApp if you need help.', lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>`;
   const build = {
-    delivery: lang => p(T(CH.delivery, lang)),
-    fees: lang => `<p class="ch-t">${esc(T(CH.fees, lang))}</p><table class="ch-fees">${((CH.fees || {}).rows || []).map(r => `<tr><td>${esc(T(r, lang))}</td><td>${esc(money(r.fee, lang))}</td></tr>`).join('')}</table>`,
+    delivery: lang => fromPol(polLines(/SHIP|DELIVER/i, /deliver|days/i, lang), lang, askTeam(lang)),
+    fees: lang => fromPol(polLines(/SHIP|DELIVER/i, /fee|cost|EGP/i, lang), lang, askTeam(lang)),
     order: lang => p(T(CH.order, lang)),
-    returns: lang => p(T(CH.returns, lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>`,
-    payment: lang => p(T(CH.payment, lang)),
-    printing: lang => p(T(CH.printing, lang)),
-    privacy: lang => p(T(CH.privacy, lang)) + `<div class="ch-acts">${more(lang)}</div>`,
+    returns: lang => { const l = polLines(/RETURN|EXCHANGE/i, null, lang); return l.length ? l.map(p).join('') + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` : p(T(CH.returns, lang)) + `<div class="ch-acts">${waBtn(lang)}${more(lang)}</div>` },
+    payment: lang => { const K = SITE.checkout || {}, ways = [K.cod !== false && L('الدفع عند الاستلام', 'cash on delivery', lang), K.instapay && L('إنستاباي', 'InstaPay', lang)].filter(Boolean);
+      return p(ways.length ? L('تقدر تدفع ', 'You can pay by ', lang) + ways.join(L(' أو ', ' or ', lang)) + L(' في صفحة إتمام الطلب.', ' at checkout.', lang) + (K.card ? '' : ' ' + (lang === 'ar' ? K.cardNote_ar || '' : K.cardNote || '')) : L('كلمنا على واتساب وفريقنا هيساعدك.', 'Please contact us on WhatsApp and our team will help you.', lang))
+        + polLines(/PAYMENT/i, null, lang).map(p).join('') + `<div class="ch-acts">${more(lang)}</div>` },
+    printing: lang => fromPol(polLines(/PRINT/i, null, lang), lang, askTeam(lang)),
+    privacy: lang => fromPol(polLines(/PRIVACY/i, null, lang), lang, askTeam(lang)),
     contact: lang => {
       const soc = (C.socials || []).filter(s => s.show !== false && /^https?:/.test(s.url || '') && s.k !== 'wa').map(s => btn(s.url, SOCIAL[s.k] || s.name, 'ghost'));
       const hrs = [lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2].filter(Boolean).join('، ');
@@ -149,7 +158,7 @@
     <header class="ch-head"><span class="ch-av">${ICON}</span>
       <span class="ch-ttl"><b>PIXEL</b><small>${ui('مساعد 3DIVORY · أونلاين', '3DIVORY helper · online')}</small></span><button class="ch-x" type="button" aria-label="${ui('إغلاق', 'Close')}">✕</button></header>
     <div class="ch-log" aria-live="polite"></div>
-    <div class="ch-chips">${CHIPS.map(([k, l]) => `<button type="button" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="ch-row"><button class="ch-arr prev" type="button" aria-label="${ui('السابق', 'Previous')}" hidden><svg viewBox="0 0 10 16" width="9" height="14" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ch-chips">${CHIPS.map(([k, l]) => `<button type="button" data-t="${k}">${l}</button>`).join('')}</div><button class="ch-arr next" type="button" aria-label="${ui('التالي', 'More')}" hidden><svg viewBox="0 0 10 16" width="9" height="14" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <form class="ch-form"><input name="q" autocomplete="off" maxlength="300" placeholder="${ui('اكتب سؤالك هنا...', 'Type your question...')}" aria-label="${ui('سؤالك', 'Your question')}"><button type="submit" aria-label="${ui('ابعت', 'Send')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5l2.6 7.1L14 12l-8.4 1.4z"/></svg></button></form>
   </section>`;
   document.body.appendChild(box);
@@ -240,7 +249,11 @@
       if (!o) html = p(T(TR.notfound, lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`;
       else {
         const last = (o.history && o.history[o.history.length - 1]) || { date: o.date };
+        const items = (o.items || []).map(i => `<li><span>${esc(i.id === 'custom' ? L('تصميمك الخاص', 'Make Your Own', lang) + (String(i.name || '').split(':')[1] ? ' ·' + String(i.name).split(':')[1].split('(')[0] : '') : i.name)}</span><b>× ${+i.q || 1}</b></li>`).join('');
+        const PAY = { cod: L('الدفع عند الاستلام', 'Cash on delivery', lang), instapay: L('إنستاباي', 'InstaPay', lang), card: L('فيزا', 'Card', lang) };
         html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order #', lang) + o.no)}</p>` + p(T(TR[o.status] || TR.new, lang))
+          + (items ? `<ul class="ch-items">${items}</ul>` : '')
+          + `<dl class="ch-od">${o.total != null ? `<div><dt>${esc(L('الإجمالي', 'Total', lang))}</dt><dd>${esc(money(o.total, lang))}</dd></div>` : ''}${o.pay && PAY[o.pay] ? `<div><dt>${esc(L('الدفع', 'Payment', lang))}</dt><dd>${esc(PAY[o.pay])}</dd></div>` : ''}${o.date ? `<div><dt>${esc(L('تاريخ الطلب', 'Ordered on', lang))}</dt><dd>${esc(day(o.date, lang))}</dd></div>` : ''}</dl>`
           + `<p class="ch-sub">${esc(L('آخر تحديث: ', 'Last update: ', lang) + day(last.date, lang))}</p>`
           + (o.status === 'cancelled' ? `<div class="ch-acts">${waBtn(lang)}</div>` : '');
       }
@@ -275,6 +288,14 @@
   fab.addEventListener('click', () => open(panel.hidden));
   box.querySelector('.ch-x').addEventListener('click', () => open(false));
   chips.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) ask(b.textContent, b.dataset.t) });
+  // arrows beside the quick questions: shown only when there are more to see that way
+  const prevA = box.querySelector('.ch-arr.prev'), nextA = box.querySelector('.ch-arr.next');
+  const arrows = () => { const max = chips.scrollWidth - chips.clientWidth, x = Math.abs(chips.scrollLeft);
+    prevA.hidden = !(max > 2 && x > 2); nextA.hidden = !(max > 2 && x < max - 2) };
+  const slide = dir => { const rtl = getComputedStyle(chips).direction === 'rtl'; chips.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.max(120, chips.clientWidth * .7), behavior: 'smooth' }) };
+  prevA.addEventListener('click', () => slide(-1)); nextA.addEventListener('click', () => slide(1));
+  chips.addEventListener('scroll', arrows, { passive: true }); addEventListener('resize', arrows);
+  fab.addEventListener('click', () => requestAnimationFrame(arrows));
   form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = ''; ask(q) });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') open(false) });
   window.TDXChat = { answer, topics };

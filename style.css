@@ -945,3 +945,20 @@ html[lang=ar] .ph.x3d + .stages{margin-top:18px}
 /* Arabic checkout: the game (pixel) font, laid out so nothing overlaps */
 html[lang=ar] .stages li{font:400 13px/1.6 "Press Start 2P","ArPix",monospace}
 html[lang=ar] .co-form h2.co-h{font:400 16px/1.7 "Press Start 2P","ArPix",monospace;letter-spacing:0}
+
+/* help chat: arrows beside the quick questions, and the order card */
+.ch-row{position:relative;display:flex;align-items:center;border-top:1px solid #e3dcf7;background:#fff}
+.ch-row .ch-chips{flex:1;min-width:0;border-top:0;scroll-behavior:smooth}
+.ch-arr{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:0 4px;padding:0;font:700 20px/1 var(--cf);color:#fff;background:var(--v);border:0;border-radius:50%;cursor:pointer;box-shadow:0 2px 6px rgba(60,20,140,.25)}
+.ch-arr:hover,.ch-arr:focus-visible{outline:none;background:var(--p)}
+.ch-arr[hidden]{display:none}
+html[dir=rtl] .ch-arr{transform:scaleX(-1)}
+@media (hover:none){.ch-arr{display:none}}
+.ch-items{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.ch-items li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:#f6f2ff;border-radius:8px}
+.ch-od{display:grid;gap:4px;margin:6px 0}
+.ch-od div{display:flex;justify-content:space-between;gap:10px}
+.ch-od dt{color:#6b6390}.ch-od dd{margin:0;font-weight:700}
+html[lang=ar] .chat :is(.ch-chips button,.ch-form input){font-family:var(--cf);letter-spacing:0}
+html[lang=ar] .chat .ch-chips button{font-size:14px}
+html[lang=ar] .chat .ch-form input{font-size:15px}
