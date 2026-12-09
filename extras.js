@@ -38,16 +38,16 @@ window.TDXShop = (() => {
       const avg = list.length ? list.reduce((s, r) => s + (+r.stars || 0), 0) / list.length : 0;
       const top = document.getElementById('pdRate');
       if (top) { top.hidden = !list.length; top.innerHTML = list.length ? `<span class="st">${stars(avg)}</span> ${avg.toFixed(1)} · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}` : '' }
-      rv.innerHTML = `<div class="rv-box"><h2 class="x3s">WHAT BUYERS SAY</h2>
-        ${list.length ? `<p class="rv-avg"><span class="st">${stars(avg)}</span> ${avg.toFixed(1)} / 5 · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}</p>` : `<p class="rv-none">No reviews yet. Bought this figure? Be the first!</p>`}
+      rv.innerHTML = `<div class="rv-box"><h2 class="x3s">REVIEWS</h2>
+        ${list.length ? `<p class="rv-avg"><span class="st">${stars(avg)}</span> ${avg.toFixed(1)} / 5 · ${list.length} ${list.length === 1 ? 'REVIEW' : 'REVIEWS'}</p>` : `<p class="rv-none">No reviews yet.</p>`}
         ${list.slice(0, 20).map(r => `<div class="rv"><span class="rv-av">${esc((r.name || '?').trim().slice(0, 2).toUpperCase())}</span><div><b>${esc(r.name)}${r.city ? ' · ' + esc(r.city) : ''}</b><span class="st">${stars(+r.stars || 0)}</span><p>${esc(r.text)}</p></div></div>`).join('')}
-        ${sent ? `<p class="rv-ok">Thank you! Your review shows here after we check it.</p>`
+        ${sent ? `<p class="rv-ok">Thanks for your review!</p>`
           : writing ? `<form class="mform rv-form" id="rvForm" novalidate>
-            <label class="full">YOUR RATING<span class="rv-pick" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="rv-s" data-s="${n}" aria-label="${n}">★</button>`).join('')}</span></label>
-            <label>YOUR NAME<input name="name" maxlength="40" required></label><label>CITY<input name="city" maxlength="30"></label>
-            <label class="full">YOUR REVIEW<textarea name="text" rows="3" maxlength="500" required></textarea></label>
+            <label class="full">RATING<span class="rv-pick" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="rv-s" data-s="${n}" aria-label="${n}">★</button>`).join('')}</span></label>
+            <label>NAME<input name="name" maxlength="40" required></label><label>CITY<input name="city" maxlength="30"></label>
+            <label class="full">REVIEW<textarea name="text" rows="3" maxlength="500" required></textarea></label>
             <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-            <p class="ferr full" role="alert"></p><div class="full fbtn"><button class="btn" type="submit">SEND REVIEW</button></div></form>`
+            <p class="ferr full" role="alert"></p><div class="full fbtn"><button class="btn" type="submit">SUBMIT REVIEW</button></div></form>`
           : `<button class="key rv-write" type="button" id="rvWrite">WRITE A REVIEW</button>`}</div>`;
     };
     let pick = 0;
@@ -58,7 +58,7 @@ window.TDXShop = (() => {
     rv.addEventListener('submit', e => {
       e.preventDefault(); const f = e.target, err = f.querySelector('.ferr');
       if (f.website.value) return;                                   // a bot filled the hidden box
-      if (!pick) return err.textContent = 'Pick 1 to 5 stars.';
+      if (!pick) return err.textContent = 'Pick a rating.';
       if (!f.name.value.trim() || !f.text.value.trim()) return err.textContent = 'Fill in the empty boxes.';
       f.querySelector('button[type=submit]').disabled = true;
       api.review({ pid, pname: P.name || pid, stars: pick, name: f.name.value.trim(), city: f.city.value.trim(), text: f.text.value.trim() })

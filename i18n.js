@@ -81,9 +81,9 @@
       'WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.':'الواتساب اتفتح وفيه طلبك. دوس إرسال هناك عشان يوصلنا. لو ما اتفتحش، استخدم الزرار اللي تحت.',
       'Checkout · 3DIVORY':'إتمام الطلب · 3DIVORY',
       // shop extras: sold out, reviews, notify me, discount code, custom figure
-      'SOLD OUT':'خلص','WHAT BUYERS SAY':'آراء اللي اشتروا','No reviews yet. Bought this figure? Be the first!':'مفيش تقييمات لسه. اشتريت المجسم ده؟ كن أول واحد يقيّمه!',
-      'WRITE A REVIEW':'اكتب تقييم','YOUR RATING':'تقييمك','YOUR NAME':'اسمك','CITY':'المدينة','YOUR REVIEW':'رأيك','SEND REVIEW':'ابعت التقييم',
-      'Thank you! Your review shows here after we check it.':'شكراً! تقييمك هيظهر هنا بعد ما نراجعه.','Pick 1 to 5 stars.':'اختار من 1 لـ 5 نجوم.','Could not send. Try again.':'ماتبعتش. جرب تاني.',
+      'SOLD OUT':'خلص','REVIEWS':'التقييمات','No reviews yet.':'مفيش تقييمات لسه.',
+      'WRITE A REVIEW':'اكتب تقييم','RATING':'التقييم','NAME':'الاسم','CITY':'المدينة','REVIEW':'رأيك','SUBMIT REVIEW':'ابعت التقييم',
+      'Thanks for your review!':'شكراً على تقييمك!','Pick a rating.':'اختار التقييم.','Could not send. Try again.':'ماتبعتش. جرب تاني.',
       'BACK SOON!':'راجع قريب!','Leave your WhatsApp number and we will message you when it is back.':'سيب رقم الواتساب بتاعك وهنبعتلك أول ما يرجع.','NOTIFY ME':'عرّفني',
       'YOU ARE ON THE LIST!':'اسمك اتسجل!','We will message you on WhatsApp when it is back.':'هنبعتلك على واتساب أول ما يرجع.',
       'DISCOUNT CODE':'كود الخصم','APPLY':'فعّل',
