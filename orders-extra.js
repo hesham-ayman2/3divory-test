@@ -1,0 +1,236 @@
+// More of the owner's page (orders.html): products (prices, sold out, edit, add), discount codes,
+// the inbox (reviews to approve, custom figure requests), WhatsApp messages and a private note on each order,
+// and the Excel download. orders.js shows these; on the test copies everything is kept on this device.
+window.TDXAdminX = ctx => {
+  const { T, esc, egp, TEST, api, when, draw } = ctx;
+  const K = { reviews: '3divory-reviews-test', waits: '3divory-waits-test', custom: '3divory-custom-test', codes: '3divory-codes-test', notes: '3divory-notes-test' };
+  const lsGet = (k, d = []) => { try { return JSON.parse(localStorage.getItem(K[k]) || 'null') || d } catch (e) { return d } };
+  const lsSet = (k, v) => { try { localStorage.setItem(K[k], JSON.stringify(v)) } catch (e) { alert(T('This phone is out of space for test data. Delete some photos or test items.', 'مساحة التجربة على الموبايل خلصت. امسح شوية صور أو حاجات تجربة.')); throw e } };
+  const post = body => api('', { method: 'POST', body: JSON.stringify(body) });
+
+  // ---------- where the data lives ----------
+  const src = TEST ? {
+    catalog: async () => ({ catalog: TDXCat.testGet(), waits: lsGet('waits') }),
+    saveCatalog: async c => { TDXCat.testSet(c); return { catalog: TDXCat.testGet() } },
+    img: async data => ({ url: data }),                    // test copy: the photo stays inside the saved data
+    codes: async () => ({ codes: lsGet('codes') }),
+    saveCodes: async codes => { lsSet('codes', codes); return { codes } },
+    inbox: async () => ({ reviews: lsGet('reviews'), custom: lsGet('custom') }),
+    review: async (id, status) => { lsSet('reviews', status === 'delete' ? lsGet('reviews').filter(r => r.id !== id) : lsGet('reviews').map(r => r.id === id ? { ...r, status } : r)) },
+    custom: async (id, status) => { lsSet('custom', status === 'delete' ? lsGet('custom').filter(r => r.id !== id) : lsGet('custom').map(r => r.id === id ? { ...r, status } : r)) },
+    waitsDone: async pid => lsSet('waits', lsGet('waits').filter(w => w.pid !== pid)),
+    note: async (no, note) => { const a = JSON.parse(localStorage.getItem('3divory-test-orders') || '[]'), o = a.find(x => x.no === no); if (o) { o.note = note; localStorage.setItem('3divory-test-orders', JSON.stringify(a)) } return { order: o } },
+    full: async () => ({ orders: JSON.parse(localStorage.getItem('3divory-test-orders') || '[]') }),
+    cimg: async c => c.photo || ''
+  } : {
+    catalog: () => api('?what=catalog'),
+    saveCatalog: c => post({ action: 'catalog', catalog: c }),
+    img: data => post({ action: 'img', data }),
+    codes: () => api('?what=codes'),
+    saveCodes: codes => post({ action: 'codes', codes }),
+    inbox: () => api('?what=inbox'),
+    review: (id, status) => post({ action: 'review', id, status }),
+    custom: (id, status) => post({ action: 'custom', id, status }),
+    waitsDone: pid => post({ action: 'waits-done', pid }),
+    note: (no, note) => post({ action: 'note', no, note }),
+    full: (from, to) => api(`?full=1&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+    cimg: async c => { if (!c.photo) return ''; const r = await fetch('/api/orders?cimg=' + encodeURIComponent(c.id), { headers: { authorization: 'Bearer ' + ctx.pw() } }); return r.ok ? URL.createObjectURL(await r.blob()) : '' }
+  };
+
+  // ---------- state ----------
+  let cat = null, waits = [], codes = null, inbox = null, editing = '', adding = false, busy = '', photos = {};
+  const loadCat = () => Promise.all([src.catalog(), src.codes()]).then(([a, b]) => { cat = TDXCat.clean(a.catalog); waits = a.waits || []; codes = b.codes || []; draw() }).catch(() => { cat = cat || TDXCat.clean(); codes = codes || []; draw() });
+  const loadInbox = () => src.inbox().then(r => { inbox = r; draw(); (r.custom || []).forEach(c => { if (c.photo && !photos[c.id]) src.cimg(c).then(u => { if (u) { photos[c.id] = u; draw() } }) }) }).catch(() => { inbox = { reviews: [], custom: [] }; draw() });
+  const products = () => { const d = TDXCat.apply(JSON.parse(JSON.stringify(window.SITE_DEFAULT)), cat || {}); return d.products || [] };
+  const say = m => { const p = document.querySelector('.ad-msg'); if (p) p.textContent = m };
+  const saveCat = () => { busy = 'cat'; return src.saveCatalog(cat).then(r => { cat = TDXCat.clean(r.catalog); busy = ''; say(T('Saved. The shop shows it in a few seconds.', 'اتحفظ. هيظهر في المتجر خلال ثواني.')) }).catch(() => { busy = ''; alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }) };
+  const setOver = (id, k, v) => { const isNew = cat.added.find(p => p.id === id); if (isNew) isNew[k] = v; else { cat.over[id] = cat.over[id] || {}; cat.over[id][k] = v } };
+  const shrink = (file, max) => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', TEST ? .72 : .85)) };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')) }; img.src = u });
+  const CATS = typeof TDX !== 'undefined' ? TDX.CATS : [];
+  const BADGES = ['', 'HOT', 'NEW', 'SET', 'SALE', 'LIMITED'];
+
+  // ---------- PRODUCTS tab ----------
+  function productsTab() {
+    if (!cat) { loadCat(); return `<p class="hint">${T('Loading...', 'بيحمّل...')}</p>` }
+    const ps = products(), waitBy = {};
+    waits.forEach(w => (waitBy[w.pid] = waitBy[w.pid] || []).push(w));
+    const form = (p, isNew) => `<form class="px-form" data-pform="${isNew ? '' : esc(p.id)}">
+      <label>${T('NAME', 'الاسم')}<input name="name" value="${esc(p.name || '')}" maxlength="80" required></label>
+      <label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input name="price" type="number" inputmode="numeric" min="0" value="${esc(p.price ?? '')}" required></label>
+      <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>${T('BADGE', 'العلامة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'مفيش')}</option>`).join('')}</select></label>
+      <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
+      <label class="full">${T('DESCRIPTION', 'الوصف')}<textarea name="desc" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
+      <label class="full">${T('PHOTO', 'الصورة')}${isNew ? '' : ` <small>(${T('leave empty to keep the photo', 'سيبها فاضية عشان الصورة تفضل زي ما هي')})</small>`}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
+      ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
+      <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
+        ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'امسح')}</button>` : ''}</div></form>`;
+    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD FIGURE', 'ضيف مجسم')}</button>`}</div>
+      <p class="ad-msg" aria-live="polite"></p>
+      ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
+      <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
+        return `<li class="px-row${p.hidden ? ' is-hidden' : ''}">
+        <div class="px-main"><img src="${esc(p.thumb || p.img)}" alt="" class="${p.soldOut ? 'sold' : ''}">
+          <div class="px-mid"><b>${esc(p.name)}</b>${p.hidden ? ` <small class="warn">${T('HIDDEN', 'مخفي')}</small>` : ''}
+            <label class="px-price">EGP <input type="number" inputmode="numeric" min="0" value="${esc(p.price)}" data-price="${esc(p.id)}" aria-label="${T('Price', 'السعر')}"></label></div>
+          <div class="px-side"><label class="sw"><input type="checkbox" data-stock="${esc(p.id)}"${p.soldOut ? '' : ' checked'}><span></span></label>
+            <small class="${p.soldOut ? 'warn' : 'ok'}">${p.soldOut ? T('Sold out', 'خلص') : T('In stock', 'متاح')}</small>
+            <button class="lnk" type="button" data-pedit="${esc(p.id)}">${editing === p.id ? T('Close', 'اقفل') : T('Edit', 'تعديل')}</button></div></div>
+        ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص مستنيه' : 'أشخاص مستنيينه')}</summary>
+          <p class="hint">${T('When it is back, message them:', 'لما يرجع، ابعتلهم:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
+          <button class="key" type="button" data-wdone="${esc(p.id)}">${T('DONE, CLEAR THE LIST', 'خلاص، امسح القايمة')}</button></details>` : ''}
+        ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>
+      ${codesBox()}`;
+  }
+
+  // ---------- discount codes (inside PRODUCTS) ----------
+  function codesBox() {
+    return `<section class="ad-box px-codes"><h3>🏷️ ${T('Discount codes', 'أكواد الخصم')}</h3>
+      <p class="hint">${T('Customers type the code at checkout. The discount is on the figures, not the shipping.', 'الزبون بيكتب الكود في صفحة الدفع. الخصم على المجسمات، مش على الشحن.')}</p>
+      ${(codes || []).length ? `<ul class="cd-list">${codes.map((k, i) => `<li><b>${esc(k.code)}</b><span>${+k.pct}%</span><small>${T('used', 'اتستخدم')} ${+k.uses || 0}×</small>
+        <label class="sw"><input type="checkbox" data-con="${i}"${k.on !== false ? ' checked' : ''}><span></span></label><button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'امسح')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet.', 'مفيش أكواد لسه.')}</p>`}
+      <form class="cd-add" data-cadd><input name="code" placeholder="WELCOME10" maxlength="20" autocapitalize="characters" required aria-label="${T('Code', 'الكود')}"><input name="pct" type="number" min="1" max="90" placeholder="10" required aria-label="%"><span>%</span><button class="btn" type="submit">${T('ADD CODE', 'ضيف كود')}</button></form></section>`;
+  }
+
+  // ---------- INBOX tab: reviews to approve, custom figure requests ----------
+  const newCount = () => inbox ? (inbox.reviews || []).filter(r => r.status !== 'ok').length + (inbox.custom || []).filter(c => c.status !== 'done').length : 0;
+  function inboxTab() {
+    if (!inbox) { loadInbox(); return `<p class="hint">${T('Loading...', 'بيحمّل...')}</p>` }
+    const ps = Object.fromEntries(products().map(p => [p.id, p]));
+    const rv = inbox.reviews || [], wait = rv.filter(r => r.status !== 'ok'), okd = rv.filter(r => r.status === 'ok'), cu = inbox.custom || [];
+    const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+    const rvCard = r => `<li class="ib-card"><div><b>${esc(r.name)}${r.city ? ' · ' + esc(r.city) : ''}</b> <span class="st">${stars(+r.stars || 0)}</span><br><small>${esc((ps[r.pid] || {}).name || r.pname || r.pid)} · ${when(r.date)}</small><p>${esc(r.text)}</p></div>
+      <div class="ib-btns">${r.status !== 'ok' ? `<button class="btn" type="button" data-rok="${esc(r.id)}">✓ ${T('SHOW ON THE SITE', 'اعرضه في السايت')}</button>` : ''}<button class="key danger" type="button" data-rdel="${esc(r.id)}">${T('DELETE', 'امسح')}</button></div></li>`;
+    const SZ = { small: T('Small ~10 cm', 'صغير ~10 سم'), medium: T('Medium ~15 cm', 'وسط ~15 سم'), large: T('Large ~25 cm', 'كبير ~25 سم') }, FN = { painted: T('Fully painted', 'متلون بالكامل'), 'one-colour': T('One colour', 'لون واحد') };
+    const cuCard = c => `<li class="ib-card${c.status === 'done' ? ' is-done' : ''}">${c.photo ? (photos[c.id] ? `<a href="${esc(photos[c.id])}" target="_blank" rel="noopener"><img src="${esc(photos[c.id])}" alt=""></a>` : '<span class="ib-noimg">📷</span>') : '<span class="ib-noimg">—</span>'}
+      <div><b>${esc(c.character)}</b> <small>${esc(SZ[c.size] || c.size)} · ${esc(FN[c.finish] || c.finish)}</small><br><small>${esc(c.name)} · ${esc(c.phone)} · ${when(c.date)}</small>${c.notes ? `<p>${esc(c.notes)}</p>` : ''}</div>
+      <div class="ib-btns"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(c.phone)}?text=${encodeURIComponent(`Hi ${c.name}! Thanks for your custom figure request (${c.character}) at 3DIVORY 🙌`)}">WHATSAPP</a>
+        ${c.status !== 'done' ? `<button class="key" type="button" data-cudone="${esc(c.id)}">✓ ${T('DONE', 'خلصت')}</button>` : ''}<button class="key danger" type="button" data-cudel="${esc(c.id)}">${T('DELETE', 'امسح')}</button></div></li>`;
+    return `<h2>${T('Custom figure requests', 'طلبات المجسمات المخصوصة')} · ${cu.filter(c => c.status !== 'done').length}</h2>
+      ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'مفيش طلبات لسه.')}</p>`}
+      <h2>${T('Reviews to approve', 'تقييمات مستنية موافقتك')} · ${wait.length}</h2>
+      <p class="hint">${T('A review shows on the figure page only after you approve it.', 'التقييم بيظهر في صفحة المجسم بس بعد ما توافق عليه.')}</p>
+      ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'مفيش حاجة مستنية.')}</p>`}
+      ${okd.length ? `<details class="ad-more"><summary>${T('Reviews on the site', 'التقييمات اللي في السايت')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
+  }
+
+  // ---------- order detail: WhatsApp messages and a private note ----------
+  const MSG = {
+    confirmed: [T('Order confirmed', 'الطلب اتأكد'), o => `Hi ${first(o)}! 👋 Your 3DIVORY order #${o.no} is confirmed ✅\nTotal: EGP ${num(o.total)} (${o.pay === 'cod' ? 'cash on delivery' : 'InstaPay'}).\nWe will message you when it ships 🚚`],
+    preparing: [T('Being prepared', 'بيتجهز'), o => `Hi ${first(o)}! Your 3DIVORY order #${o.no} is being prepared now 🛠️ We will let you know when it ships.`],
+    shipped: [T('Shipped', 'اتشحن'), o => `Good news ${first(o)}! 🚚 Your 3DIVORY order #${o.no} is on its way. ${o.pay === 'cod' ? `Please have EGP ${num(o.total)} ready for the courier.` : ''}`],
+    delivered: [T('Delivered, thanks!', 'اتسلم، شكراً!'), o => `Thank you ${first(o)}! 💜 We hope you love your figure. If you have a minute, leave us a review on the site: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}shop.html`]
+  };
+  const first = o => String(o.name || '').trim().split(/\s+/)[0] || '';
+  const num = n => (Number(n) || 0).toLocaleString('en-US');
+  let pickMsg = {};
+  function orderExtra(o) {
+    const k = pickMsg[o.no] || ({ new: 'confirmed', pending: 'confirmed', preparing: 'preparing', shipped: 'shipped', delivered: 'delivered' }[o.status] || 'confirmed');
+    const text = MSG[k][1](o).trim();
+    return `${o.phone ? `<div class="ox-box"><b>💬 ${T('Message the customer on WhatsApp', 'ابعت رسالة للزبون على واتساب')}</b>
+        <div class="ox-picks">${Object.entries(MSG).map(([id, [l]]) => `<button class="key${id === k ? ' on' : ''}" type="button" data-msg="${esc(o.no)}:${id}">${l}</button>`).join('')}</div>
+        <p class="ox-text">${esc(text).replace(/\n/g, '<br>')}</p>
+        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND ON WHATSAPP', 'ابعت على واتساب')}</a></div>` : ''}
+      <div class="ox-box ox-note"><b>📝 ${T('Private note (only you see it)', 'ملاحظة خاصة (انت بس اللي بتشوفها)')}</b>
+        <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'اتصلت بيه، هيستلم بكرة بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></div>`;
+  }
+
+  // ---------- Excel download ----------
+  let xlOpen = false, xlPer = 'month';
+  function excelBox() {
+    if (!xlOpen) return `<button class="key xl-btn" type="button" data-xl>⬇ EXCEL</button>`;
+    return `<div class="ad-box xl-box"><b>⬇ ${T('Download orders as Excel', 'نزّل الطلبات Excel')}</b>
+      <div class="ox-picks">${[['month', T('This month', 'الشهر ده')], ['last', T('Last month', 'الشهر اللي فات')], ['all', T('All', 'الكل')]].map(([k, l]) => `<button class="key${xlPer === k ? ' on' : ''}" type="button" data-xlp="${k}">${l}</button>`).join('')}</div>
+      <button class="btn xl-go" type="button" data-xlgo>⬇ ${T('DOWNLOAD', 'نزّل')}</button> <button class="key" type="button" data-xl>${T('CLOSE', 'اقفل')}</button></div>`;
+  }
+  function excel(btn) {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    const range = xlPer === 'month' ? [new Date(y, m, 1), new Date(y, m + 1, 1)] : xlPer === 'last' ? [new Date(y, m - 1, 1), new Date(y, m, 1)] : [new Date(2000, 0, 1), new Date(3000, 0, 1)];
+    const from = range[0].toISOString(), to = range[1].toISOString();
+    btn.disabled = true; btn.textContent = T('Preparing...', 'بيتجهز...');
+    return src.full(from, to).then(r => {
+      const os = (r.orders || []).filter(o => String(o.date) >= from && String(o.date) < to).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const STn = ctx.ST, PAY = ctx.PAY;
+      const rows = [[T('Order no.', 'رقم الطلب'), T('Date', 'التاريخ'), T('Status', 'الحالة'), T('Name', 'الاسم'), T('Mobile', 'الموبايل'), T('Governorate', 'المحافظة'), T('Area', 'المنطقة'), T('Address', 'العنوان'),
+        T('Figures', 'المجسمات'), T('Pieces', 'عدد القطع'), T('Subtotal', 'المجموع'), T('Discount', 'الخصم'), T('Code', 'الكود'), T('Shipping', 'الشحن'), T('COD fee', 'رسوم الاستلام'), T('Total', 'الإجمالي'), T('Payment', 'الدفع'), T('Customer notes', 'ملاحظات الزبون'), T('My note', 'ملاحظتي')]];
+      os.forEach(o => rows.push([Number(o.no) || o.no, new Date(o.date).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }), STn[o.status] || o.status, o.name || '', o.phone || '', o.gov || '', o.area || '', o.address || '',
+        (o.items || []).map(i => `${i.q} x ${i.name}`).join(', '), (o.items || []).reduce((s, i) => s + (+i.q || 0), 0), +o.sub || 0, +o.disc || 0, o.code || '', +o.ship || 0, +o.fee || 0, +o.total || 0, PAY[o.pay] || o.pay || '', o.notes || '', o.note || '']));
+      const live = os.filter(o => o.status !== 'cancelled' && o.status !== 'pending');
+      rows.push([], ['', '', '', '', '', '', '', '', T('TOTAL (without cancelled and unpaid InstaPay)', 'الإجمالي (من غير الملغي وإنستاباي اللي مستني)'), live.reduce((s, o) => s + (o.items || []).reduce((a, i) => a + (+i.q || 0), 0), 0), live.reduce((s, o) => s + (+o.sub || 0), 0), live.reduce((s, o) => s + (+o.disc || 0), 0), '', live.reduce((s, o) => s + (+o.ship || 0), 0), live.reduce((s, o) => s + (+o.fee || 0), 0), live.reduce((s, o) => s + (+o.total || 0), 0)]);
+      const name = `3divory-orders-${xlPer === 'all' ? 'all' : range[0].toLocaleString('en-US', { month: 'short' }).toLowerCase() + '-' + range[0].getFullYear()}.xlsx`;
+      TDXXlsx.download(TDXXlsx.make(rows, { rtl: TDX.LANG === 'ar' }), name);
+      btn.disabled = false; btn.textContent = `✓ ${os.length} ${T('orders', 'طلب')}`;
+    }).catch(() => { btn.disabled = false; btn.textContent = T('DID NOT WORK, TRY AGAIN', 'ماشتغلش، جرب تاني') });
+  }
+
+  // ---------- clicks, changes, forms ----------
+  async function click(e) {
+    const t = e.target;
+    const q = s => t.closest(s);
+    let b;
+    if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
+    if (q('[data-pcancel]')) { adding = false; editing = ''; draw(); return true }
+    if ((b = q('[data-pedit]'))) { editing = editing === b.dataset.pedit ? '' : b.dataset.pedit; adding = false; draw(); return true }
+    if ((b = q('[data-pdel]'))) { if (!confirm(T('Delete this figure from the shop?', 'تمسح المجسم ده من المتجر؟'))) return true; cat.added = cat.added.filter(p => p.id !== b.dataset.pdel); delete cat.over[b.dataset.pdel]; editing = ''; await saveCat(); draw(); return true }
+    if ((b = q('[data-wdone]'))) { await src.waitsDone(b.dataset.wdone).catch(() => {}); waits = waits.filter(w => w.pid !== b.dataset.wdone); draw(); return true }
+    if ((b = q('[data-cdel]'))) { if (!confirm(T('Delete this code?', 'تمسح الكود ده؟'))) return true; codes.splice(+b.dataset.cdel, 1); codes = (await src.saveCodes(codes)).codes; draw(); return true }
+    if ((b = q('[data-rok]'))) { b.disabled = true; await src.review(b.dataset.rok, 'ok').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-rdel]'))) { if (!confirm(T('Delete this review?', 'تمسح التقييم ده؟'))) return true; await src.review(b.dataset.rdel, 'delete').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-cudone]'))) { await src.custom(b.dataset.cudone, 'done').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-cudel]'))) { if (!confirm(T('Delete this request?', 'تمسح الطلب ده؟'))) return true; await src.custom(b.dataset.cudel, 'delete').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-msg]'))) { const [no, k] = b.dataset.msg.split(':'); pickMsg[no] = k; draw(); return true }
+    if (q('[data-xl]')) { xlOpen = !xlOpen; draw(); return true }
+    if ((b = q('[data-xlp]'))) { xlPer = b.dataset.xlp; draw(); return true }
+    if ((b = q('[data-xlgo]'))) { excel(b); return true }
+    return false;
+  }
+  async function change(e) {
+    const t = e.target;
+    if (t.dataset.price !== undefined) { setOver(t.dataset.price, 'price', Math.max(0, Math.round(+t.value || 0))); await saveCat(); return true }
+    if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
+    if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }
+    if (t.dataset.note !== undefined) {
+      const no = t.dataset.note, s = document.querySelector(`[data-saved="${CSS.escape(no)}"]`);
+      if (s) s.textContent = T('Saving...', 'بيتحفظ...');
+      return src.note(no, t.value).then(r => { if (r && r.order) ctx.setOpen(no, r.order); if (s) s.textContent = '✓ ' + T('Saved', 'اتحفظ') }).catch(() => { if (s) s.textContent = T('Not saved, try again', 'ما اتحفظش، جرب تاني') }).then(() => true);
+    }
+    return false;
+  }
+  async function submit(e) {
+    const f = e.target;
+    if (f.matches('[data-cadd]')) {
+      e.preventDefault(); const code = f.code.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''), pct = Math.round(+f.pct.value);
+      if (!code || !(pct >= 1 && pct <= 90)) return alert(T('Write a code and a discount from 1 to 90%.', 'اكتب كود وخصم من 1 لـ 90%.')), true;
+      if (codes.some(k => k.code === code)) return alert(T('This code is already there.', 'الكود ده موجود بالفعل.')), true;
+      codes.push({ code, pct, on: true, uses: 0 }); codes = (await src.saveCodes(codes)).codes; draw(); return true;
+    }
+    if (f.matches('[data-pform]')) {
+      e.preventDefault(); const id = f.dataset.pform, isNew = !id, btn = f.querySelector('button[type=submit]');
+      const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
+      if (!v.name) return true;
+      btn.disabled = true; btn.textContent = T('Saving...', 'بيتحفظ...');
+      try {
+        const file = f.photo.files && f.photo.files[0];
+        if (file) v.img = (await src.img(await shrink(file, 1200))).url;
+        if (isNew) {
+          if (!v.img) throw new Error('photo');
+          const base = v.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'figure';
+          let nid = base, n = 2; const taken = new Set(products().map(p => p.id)); while (taken.has(nid)) nid = base + '-' + n++;
+          cat.added.push({ id: nid, style: 'arcade', ...v }); adding = false;
+        } else {
+          for (const k of Object.keys(v)) setOver(id, k, v[k]);
+          setOver(id, 'hidden', !!(f.hidden && f.hidden.checked)); editing = '';
+        }
+        await saveCat(); draw();
+      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('ADD TO THE SHOP', 'ضيفه للمتجر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'ضيف صورة للمجسم.') : T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')) }
+      return true;
+    }
+    return false;
+  }
+  const SEL = '[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo]';
+  const owns = e => !!e.target.closest(SEL);
+  const refresh = () => { inbox = null; cat = null };
+  return { productsTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
+};

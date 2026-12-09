@@ -80,6 +80,21 @@
       'Pay the courier when your order arrives.':'ادفع للمندوب لما طلبك يوصل.','SEND ON WHATSAPP':'ابعت على واتساب',
       'WhatsApp opened with your order. Press send there so we receive it. If it did not open, use the button below.':'الواتساب اتفتح وفيه طلبك. دوس إرسال هناك عشان يوصلنا. لو ما اتفتحش، استخدم الزرار اللي تحت.',
       'Checkout · 3DIVORY':'إتمام الطلب · 3DIVORY',
+      // shop extras: sold out, reviews, notify me, discount code, custom figure
+      'SOLD OUT':'خلص','WHAT BUYERS SAY':'آراء اللي اشتروا','No reviews yet. Bought this figure? Be the first!':'مفيش تقييمات لسه. اشتريت المجسم ده؟ كن أول واحد يقيّمه!',
+      'WRITE A REVIEW':'اكتب تقييم','YOUR RATING':'تقييمك','YOUR NAME':'اسمك','CITY':'المدينة','YOUR REVIEW':'رأيك','SEND REVIEW':'ابعت التقييم',
+      'Thank you! Your review shows here after we check it.':'شكراً! تقييمك هيظهر هنا بعد ما نراجعه.','Pick 1 to 5 stars.':'اختار من 1 لـ 5 نجوم.','Could not send. Try again.':'ماتبعتش. جرب تاني.',
+      'BACK SOON!':'راجع قريب!','Leave your WhatsApp number and we will message you when it is back.':'سيب رقم الواتساب بتاعك وهنبعتلك أول ما يرجع.','NOTIFY ME':'عرّفني',
+      'YOU ARE ON THE LIST!':'اسمك اتسجل!','We will message you on WhatsApp when it is back.':'هنبعتلك على واتساب أول ما يرجع.',
+      'DISCOUNT CODE':'كود الخصم','APPLY':'فعّل',
+      'CUSTOM FIGURE':'مجسم مخصوص','Custom Figure · 3DIVORY':'مجسم مخصوص · 3DIVORY','MAKE YOUR OWN HERO':'اعمل البطل بتاعك',
+      'Want a figure that is not in the shop? Send us a photo of any character (or yourself!) and we will reply on WhatsApp with a price within 24 hours.':'عايز مجسم مش موجود في المتجر؟ ابعتلنا صورة أي شخصية (أو صورتك انت!) وهنرد عليك على واتساب بالسعر خلال 24 ساعة.',
+      'PHOTO (OPTIONAL)':'صورة (اختياري)','▲ TAP TO UPLOAD A PHOTO':'▲ دوس عشان ترفع صورة','JPG / PNG':'JPG / PNG','TAP TO CHANGE THE PHOTO':'دوس عشان تغيّر الصورة',
+      'CHARACTER NAME':'اسم الشخصية','Goku, Spider-Man, me...':'جوكو، سبايدر مان، أنا...','SIZE':'المقاس','FINISH':'التشطيب',
+      'SMALL · ~10 CM':'صغير · ~10 سم','MEDIUM · ~15 CM':'وسط · ~15 سم','LARGE · ~25 CM':'كبير · ~25 سم','FULLY PAINTED':'متلون بالكامل','ONE COLOUR (NOT PAINTED)':'لون واحد (من غير تلوين)',
+      'YOUR WHATSAPP':'رقم الواتساب بتاعك','Pose, colours, a gift...':'الوضعية، الألوان، هدية...','SEND REQUEST':'ابعت الطلب',
+      'REQUEST SENT!':'الطلب اتبعت!','Thank you! We will message you on WhatsApp with a price within 24 hours.':'شكراً! هنبعتلك على واتساب بالسعر خلال 24 ساعة.',
+      'That photo could not be opened. Try another one.':'الصورة دي مافتحتش. جرب صورة تانية.','Could not send. Try again, or send it to us on WhatsApp.':'ماتبعتش. جرب تاني، أو ابعتهولنا على واتساب.',
       // page titles
       'Our Products · 3DIVORY':'منتجاتنا · 3DIVORY','Contact · 3DIVORY':'تواصل معنا · 3DIVORY','Policies · 3DIVORY':'السياسات · 3DIVORY'
     };
@@ -91,7 +106,9 @@
       [/^Free shipping on orders over (.+)\.$/,'الشحن مجاني للطلبات فوق $1.'],
       [/^Account name: (.+)$/,'اسم الحساب: $1'],
       [/^COINS (\d+)$/,'عملات $1'],
-      [/^(.+) 3D printed figure$/,'مجسم $1 مطبوع 3D']
+      [/^(.+) 3D printed figure$/,'مجسم $1 مطبوع 3D'],
+      [/^([\d.]+) · (\d+) REVIEWS?$/,'$1 · $2 تقييم'],
+      [/^([\d.]+) \/ 5 · (\d+) REVIEWS?$/,'$1 / 5 · $2 تقييم']
     ];
     const tr=s=>{const k=s.trim();if(!k)return null;if(T[k])return s.replace(k,T[k]);for(const [re,to] of R)if(re.test(k))return s.replace(k,k.replace(re,to));return null};
     const skip=el=>el.closest('script,style,svg,.arena,#langBtn,.chat');

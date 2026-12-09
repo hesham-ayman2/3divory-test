@@ -80,13 +80,15 @@ window.TDX=(()=>{
   const L=(o,k)=>LANG==='ar'&&o&&o[k+'_ar']?o[k+'_ar']:(o?o[k]:'');
   // one product card (shop grid, related items, admin preview)
   const card=(p,opt={})=>{const st=style(p.style);const link=opt.link!==false?`product.html?id=${encodeURIComponent(p.id)}`:'';
-    const pic=`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${anim(st,p.id)}`;
-    return `<article class="card themed" style="${themeVars(st.t)}">
+    const pic=`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${anim(st,p.id)}`;
+    return `<article class="card themed${p.soldOut?' is-sold':''}" style="${themeVars(st.t)}">
     ${link?`<a class="pic stage" href="${link}" aria-label="${esc(p.name)}">${pic}</a>`:`<div class="pic stage">${pic}</div>`}
     <div class="info"><h3>${link?`<a href="${link}">${esc(p.name)}</a>`:esc(p.name)}</h3><span class="meta">${esc(L(p,'meta'))}</span>
-      <div class="row"><span class="price">${egp(p.price)}</span><button class="add" type="button" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button></div></div></article>`};
+      <div class="row"><span class="price">${egp(p.price)}</span>${p.soldOut?`<a class="add soldout" href="${link||'#'}"><span>SOLD OUT</span></a>`:`<button class="add" type="button" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>`}</div></div></article>`};
   const CATS=[['heroes','HEROES'],['cartoons','CARTOONS'],['game','GAME CHARACTERS'],['anime','ANIME'],['decor','DECOR & MORE']];
-  // the site's data: the admin's saved copy in this browser, otherwise the file data.js
-  const load=()=>{try{const s=localStorage.getItem('3divory-data');if(s)return JSON.parse(s)}catch(e){}return JSON.parse(JSON.stringify(window.SITE_DEFAULT))};
+  // the site's data: the admin's saved copy in this browser, otherwise the file data.js;
+  // then the owner's product changes from the orders page (catalog.js) on top, unless raw is asked for (the site editor)
+  const load=raw=>{let d=null;try{const s=localStorage.getItem('3divory-data');if(s)d=JSON.parse(s)}catch(e){}d=d||JSON.parse(JSON.stringify(window.SITE_DEFAULT));
+    return !raw&&window.TDXCat?TDXCat.apply(d,TDXCat.current()):d};
   return {safeUrl,digits,G,STYLES,style,glyph,anim,themeVars,esc,egp,L,LANG,card,CATS,load};
 })();

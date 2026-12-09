@@ -118,7 +118,7 @@
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return p(L(`أسعار الفيجرز بتبدأ من ${money(min, 'ar')}. اكتبلي اسم الكاركتر وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + `<div class="ch-acts">${btn('shop.html', L('شوف كل الفيجرز', 'See all figures', lang), 'ghost')}</div>` },
     hello: lang => p(T(CH.hello, lang)),
-    custom: lang => p(L('الفيجرز المخصوصة والتصميمات الخاصة فريقنا بيتفق عليها معاك. كلمنا على واتساب وفريقنا هيساعدك.', 'For custom figures and special designs, our team will sort it out with you. Please contact us on WhatsApp and our team will help you.', lang)) + `<div class="ch-acts">${waBtn(lang)}</div>`,
+    custom: lang => p(L('أيوه بنعمل مجسمات مخصوصة! ابعتلنا صورة الشخصية اللي عايزها من صفحة "مجسم مخصوص" وهنرد عليك على واتساب بالسعر خلال 24 ساعة.', 'Yes, we make custom figures! Send us a photo of the character you want on the custom figure page and we will reply on WhatsApp with a price within 24 hours.', lang)) + `<div class="ch-acts">${btn('custom.html', L('اطلب مجسم مخصوص', 'Request a custom figure', lang))}${waBtn(lang)}</div>`,
     hi: lang => p(L('أهلًا بيك! 👋', 'Hi there! 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
     howareyou: lang => p(T(CH.howareyou, lang)),

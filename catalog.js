@@ -1,0 +1,26 @@
+// The owner's product changes made on the admin page (prices, sold out, hidden, edits, new figures), laid over data.js.
+// Used by the site (styles.js load), the admin page (orders.js) and the server (worker.mjs), so all three agree.
+// On Cloudflare the changes come from /api/catalog.js (window.__CATALOG); on the test copies they are kept on this device.
+window.TDXCat = (() => {
+  const TEST_KEY = '3divory-catalog-test';
+  const EDIT = ['name', 'price', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
+  const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [] });
+  function apply(site, cat) {
+    cat = clean(cat);
+    const list = (site.products || []).concat(cat.added.map(p => ({ style: 'arcade', ...p, thumb: p.img })));
+    site.products = list.map(p => {
+      const o = cat.over[p.id]; if (!o) return p;
+      const q = { ...p }; for (const k of EDIT) if (o[k] !== undefined && o[k] !== '') q[k] = o[k];
+      if (o.img) q.thumb = o.img;
+      if (o.price !== undefined) q.price = Number(o.price) || 0;
+      return q;
+    });
+    return site;
+  }
+  const isTest = () => typeof location !== 'undefined' && (/\.github\.io$/.test(location.hostname) || !!(window.claude && window.claude.use));
+  const testGet = () => { try { return clean(JSON.parse(localStorage.getItem(TEST_KEY) || 'null')) } catch (e) { return clean() } };
+  const testSet = c => { localStorage.setItem(TEST_KEY, JSON.stringify(clean(c))) };
+  // what this page should lay over data.js
+  const current = () => isTest() ? testGet() : clean(window.__CATALOG);
+  return { apply, clean, current, isTest, testGet, testSet, EDIT };
+})();

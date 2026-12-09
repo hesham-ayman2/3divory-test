@@ -58,6 +58,8 @@
 
   let tg = { token: false, chat: false }, list = [], topic = '', tab = 'sum', period = 'month', filter = 'all', search = '', open = {}, seen = null, fresh = 0;
   const SEEN_KEY = '3divory-admin-seen' + (TEST ? '-test' : ''), unread = new Set();
+  // products, discount codes, inbox, WhatsApp messages, notes and Excel (orders-extra.js)
+  const X = TDXAdminX({ T, esc, egp, TEST, api, when, ST, PAY, draw: () => draw(), pw: () => pw, setOpen: (no, o) => { open[no] = o } });
 
   // test link: no server, so the lock is a password chosen on this device (only its SHA-256 is kept here)
   const LOCK_KEY = '3divory-admin-lock', OK_KEY = '3divory-admin-ok';
@@ -95,6 +97,8 @@
 
   // opened from a phone alert (orders.html?no=4821): go straight to that order
   let goTo = new URLSearchParams(location.search).get('no') || '';
+  if (new URLSearchParams(location.search).get('tab') === 'inbox') { tab = 'inbox'; history.replaceState(null, '', location.pathname) }
+  let inboxAsked = false;
   function openOrder(no) {
     tab = 'list'; filter = 'all'; search = ''; unread.delete(no); open[no] = true; draw();
     src.get(no).then(r => { if (r.order) open[no] = r.order; else delete open[no]; draw();
@@ -110,6 +114,10 @@
       const added = list.filter(o => !seen.has(o.no));
       if (added.length) { added.forEach(o => unread.add(o.no)); alertNew(added) }
       seen = new Set(nos); try { localStorage.setItem(SEEN_KEY, JSON.stringify(nos.slice(0, 3000))) } catch (x) {}
+      if (!inboxAsked) { inboxAsked = true; X.loadInbox() }        // for the INBOX count
+      // a quiet check does not redraw while the owner is typing or editing products
+      const typing = root.contains(document.activeElement) && document.activeElement.matches('input:not([data-search]),textarea,select');
+      if (quiet && (typing || tab === 'prod' || tab === 'inbox')) return;
       draw();
       if (goTo) { const no = goTo; goTo = ''; history.replaceState(null, '', location.pathname); openOrder(no) }
     }).catch(e => {
@@ -264,7 +272,7 @@
     const q = search.trim().toLowerCase();
     const count = k => list.filter(o => k === 'all' || o.status === k).length;
     const shown = list.filter(o => (filter === 'all' || o.status === filter) && (!q || String(o.no).includes(q) || String(o.name || '').toLowerCase().includes(q) || String(o.gov || '').toLowerCase().includes(q)));
-    return `<div class="od-bar"><div class="filters">${[['all', T('ALL', 'الكل')], ...Object.entries(ST)].map(([k, l]) => `<button class="key${filter === k ? ' on' : ''}" type="button" data-f="${k}">${l} · ${count(k)}</button>`).join('')}</div></div>
+    return `${X.excelBox()}<div class="od-bar"><div class="filters">${[['all', T('ALL', 'الكل')], ...Object.entries(ST)].map(([k, l]) => `<button class="key${filter === k ? ' on' : ''}" type="button" data-f="${k}">${l} · ${count(k)}</button>`).join('')}</div></div>
       <label class="ad-search">${T('SEARCH: ORDER NUMBER, NAME OR GOVERNORATE', 'دوّر: رقم الطلب أو الاسم أو المحافظة')}<input type="search" data-search value="${esc(search)}" autocomplete="off"></label>
       ${shown.length ? `<ul class="od-list">${shown.map(o => `<li class="od-row s-${esc(o.status)}">
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
@@ -286,6 +294,7 @@
         <button class="btn" type="button" data-approve="${esc(o.no)}">${T('✓ APPROVE PAYMENT', '✓ وافق على الدفع')}</button><button class="key" type="button" data-reject="${esc(o.no)}">${T('✗ NOT PAID: CANCEL', '✗ مادفعش: إلغاء')}</button></div>` : ''}
       <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">WHATSAPP</a>` : ''}</div>
+      ${X.orderExtra(o)}
       ${o.remote ? `<p class="hint">${T('Test link: this order came from another device, so its name, phone and address are not shown here (they would be public). On Cloudflare you will see everything.', 'لينك التجربة: الطلب ده جه من جهاز تاني، فالاسم والموبايل والعنوان مش ظاهرين هنا (عشان ما يبقوش متاحين لأي حد). على Cloudflare هتشوف كل حاجة.')}</p>` : ''}
     </div>`;
   }
@@ -297,10 +306,12 @@
       <div class="ad-tabs" role="tablist">
         <button class="key${tab === 'sum' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'sum'}" data-tab="sum">${T('SUMMARY', 'الملخص')}</button>
         <button class="key${tab === 'list' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'list'}" data-tab="list">${T('ORDERS', 'الطلبات')} · ${list.length}</button>
+        <button class="key${tab === 'prod' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'prod'}" data-tab="prod">📦 ${T('PRODUCTS', 'المنتجات')}</button>
+        <button class="key${tab === 'inbox' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'inbox'}" data-tab="inbox">📥 ${T('INBOX', 'الوارد')}${X.newCount() ? ` <mark class="ad-new">${X.newCount()}</mark>` : ''}</button>
         <button class="key${tab === 'alerts' ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === 'alerts'}" data-tab="alerts">🔔 ${T('ALERTS', 'التنبيهات')}</button>
         <button class="key" type="button" data-act="reload">${T('REFRESH', 'تحديث')}</button>
         <button class="key" type="button" data-act="lock">🔒 ${T('LOCK', 'اقفل')}</button></div>
-      ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : orders()}`;
+      ${tab === 'sum' ? summary() : tab === 'alerts' ? alertsBox() : tab === 'prod' ? X.productsTab() : tab === 'inbox' ? X.inboxTab() : orders()}`;
     if (active) { const i = root.querySelector('[data-search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
   }
 
@@ -308,7 +319,9 @@
   root.addEventListener('mouseover', e => { const c = e.target.closest('[data-tip]'); if (c) showTip(c) });
   root.addEventListener('focusin', e => { const c = e.target.closest('[data-tip]'); if (c) showTip(c) });
   root.addEventListener('input', e => { if (e.target.matches('[data-search]')) { search = e.target.value; draw() } });
+  root.addEventListener('submit', e => { if (e.target.matches('[data-cadd],[data-pform]')) X.submit(e) });
   root.addEventListener('click', e => {
+    if (X.owns(e)) return X.click(e);
     const c = e.target.closest('[data-tip]'); if (c) return showTip(c);
     const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return draw() }
     const pp = e.target.closest('[data-p]'); if (pp) { period = pp.dataset.p; return draw() }
@@ -316,7 +329,7 @@
     const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; return draw() }
     const act = e.target.closest('[data-act]'); if (act) {
       const a = act.dataset.act;
-      if (a === 'reload') return load();
+      if (a === 'reload') { X.refresh(); inboxAsked = false; return load() }
       if (a === 'lock') return lock();
       if (a === 'wipe' && TEST) {                          // test link only: start again with no orders
         if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `تمسح كل طلبات التجربة (${list.length}) من الجهاز ده؟ مش هتقدر ترجعها.`))) return;
@@ -354,6 +367,7 @@
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
     .catch(e => { alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')); throw e });
   root.addEventListener('change', e => {
+    if (e.target.matches('[data-price],[data-stock],[data-con],[data-note]')) return X.change(e);
     const s = e.target.closest('[data-status]'); if (!s) return;
     s.disabled = true; setStatus(s.dataset.status, s.value).catch(() => { s.disabled = false });
   });

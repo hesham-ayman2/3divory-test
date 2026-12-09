@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Figure · 3DIVORY</title>
+<link rel="stylesheet" href="style.css?v=1796816028">
+<script src="lang-init.js?v=1796816028"></script>
+</head>
+<body>
+<div class="page">
+  <div class="stars"></div>
+  <nav id="nav">
+    <a class="logo-s x3s" href="index.html">3DIVORY</a>
+    <div class="right">
+      <ul class="links" id="menu">
+        <li><a class="key" href="index.html">HOME</a></li>
+        <li><a class="key" href="shop.html">START SHOPPING</a></li>
+        <li><a class="key cur" href="custom.html" aria-current="page">CUSTOM FIGURE</a></li>
+        <li><a class="key" href="policies.html">POLICIES</a></li>
+        <li><a class="key" href="contact.html">CONTACT US</a></li>
+      </ul>
+      <button class="key lang" id="langBtn" type="button" lang="ar">عربي</button>
+      <button class="key cart" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h2v1H0zM2 1h7v1H2zM2 2h1v3H2zM8 2h1v2H8zM3 4h5v2H3zM2 6h2v2H2zM6 6h2v2H6z"/></svg><b id="count">0</b></button>
+      <button class="key menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
+    </div>
+  </nav>
+  <main class="wrap custom">
+    <h1 class="ph x3d">CUSTOM FIGURE</h1>
+    <p class="lead">Want a figure that is not in the shop? Send us a photo of any character (or yourself!) and we will reply on WhatsApp with a price within 24 hours.</p>
+    <form class="mform panel custom-form" id="customForm" novalidate>
+      <h2 class="x3s full">MAKE YOUR OWN HERO</h2>
+      <label class="full">PHOTO (OPTIONAL)<span class="drop"><b>▲ TAP TO UPLOAD A PHOTO</b><small>JPG / PNG</small></span><input name="photo" type="file" accept="image/*" class="drop-in"></label>
+      <label class="full">CHARACTER NAME<input name="character" maxlength="80" placeholder="Goku, Spider-Man, me..." required></label>
+      <label>SIZE<select name="size"><option value="small">SMALL · ~10 CM</option><option value="medium" selected>MEDIUM · ~15 CM</option><option value="large">LARGE · ~25 CM</option></select></label>
+      <label>FINISH<select name="finish"><option value="painted">FULLY PAINTED</option><option value="one-colour">ONE COLOUR (NOT PAINTED)</option></select></label>
+      <label>FULL NAME<input name="name" autocomplete="name" maxlength="60" required></label>
+      <label>YOUR WHATSAPP<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required></label>
+      <label class="full">NOTES (OPTIONAL)<textarea name="notes" rows="3" maxlength="500" placeholder="Pose, colours, a gift..."></textarea></label>
+      <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <p class="ferr full" role="alert"></p>
+      <div class="full fbtn"><button class="btn" type="submit">SEND REQUEST</button></div>
+    </form>
+  </main>
+</div>
+<div class="strip"><div class="arena" id="arena"></div><div class="floor"></div></div>
+<footer>
+  <a class="logo-s x3s" href="index.html">3DIVORY</a>
+  <div class="fl"><a href="shop.html">SHOP</a><a href="custom.html">CUSTOM FIGURE</a><a href="policies.html">POLICIES</a><a href="contact.html">CONTACT US</a></div>
+  <small>© 2026 3DIVORY</small>
+</footer>
+<div class="veil" id="veil"></div>
+<aside class="drawer" aria-label="Cart">
+  <div class="dh"><h2 class="x3s">YOUR CART</h2><button class="key" id="cartClose" aria-label="Close cart">X</button></div>
+  <ul class="items" id="items"></ul>
+  <div class="df"><div class="total"><span>TOTAL</span><span id="total">EGP 0</span></div>
+    <button class="btn paynow" id="checkout" type="button"><span>PAY NOW</span></button><small>Your cart is saved in this browser.</small></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js?v=1796816028"></script>
+<script src="catalog.js?v=1796816028"></script>
+<script src="styles.js?v=1796816028"></script>
+<script src="app.js?v=1796816028"></script>
+<script src="i18n.js?v=1796816028"></script>
+<script src="extras.js?v=1796816028"></script>
+<script src="chat-brain.js?v=1796816028"></script><script src="chat.js?v=1796816028"></script>
+</body>
+</html>

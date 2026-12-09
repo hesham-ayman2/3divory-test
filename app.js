@@ -40,12 +40,12 @@
       const desc=L(p,'desc');
       pv.innerHTML=`<p class="crumb"><a href="shop.html">SHOP</a> <span>/</span> <a href="shop.html#${esc(p.cat)}">${esc(catName)}</a> <span>/</span> ${esc(p.name)}</p>
       <div class="pd themed" style="${themeVars(st.t)}">
-        <div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div>
+        <div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div>
         <div class="pd-info">
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
           <p class="pd-meta">${esc(L(p,'meta'))}</p>
-          <p class="pd-price x3s">${egp(p.price)}</p>
+          <p class="pd-price x3s">${egp(p.price)}</p><p class="pd-rate" id="pdRate" hidden></p>
           <dl class="stats">
             <div><dt>HEIGHT</dt><dd>${dim(p.height)}</dd></div>
             <div><dt>WIDTH</dt><dd>${dim(p.width)}</dd></div>
@@ -54,13 +54,14 @@
             <div><dt>CATEGORY</dt><dd>${esc(catName)}</dd></div>
           </dl>
           ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
-          <div class="buy">
+          ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
             <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
-          </div>
-          ${SITE.contact&&SITE.contact.whatsapp?`<a class="key wa-order" target="_blank" rel="noopener" href="https://wa.me/${TDX.digits(SITE.contact.whatsapp)}?text=${encodeURIComponent('Hi 3DIVORY! I want to order: '+p.name+' ('+egp(p.price)+')')}">ORDER ON WHATSAPP</a>`:''}
+          </div>`}
+          ${SITE.contact&&SITE.contact.whatsapp&&!p.soldOut?`<a class="key wa-order" target="_blank" rel="noopener" href="https://wa.me/${TDX.digits(SITE.contact.whatsapp)}?text=${encodeURIComponent('Hi 3DIVORY! I want to order: '+p.name+' ('+egp(p.price)+')')}">ORDER ON WHATSAPP</a>`:''}
         </div>
       </div>
+      <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
       <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
       <div class="grid" id="related">${items.filter(i=>i.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4).map(i=>card(i)).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
@@ -81,7 +82,7 @@
 
   // cart, kept in this browser
   let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
-  for(const k in cart) if(!byId[k]||byId[k].hidden) delete cart[k];
+  for(const k in cart) if(!byId[k]||byId[k].hidden||byId[k].soldOut) delete cart[k];   // gone, hidden or sold out since it was added
   const save=()=>{try{localStorage.setItem('3divory-cart',JSON.stringify(cart))}catch(e){}};
   const list=$('items'),totalEl=$('total'),countEl=$('count'),checkout=$('checkout');
   const render=()=>{
@@ -104,7 +105,7 @@
   const toast=$('toast');let tt;
   const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('.add[data-id]');if(!b||!byId[b.dataset.id])return;
+    const b=e.target.closest('.add[data-id]');if(!b||!byId[b.dataset.id]||byId[b.dataset.id].soldOut)return;
     const n=b.id==='pdAdd'&&pv&&pv._qty?pv._qty():1;
     cart[b.dataset.id]=(cart[b.dataset.id]||0)+n;save();render();
     const lb=b.querySelector('span');b.classList.add('done');lb.textContent='ADDED!';setTimeout(()=>{b.classList.remove('done');lb.textContent='ADD TO CART'},1400);
