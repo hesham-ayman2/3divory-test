@@ -106,11 +106,14 @@
       'YOUR WHATSAPP':'رقم الواتساب بتاعك',"Pose, colours, a gift...":'البوز، الألوان، هدية...','SEND REQUEST':'ابعت الطلب',
       "REQUEST SENT!":'الطلب وصلنا!',
       "That photo could not be opened. Try another one.":'الصورة دي مفتحتش. جرّب صورة تانية.',"Could not send. Try again, or send it to us on WhatsApp.":'محصلش إرسال. جرّب تاني، أو ابعتهولنا على واتساب.',
+      'Shipping is added at checkout.':'الشحن بيتحسب في الخطوة الجاية.','CONTINUE SHOPPING':'كمّل تسوق','VIEW CART':'شوف الكارت','ITEM':'منتج',
       // page titles
       "The Collection · 3DIVORY":'الكوليكشن · 3DIVORY','Contact · 3DIVORY':'تواصل معنا · 3DIVORY','Policies · 3DIVORY':'السياسات · 3DIVORY'
     };
     const R=[
       [/^EGP ([\d,]+)$/,'$1 ج.م'],
+      [/^(\d+) ITEMS?$/,'$1 منتج'],
+      [/^\+(\d+) MORE$/,'+$1 كمان'],
       [/^EGP ([\d,]+) \+ \?$/,'$1 ج.م + ؟'],
       [/^\+(\d+) (.+) IN YOUR CART$/,'+$1 $2 في السلة'],
       [/^([\d.,]+) CM$/,'$1 سم'],

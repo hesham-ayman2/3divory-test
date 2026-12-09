@@ -102,7 +102,6 @@ window.TDXShop = (() => {
       const r = CART.addMade({ character: f.character.value.trim().slice(0, 80), size: f.size.value, finish: f.finish.value, notes: f.notes.value.trim().slice(0, 500), photo });
       if (r !== 'ok') return err.textContent = 'Your cart is full. Check out first, then add more.';
       err.textContent = ''; f.reset(); photo = ''; drop.innerHTML = '<b>▲ TAP TO UPLOAD A PHOTO</b><small>JPG / PNG</small>';
-      CART.say('ADDED TO YOUR CART!'); CART.open();
     });
   }
   return { api, TEST, KEYS };

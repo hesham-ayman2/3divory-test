@@ -88,18 +88,46 @@
   const saveMade=()=>{try{localStorage.setItem('3divory-made',JSON.stringify(made));return true}catch(e){return false}};
   const madeLabel=m=>[{small:'SMALL',medium:'MEDIUM',large:'LARGE'}[m.size]||m.size,{painted:'PAINTED','one-colour':'ONE COLOUR'}[m.finish]||m.finish].join(' · ');
   const list=$('items'),totalEl=$('total'),countEl=$('count'),checkout=$('checkout');
+  const cartIcon='<svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h2v1H0zM2 1h7v1H2zM2 2h1v3H2zM8 2h1v2H8zM3 4h5v2H3zM2 6h2v2H2zM6 6h2v2H6z"/></svg>';
+  const sumOf=()=>Object.keys(cart).reduce((s,k)=>s+cart[k]*byId[k].price,0);
+  const countOf=()=>Object.keys(cart).reduce((s,k)=>s+cart[k],0)+made.length;
+  const money=()=>Object.keys(cart).length?egp(sumOf())+(made.length?' + ?':''):(made.length?'PRICE IN 24H':egp(0));
+  // a floating cart button: shows once the page is scrolled past the top bar
+  const fab=document.createElement('button');fab.type='button';fab.className='key cart cart-fab';fab.setAttribute('aria-label','Open cart');
+  fab.innerHTML=cartIcon+'<b id="fabCount">0</b>';document.body.appendChild(fab);
+  {const nv=$('nav');if(nv&&'IntersectionObserver' in window)new IntersectionObserver(es=>document.body.classList.toggle('nav-gone',!es[0].isIntersecting)).observe(nv)}
   const render=()=>{
-    const ids=Object.keys(cart);
-    countEl.textContent=ids.reduce((s,k)=>s+cart[k],0)+made.length;
-    totalEl.textContent=egp(ids.reduce((s,k)=>s+cart[k]*byId[k].price,0))+(made.length?' + ?':'');
-    checkout.disabled=!ids.length&&!made.length;
-    list.innerHTML=(ids.length||made.length)?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`;return `<li><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
-      <div><h4><a href="${href}">${esc(it.name)}</a></h4><div class="qty"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
-      +made.map(m=>`<li class="made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
-      <div><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE IT YOURS</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
+    const ids=Object.keys(cart),n=countOf();
+    countEl.textContent=n;$('fabCount').textContent=n;fab.classList.toggle('has',n>0);
+    const dn=$('dhN');if(dn)dn.textContent=n?n+(n===1?' ITEM':' ITEMS'):'';
+    totalEl.textContent=money();
+    checkout.disabled=!n;
+    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`,meta=L(it,'meta');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+      <div class="ci-b"><h4><a href="${href}">${esc(it.name)}</a></h4>${meta?`<small class="ci-m">${esc(meta)}</small>`:''}
+      <div class="qty"><span class="stp"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button></span><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
+      +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
+      <div class="ci-b"><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE IT YOURS</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
       +(made.length?'<li class="made-note">We will check if we can make your custom figure and send you the price on WhatsApp within 24 hours.</li>':'')
-      :'<li class="empty" style="display:block">YOUR CART IS EMPTY (FOR NOW)<br><br><a class="key" href="shop.html">START SHOPPING</a></li>';
+      :`<li class="empty"><span class="empty-ic">${cartIcon}</span><b>YOUR CART IS EMPTY (FOR NOW)</b><a class="key" href="shop.html">START SHOPPING</a></li>`;
   };
+  // the small "added to cart" box at the top right
+  const mini=document.createElement('div');mini.className='mini';mini.setAttribute('role','status');mini.setAttribute('aria-live','polite');document.body.appendChild(mini);
+  let mt;const hideMini=()=>mini.classList.remove('show');
+  const showMini=last=>{
+    const rows=[...Object.keys(cart).map(k=>({k,img:byId[k].thumb||byId[k].img,name:byId[k].name,q:cart[k],p:egp(byId[k].price*cart[k])})),
+      ...made.map(m=>({k:m.cid,img:m.photo,name:m.character,q:1,p:'PRICE IN 24H'}))];
+    rows.sort((a,b)=>(b.k===last)-(a.k===last));
+    const more=rows.length-3;
+    mini.innerHTML=`<div class="mini-h"><b>ADDED TO YOUR CART!</b><button class="mini-x" type="button" aria-label="Close">X</button></div>
+      <ul>${rows.slice(0,3).map(r=>`<li${r.k===last?' class="new"':''}>${r.img?`<img src="${esc(r.img)}" alt="">`:'<i>?</i>'}<span><b>${esc(r.name)}</b><small>x ${r.q}</small></span><em>${esc(r.p)}</em></li>`).join('')}</ul>
+      ${more>0?`<p class="mini-more">+${more} MORE</p>`:''}
+      <div class="mini-t"><span>SUBTOTAL</span><b>${money()}</b></div>
+      <div class="mini-b"><button class="key" type="button" data-mini-open>VIEW CART</button><a class="btn" href="checkout.html">CHECKOUT</a></div>`;
+    mini.classList.add('show');clearTimeout(mt);mt=setTimeout(hideMini,5000);
+  };
+  mini.addEventListener('mouseenter',()=>clearTimeout(mt));
+  mini.addEventListener('mouseleave',()=>{mt=setTimeout(hideMini,2500)});
+  mini.addEventListener('click',e=>{if(e.target.closest('.mini-x'))hideMini();if(e.target.closest('[data-mini-open]')){hideMini();open(true)}});
   render();
   // a BACK button on every page but the home page: back to where you came from (or the shop)
   {const main=document.querySelector('main.wrap');if(main&&!document.querySelector('.backbar')){
@@ -115,22 +143,24 @@
     const n=b.id==='pdAdd'&&pv&&pv._qty?pv._qty():1;
     cart[b.dataset.id]=(cart[b.dataset.id]||0)+n;save();render();
     const lb=b.querySelector('span');b.classList.add('done');lb.textContent='ADDED!';setTimeout(()=>{b.classList.remove('done');lb.textContent='ADD TO CART'},1400);
-    say('+'+n+' '+byId[b.dataset.id].name+' IN YOUR CART');
+    showMini(b.dataset.id);
   });
   list.addEventListener('click',e=>{
     const rm=e.target.closest('[data-rm]');if(rm){made=made.filter(m=>m.cid!==rm.dataset.rm);saveMade();render();return}
     const b=e.target.closest('.q');if(!b)return;
     const k=b.dataset.id;cart[k]+= +b.dataset.d;if(cart[k]<=0)delete cart[k];save();render();
   });
-  const open=o=>document.body.classList.toggle('cart-open',o);
+  const open=o=>{document.body.classList.toggle('cart-open',o);if(o)hideMini()};
   $('cartBtn').addEventListener('click',()=>open(true));
+  fab.addEventListener('click',()=>open(true));
+  {const ks=$('keepShop');if(ks)ks.addEventListener('click',()=>{open(false);if(!/shop\.html|product\.html/.test(location.pathname))location.href='shop.html'})}
   $('cartClose').addEventListener('click',()=>open(false));
   $('veil').addEventListener('click',()=>open(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
   checkout.addEventListener('click',()=>{location.href='checkout.html'});
   // shared with the checkout page
   window.CART={items:()=>Object.keys(cart).filter(k=>byId[k]).map(k=>({p:byId[k],q:cart[k]})),made:()=>made.slice(),madeLabel,
-    addMade:m=>{if(made.length>=5)return 'full';made.push({...m,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});if(!saveMade()){made.pop();m.photo='';made.push({...m,cid:Date.now().toString(36)});if(!saveMade()){made.pop();return 'full'}}render();return 'ok'},
+    addMade:m=>{if(made.length>=5)return 'full';made.push({...m,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});if(!saveMade()){made.pop();m.photo='';made.push({...m,cid:Date.now().toString(36)});if(!saveMade()){made.pop();return 'full'}}render();showMini(made[made.length-1].cid);return 'ok'},
     open:()=>open(true),clear:()=>{cart={};made=[];save();saveMade();render()},say};
 
   // mobile menu
