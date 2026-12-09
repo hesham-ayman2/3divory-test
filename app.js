@@ -46,6 +46,13 @@
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
           <p class="pd-meta">${esc(L(p,'meta'))}</p>
           <p class="pd-price x3s">${egp(p.price)}</p><p class="pd-rate" id="pdRate" hidden></p>
+          ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
+            <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
+            <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
+            <button class="btn buy-now" type="button" data-buy="${esc(p.id)}"><span>PAY NOW</span></button>
+          </div>`}
+          <h2 class="pd-sub">DETAILS</h2>
+          ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
           <dl class="stats">
             <div><dt>HEIGHT</dt><dd>${dim(p.height)}</dd></div>
             <div><dt>WIDTH</dt><dd>${dim(p.width)}</dd></div>
@@ -53,17 +60,11 @@
             <div><dt>MATERIAL</dt><dd>${esc(L(p,'material'))||'—'}</dd></div>
             <div><dt>CATEGORY</dt><dd>${esc(catName)}</dd></div>
           </dl>
-          ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
-          ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
-            <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
-            <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
-            <button class="btn buy-now" type="button" data-buy="${esc(p.id)}"><span>PAY NOW</span></button>
-          </div>`}
         </div>
       </div>
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
       <h2 class="x3s rel-h">MORE YOU WILL LOVE</h2>
-      <div class="grid" id="related">${items.filter(i=>i.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4).map(i=>card(i)).join('')}</div>`;
+      <div class="rel-grid" id="related">${items.filter(i=>i.id!==p.id&&!i.soldOut).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,6).map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.thumb||i.img)}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><em>${egp(i.price)}</em></a>`).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
       let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
       pv._qty=()=>q;

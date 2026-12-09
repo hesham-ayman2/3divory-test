@@ -468,7 +468,7 @@ a.pic{display:block;color:inherit}
 @media(max-width:860px){.pd{grid-template-columns:1fr}}
 
 /* ---------- admin ---------- */
-#related{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#related.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .adm-top{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:22px max(5vw,16px) 8px}
 .adm-top .logo-s small{font-size:10px;color:var(--c)}
@@ -850,11 +850,11 @@ body.cart-open .mini{visibility:hidden}
 /* ---------- readable text: headings, buttons and labels keep Press Start 2P; sentences use Pixelify Sans (SIL Open Font License, kept on this site) ---------- */
 @font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/pixelify-latin.woff2) format("woff2");size-adjust:155%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 :root{--tf:"Pixelify Sans","ArPix",monospace}
-:is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *){font-family:var(--tf);letter-spacing:.02em}
+:is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *,.x3s,.x3d){font-family:var(--tf);letter-spacing:.02em}
 p .key,p .btn,small.made-tag,small.made-sp,.ok-no small,.badge{font-family:"Press Start 2P","ArPix",monospace;letter-spacing:0}
-html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *){letter-spacing:0;line-height:2;font-size:14px}
-html[lang=ar] :is(.lead,.pol li,.ok-thanks):not(.chat *){font-size:15px}
-html[lang=ar] :is(small,.info .meta,.ci-m,.mini-more,.hint,.df-hint):not(.chat *){font-size:12px}
+html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,input,textarea,select,option,.ok-thanks,.locked p,.empty,.ferr,.info .meta,.mform input,.mform textarea):not(.chat *,.x3s,.x3d){letter-spacing:0;line-height:2;font-size:14px}
+html[lang=ar] :is(.lead,.pol li,.ok-thanks):not(.chat *,.x3s,.x3d){font-size:15px}
+html[lang=ar] :is(small,.info .meta,.ci-m,.mini-more,.hint,.df-hint):not(.chat *,.x3s,.x3d){font-size:12px}
 /* PAY NOW: add and go straight to checkout */
 .buy-now.sm{flex-basis:100%;min-height:40px;padding:10px 12px;font:10px "Press Start 2P","ArPix",monospace;color:var(--bg);background:var(--y);border:3px solid var(--bg);box-shadow:4px 4px 0 var(--p);cursor:pointer}
 .buy-now.sm:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--p)}
@@ -878,5 +878,21 @@ html[lang=ar] :is(body,button,input,select,textarea,.mform input,.mform select,.
 html[lang=ar] :is(.key,.btn,.add,.buy-now,.badge,label,dt,.stages li,.filters button,.cat,.mini-h b,.made-tag,.dh-n,.price,.total,.mini-t){font-weight:700}
 html[lang=ar]{--tf:"ArTextS","Pixelify Ar",sans-serif}
 html[lang=ar] :is(h1,h2,h3,.x3d,.x3s,.ph,.stage-clear){font-family:"Press Start 2P","ArPix",monospace;font-weight:400}
-html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,.ok-thanks,.locked p,.empty,.ferr,.info .meta):not(.chat *){font-weight:500;line-height:1.9}
+html[lang=ar] :is(p,small,.lead,.hint,.note,.df-hint,.ci-m,.mini-more,.pol li,.rv p,.made-note,.note-box,.how li,.ok-thanks,.locked p,.empty,.ferr,.info .meta):not(.chat *,.x3s,.x3d){font-weight:500;line-height:1.9}
 html[lang=ar] .pol summary .pt{font-family:"Press Start 2P","ArText",monospace;font-weight:700}
+/* product page: buy first, details under it */
+.pd-info .buy{margin:18px 0 26px}
+.pd-sub{margin:0 0 14px;font-weight:400;font-size:11px;color:var(--c);border-top:3px dashed var(--panel);padding-top:20px}
+.pd-desc{margin:0 0 16px}
+/* "more you will love": small tiles, several per row */
+.rel-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.rel{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel);border:3px solid var(--v);box-shadow:4px 4px 0 var(--p);transition:transform .1s,box-shadow .1s}
+.rel:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--p);border-color:var(--y)}
+.rel-pic{aspect-ratio:1;background:#fff;overflow:hidden}
+.rel-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.rel b{font-weight:400;font-size:8px;line-height:1.5;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel em{font-style:normal;font-size:8px;color:var(--y)}
+@media(max-width:900px){.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+#related.rel-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:900px){#related.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[lang=ar] .pd-price{font-family:"Press Start 2P","ArText",monospace;font-weight:400}
