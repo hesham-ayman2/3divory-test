@@ -234,10 +234,9 @@
         ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'اتلغى')}</small>` : ''))}
         ${tile(T('FIGURES SOLD', 'قطع اتباعت'), num(s.figures))}
         ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
-        ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'مستني إنستاباي')}</small><b>${num(waiting)}</b><small>${T('review transfers →', 'مراجعة التحويلات ←')}</small></button>` : ''}
-        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b><small>${T('new + being prepared →', 'جديد + بيتجهز ←')}</small></button>
+        ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'مستني إنستاباي')}</small><b>${num(waiting)}</b></button>` : ''}
+        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b></button>
       </div>
-      <p class="hint">${T('Sales are order totals with shipping, without cancelled orders and InstaPay orders still waiting for approval.', 'المبيعات = إجمالي الطلبات بالشحن، من غير الطلبات اللي اتلغت وطلبات إنستاباي اللي لسه مستنية موافقتك.')}</p>
       ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`}</section>`}
       <div class="ad-grid">
         <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر منتجات اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
@@ -259,20 +258,17 @@
         <li>${T('Then press:', 'وبعدين دوس:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT', 'ربط Telegram')}</button></li>`;
     const ntfyTopic = TEST ? '3divory-test-gd3o50iu' : topic;
     return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
-      <h3>${T('1 · The ntfy app: on your phone, even when the site is closed', '1 · أبلكيشن ntfy: على موبايلك، حتى لو الموقع مقفول')}</h3>
+      <h3>${T('1 · ntfy app', '1 · أبلكيشن ntfy')}</h3>
       ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'نزّل الأبلكيشن المجاني')} <b>ntfy</b>.</li>
-        <li>${T('Tap + and subscribe to:', 'دوس + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li>
-        <li>${T('Each new order arrives as an alert. Tap it to open that order here.', 'كل طلب جديد بيوصلك إشعار. دوس عليه يفتحلك الطلب ده هنا.')}</li></ol>
+        <li>${T('Tap + and subscribe to:', 'دوس + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li></ol>
         <button class="key" type="button" data-act="${TEST ? 'ntfytest' : 'testping'}">${T('SEND TEST', 'إرسال تجربة')}</button>`
         : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
       <details class="ad-more"><summary>${T('Optional: Telegram instead', 'اختياري: Telegram بداله')}</summary>
       ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل. كل طلب جديد هيوصلك رسالة من البوت بتاعك.')}</p>
         <button class="key" type="button" data-act="testping">${T('SEND TEST', 'إرسال تجربة')}</button>${TEST ? `<button class="key" type="button" data-act="tgoff">${T('DISCONNECT', 'فصل')}</button>` : ''}`
         : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد ما تضيف الـ Secret، افتح الصفحة دي تاني.')}</p>`}
-      ${TEST ? `<p class="hint">${T('Test link: orders placed from this app send the Telegram message straight from the page. Use a test bot here; on Cloudflare the key is kept on the server.', 'لينك التجربة: الطلبات اللي بتتعمل من الأبلكيشن ده بتبعت رسالة Telegram من الصفحة نفسها. استخدم بوت للتجربة هنا؛ على Cloudflare المفتاح بيتحفظ على السيرفر.')}</p>` : ''}
       <p class="ad-msg" aria-live="polite"></p></details>
-      <h3>${T('2 · On this device, while this page is open', '2 · على الجهاز ده، والصفحة دي مفتوحة')}</h3>
-      <p class="hint">${T('The page checks for new orders every 30 seconds, plays a cash register sound and shows a pop-up.', 'الصفحة بتشوف لو فيه طلبات جديدة كل 30 ثانية، وبتعمل صوت فلوس وتطلع رسالة.')}</p>
+      <h3>${T('2 · This device', '2 · الجهاز ده')}</h3>
       ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('ENABLE POP-UPS', 'تفعيل الإشعارات')}</button>`}
       <button class="key" type="button" data-act="beep">${T('TEST SOUND', 'تجربة الصوت')}</button></section>`;
   }
@@ -282,7 +278,7 @@
     const count = k => list.filter(o => k === 'all' || o.status === k).length;
     const shown = list.filter(o => (filter === 'all' || o.status === filter) && (!q || String(o.no).includes(q) || String(o.name || '').toLowerCase().includes(q) || String(o.gov || '').toLowerCase().includes(q)));
     return `${X.excelBox()}<div class="od-bar"><div class="filters">${[['all', T('ALL', 'الكل')], ...Object.entries(ST)].map(([k, l]) => `<button class="key${filter === k ? ' on' : ''}" type="button" data-f="${k}">${l} · ${count(k)}</button>`).join('')}</div></div>
-      <label class="ad-search">${T('SEARCH: ORDER NUMBER, NAME OR GOVERNORATE', 'دوّر: رقم الطلب أو الاسم أو المحافظة')}<input type="search" data-search value="${esc(search)}" autocomplete="off"></label>
+      <label class="ad-search"><input type="search" data-search value="${esc(search)}" autocomplete="off" placeholder="🔍 ${T('Search orders', 'بحث في الطلبات')}" aria-label="${T('Search orders', 'بحث في الطلبات')}"></label>
       ${shown.length ? `<ul class="od-list">${shown.map(o => `<li class="od-row s-${esc(o.status)}">
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
           <b>${unread.has(o.no) ? '<mark class="ad-new">NEW!</mark> ' : ''}#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
@@ -305,7 +301,7 @@
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<details class="od-hist"><summary>${T('History', 'السجل')}</summary><ul class="ad-hist">${hist}</ul></details>` : ''}</section>
       ${X.orderExtra(o)}
-      ${o.remote ? `<p class="hint">${T('Test link: this order came from another device, so its name, phone and address are not shown here (they would be public). On Cloudflare you will see everything.', 'لينك التجربة: الطلب ده جه من جهاز تاني، فالاسم والموبايل والعنوان مش ظاهرين هنا (عشان ما يبقوش متاحين لأي حد). على Cloudflare هتشوف كل حاجة.')}</p>` : ''}
+      ${o.remote ? `<p class="hint">${T('Customer details are hidden on the test link.', 'بيانات العميل مخفية في لينك التجربة.')}</p>` : ''}
     </div>`;
   }
 

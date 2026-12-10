@@ -64,13 +64,13 @@ window.TDXAdminX = ctx => {
       <label>${T('BADGE', 'العلامة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'مفيش')}</option>`).join('')}</select></label>
       <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
       <label class="full">${T('DESCRIPTION', 'الوصف')}<textarea name="desc" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
-      <label class="full">${T('PHOTO', 'الصورة')}${isNew ? '' : ` <small>(${T('leave empty to keep the photo', 'سيبها فاضية عشان الصورة تفضل زي ما هي')})</small>`}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
+      <label class="full">${T('PHOTO', 'الصورة')}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
       <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
         ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'امسح')}</button>` : ''}</div></form>`;
     const cOn = cat.set.custom !== false;
     return `<section class="px-feat${cOn ? ' on' : ''}"><div><b>🎨 ${T('Make Your Own', 'تصميمك الخاص')}</b>
-        <small>${cOn ? T('Live: customers can request custom designs.', 'شغال: العملاء يقدروا يطلبوا تصميم خاص.') : T('Paused: hidden from the site, requests are closed.', 'متوقف: مخفي من الموقع والطلبات مقفولة.')}</small></div>
+</div>
         <label class="sw" title="${T('On / off', 'شغال / واقف')}"><input type="checkbox" data-cust${cOn ? ' checked' : ''} aria-label="${T('Make Your Own on / off', 'تشغيل / إيقاف تصميمك الخاص')}"><span></span></label></section>
       <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
@@ -93,18 +93,16 @@ window.TDXAdminX = ctx => {
   function codesTab() {
     if (!cat || codes === null) { loadCat(); return `<p class="hint">${T('Loading...', 'بيحمّل...')}</p>` }
     return `<section class="ad-box px-codes"><h3>🏷️ ${T('Promo codes', 'أكواد الخصم')} · ${codes.length}</h3>
-      <p class="hint">${T('Customers type the code at checkout. The discount is on the products, not the shipping. Changes work on the shop right away.', 'العميل بيكتب الكود في صفحة إتمام الطلب. الخصم على المنتجات، مش على الشحن. أي تعديل بيشتغل في المتجر على طول.')}</p>
       <form class="cd-add" data-cadd>
         <label>${T('NEW CODE', 'كود جديد')}<input name="code" placeholder="SUMMER20" maxlength="20" autocapitalize="characters" autocomplete="off" required></label>
         <label>${T('DISCOUNT %', 'نسبة الخصم %')}<input name="pct" type="number" inputmode="numeric" min="1" max="90" placeholder="20" required></label>
         <button class="btn" type="submit">+ ${T('ADD CODE', 'إضافة كود')}</button></form>
-      <p class="hint">${T('Letters, numbers, - and _ only. Discount from 1% to 90%.', 'حروف إنجليزي وأرقام و - و _ بس. الخصم من 1% لـ 90%.')}</p>
       ${codes.length ? `<ul class="cd-list">${codes.map((k, i) => `<li class="${k.on !== false ? '' : 'off'}"><b>${esc(k.code)}</b>
         <span class="cd-pct"><input type="number" min="1" max="90" value="${+k.pct}" data-cpct="${i}" aria-label="%">%</span>
         <small>${T('used', 'اتستخدم')} ${+k.uses || 0}×</small>
         <label class="sw" title="${T('On / off', 'شغال / واقف')}"><input type="checkbox" data-con="${i}"${k.on !== false ? ' checked' : ''}><span></span></label>
         <em class="cd-st">${k.on !== false ? T('ON', 'شغال') : T('OFF', 'واقف')}</em>
-        <button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'امسح')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet. Add your first one above.', 'مفيش أكواد لسه. ضيف أول كود من فوق.')}</p>`}</section>`;
+        <button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'امسح')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet.', 'مفيش أكواد.')}</p>`}</section>`;
   }
 
   // ---------- INBOX tab: reviews to approve, custom figure requests ----------
@@ -124,7 +122,6 @@ window.TDXAdminX = ctx => {
     return `<h2>${T('Custom figure requests', 'طلبات التصميم الخاص')} · ${cu.filter(c => c.status !== 'done').length}</h2>
       ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'مفيش طلبات لسه.')}</p>`}
       <h2>${T('Reviews to approve', 'تقييمات مستنية موافقتك')} · ${wait.length}</h2>
-      <p class="hint">${T('A review shows on the figure page only after you approve it.', 'التقييم بيظهر في صفحة المنتج بس بعد ما توافق عليه.')}</p>
       ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'مفيش حاجة مستنية.')}</p>`}
       ${okd.length ? `<details class="ad-more"><summary>${T('Reviews on the site', 'التقييمات اللي في السايت')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
   }
