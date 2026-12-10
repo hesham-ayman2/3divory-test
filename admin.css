@@ -222,3 +222,9 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
   .od-det{padding:10px}
 }
 @media(prefers-color-scheme:dark){.ad-tab:not(.on):hover,.ic-btn:hover{background:#24242b}.ad-test{background:#0c2a3d;border-color:#164e70}}
+
+/* Make Your Own on / off (products tab) */
+.px-feat{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:0 0 16px;border:1px solid var(--line,#e3e3e8);border-radius:14px;background:var(--card,#fff)}
+.px-feat b{display:block;font-size:14px}
+.px-feat small{display:block;margin-top:4px;font-size:12px;color:#b4232a}
+.px-feat.on small{color:#15803d}

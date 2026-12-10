@@ -5,6 +5,13 @@
 
   const {glyph,themeVars,esc,egp,L,card,CATS,style}=TDX;
   const SITE=TDX.load(); window.SITE=SITE;
+  // Make Your Own switched off from the admin page: hide its links, drop custom items from the cart, close the page
+  if(SITE.customOn===false){
+    document.documentElement.classList.add('no-custom');
+    try{localStorage.removeItem('3divory-made')}catch(e){}
+    const cm=document.querySelector('main.custom');
+    if(cm)cm.innerHTML='<h1 class="ph x3d">MAKE YOUR OWN</h1><div class="panel custom-off"><h2 class="x3s">COMING BACK SOON</h2><p>We are not taking custom design requests right now. Have a look at our ready-made figures in the meantime.</p><a class="btn" href="shop.html"><span>GO TO THE SHOP</span></a></div>';
+  }
   const items=SITE.products.filter(p=>!p.hidden);
   const byId=Object.fromEntries(SITE.products.map(i=>[i.id,i]));
   const $=id=>document.getElementById(id);

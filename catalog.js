@@ -4,9 +4,10 @@
 window.TDXCat = (() => {
   const TEST_KEY = '3divory-catalog-test';
   const EDIT = ['name', 'price', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
-  const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [] });
+  const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) } });
   function apply(site, cat) {
     cat = clean(cat);
+    site.customOn = cat.set.custom;                     // Make Your Own: the owner can switch it off from the admin page
     const list = (site.products || []).concat(cat.added.map(p => ({ style: 'arcade', ...p, thumb: p.img })));
     site.products = list.map(p => {
       const o = cat.over[p.id]; if (!o) return p;

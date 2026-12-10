@@ -971,3 +971,8 @@ html[lang=ar] .ch-msg{font-size:14px;line-height:1.75}
 html[lang=ar] .chat .ch-chips button{font-size:13px}
 html[lang=ar] .chat .ch-form input{font-size:14px}
 html[lang=ar] .ch-fab{font-size:14px}
+
+/* Make Your Own switched off from the admin page */
+.no-custom a[href$="custom.html"]{display:none!important}
+.custom-off{max-width:620px;margin:0 auto;padding:32px 24px;text-align:center}
+.custom-off p{color:var(--mute);margin:16px 0 24px;line-height:1.9}

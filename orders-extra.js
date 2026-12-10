@@ -68,7 +68,11 @@ window.TDXAdminX = ctx => {
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
       <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
         ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'امسح')}</button>` : ''}</div></form>`;
-    return `<div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
+    const cOn = cat.set.custom !== false;
+    return `<section class="px-feat${cOn ? ' on' : ''}"><div><b>🎨 ${T('Make Your Own', 'تصميمك الخاص')}</b>
+        <small>${cOn ? T('Live: customers can request custom designs.', 'شغال: العملاء يقدروا يطلبوا تصميم خاص.') : T('Paused: hidden from the site, requests are closed.', 'متوقف: مخفي من الموقع والطلبات مقفولة.')}</small></div>
+        <label class="sw" title="${T('On / off', 'شغال / واقف')}"><input type="checkbox" data-cust${cOn ? ' checked' : ''} aria-label="${T('Make Your Own on / off', 'تشغيل / إيقاف تصميمك الخاص')}"><span></span></label></section>
+      <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
       <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
@@ -198,6 +202,9 @@ window.TDXAdminX = ctx => {
   async function change(e) {
     const t = e.target;
     if (t.dataset.price !== undefined) { setOver(t.dataset.price, 'price', Math.max(0, Math.round(+t.value || 0))); await saveCat(); return true }
+    if (t.dataset.cust !== undefined) {
+      if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف تصميمك الخاص؟ هيختفي من الموقع ومحدش هيقدر يطلب تصميم خاص جديد.'))) { t.checked = true; return true }
+      cat.set = { ...(cat.set || {}), custom: t.checked }; await saveCat(); draw(); return true }
     if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
     if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'الخصم من 1 لـ 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }

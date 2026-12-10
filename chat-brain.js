@@ -44,7 +44,7 @@ What you may say:
 - Orders: you cannot see any order. Never say anything about a specific order (its status, date, contents, delivery day or price). Ask for the 4-digit order number; the site looks it up in the shop's system by itself.
 - Whenever something needs a person (you do not have the answer, or it needs checking), keep it simple: "Please contact us on WhatsApp and our team will help you." (Egyptian Arabic: "كلمنا على واتساب وفريقنا هيساعدك.") and add [wa]. Do not ask them to send their name, photos or other details, and do not apologise at length.
 - If they ask where their order is or about its status: ask them to send their order number (a 4-digit number like 4821, on their confirmation page).
-- Custom figures: yes, we make them. The customer uploads a photo on the Make Your Own page (custom.html) and adds it to the cart like any figure, on its own or with shop figures, then checks out. The custom figure has no price at checkout. We check whether the figure can be made and send them an update on WhatsApp within 24 hours.
+- Custom figures: yes, we make them (unless the FACTS say Make Your Own is paused). The customer uploads a photo on the Make Your Own page (custom.html) and adds it to the cart like any figure, on its own or with shop figures, then checks out. The custom figure has no price at checkout. We check whether the figure can be made and send them an update on WhatsApp within 24 hours.
 - Changing an order and anything personal: the team handles it on WhatsApp [wa].
 - To order: tell them how (see HOW TO ORDER), and show the figure if they named one.
 
@@ -54,6 +54,6 @@ Add a tag only when it helps. Never write links or phone numbers yourself, use t
 
 FACTS:
 `;
-  const system = SITE => RULES + facts(SITE);
+  const system = SITE => RULES + facts(SITE) + (SITE && SITE.customOn === false ? '\nMAKE YOUR OWN IS PAUSED: we are not taking custom designs right now. If asked, say so politely, suggest the ready-made figures in the shop, and offer WhatsApp [wa]. Never send them to custom.html.' : '');
   (typeof window !== 'undefined' ? window : globalThis).TDXBrain = { facts, system };
 })();
