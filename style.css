@@ -1036,12 +1036,26 @@ html[lang=ar] .pol .pol-b ul li::marker{content:"■  "}
 .ad-run span{display:inline-flex;gap:6px}.ad-run b{font-weight:400;color:var(--v)}
 html[dir=rtl] .ad-run{animation-name:adtickr}
 @keyframes adtick{to{transform:translateX(-50%)}}@keyframes adtickr{to{transform:translateX(50%)}}
-.ad-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.ad-track::-webkit-scrollbar{display:none}
-.ad-slide{--ac:var(--y);flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;padding:6px 16px 6px 8px;min-height:160px;color:#fff;text-decoration:none;position:relative;overflow:hidden;
+.ad-track{display:grid;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ad-slide{--ac:var(--y);grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;padding:6px 16px 6px 8px;min-height:160px;color:#fff;text-decoration:none;position:relative;overflow:hidden;
   background:radial-gradient(ellipse 60% 120% at 15% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),#120729}
 html[dir=rtl] .ad-slide{background:radial-gradient(ellipse 60% 120% at 85% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),#120729}
 .ad-slide.k1{--ac:var(--c)}.ad-slide.k2{--ac:var(--p)}.ad-slide.k3{--ac:#ff8a1f}
+.ad-slide.cur{opacity:1;visibility:visible;transition:opacity .5s}
+.ad-slide img{-webkit-user-drag:none;pointer-events:none}
+/* when a slide comes in: the figure rises and the motif spins in, the words follow one by one */
+.ad-slide.cur .ad-stage{animation:adin .7s cubic-bezier(.2,1.4,.4,1) both}
+.ad-slide.cur .ad-txt>*{animation:adup .5s ease-out both}
+.ad-slide.cur .ad-txt>:nth-child(2){animation-delay:.08s}.ad-slide.cur .ad-txt>:nth-child(3){animation-delay:.16s}.ad-slide.cur .ad-txt>:nth-child(4){animation-delay:.24s}
+@keyframes adin{from{opacity:0;transform:translateY(18px) scale(.8)}}
+@keyframes adup{from{opacity:0;transform:translateY(10px)}}
+/* a thin bar that fills up until the next figure, and a soft glow around the frame in the figure's colour */
+.adbar::after{content:"";position:absolute;left:0;top:calc(100% - 3px);height:3px;width:100%;background:var(--ac,var(--y));transform:scaleX(0);transform-origin:left;z-index:4}
+html[dir=rtl] .adbar::after{transform-origin:right}
+.adbar.tick::after{animation:adbar 4.5s linear both}
+.adbar:hover::after{animation-play-state:paused}
+@keyframes adbar{to{transform:scaleX(1)}}
+.adbar{transition:border-color .5s;border-color:var(--ac,var(--y))}
 .ad-slide:focus-visible{outline:3px dashed var(--y);outline-offset:-6px}
 
 /* the stage: a motif in 3D behind the cut-out figure */
@@ -1092,4 +1106,4 @@ html[dir=rtl] .ad-dots{right:auto;left:12px}
   .ad-stage{height:132px}.ad-fig{max-height:116px}.ad-mot{width:112px;height:112px;margin:-62px 0 0 -56px}.ad-name{font-size:11px}.ad-price{font-size:10px}}
 @media (min-width:900px){.ad-slide{grid-template-columns:200px minmax(0,1fr);gap:24px;padding:6px 30px 6px 20px;min-height:184px}
   .ad-stage{height:176px}.ad-fig{max-height:156px}.ad-mot{width:150px;height:150px;margin:-84px 0 0 -75px}}
-@media (prefers-reduced-motion:reduce){.ad-run,.ad-fig,.adbar svg,.m-bat::before,.m-ring i{animation:none}.m-heart svg{opacity:.7;animation:none;transform:translateX(var(--x))}}
+@media (prefers-reduced-motion:reduce){.adbar::after,.ad-slide.cur .ad-stage,.ad-slide.cur .ad-txt>*,.ad-run,.ad-fig,.adbar svg,.m-bat::before,.m-ring i{animation:none}.m-heart svg{opacity:.7;animation:none;transform:translateX(var(--x))}}

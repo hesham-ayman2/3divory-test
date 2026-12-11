@@ -55,22 +55,27 @@
     const motif=p=>{const k=(p.id+' '+p.name).toLowerCase();return /spider|symbiote/.test(k)?'web':/bat/.test(k)?'bat':/sonic/.test(k)?'ring':/kitty|hello/.test(k)?'heart':'halo'};
     const box=document.createElement('section');box.className='adbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
     box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
-      <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
+      <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" draggable="false" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
         <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
         <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</span></span></a>`).join('')}</div>
       ${promo.length>1?`<div class="ad-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
     const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
     const track=box.querySelector('.ad-track'),dots=[...box.querySelectorAll('[data-go]')];
-    const at=()=>Math.round(Math.abs(track.scrollLeft)/track.clientWidth);
-    const go=i=>{const n=promo.length;i=(i+n)%n;track.scrollTo({left:(AR?-1:1)*i*track.clientWidth,behavior:'smooth'})};
-    const mark=()=>{const i=at();dots.forEach((d,k)=>d.classList.toggle('on',k===i));track.querySelectorAll('.ad-slide').forEach((s,k)=>s.classList.toggle('cur',k===i))};
-    track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark();
-    box.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){go(+d.dataset.go);hold()}});
+    // the slides sit on top of each other and cross-fade in place (no sideways scrolling, so nothing can end up half-way)
+    const slides=[...track.querySelectorAll('.ad-slide')],n=slides.length;let cur=0;
+    const show=i=>{cur=(i+n)%n;slides.forEach((s,k)=>{s.classList.toggle('cur',k===cur);s.tabIndex=k===cur?0:-1;s.setAttribute('aria-hidden',k===cur?'false':'true')});dots.forEach((d,k)=>d.classList.toggle('on',k===cur));box.style.setProperty('--ac',getComputedStyle(slides[cur]).getPropertyValue('--ac'));box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick')};
+    const go=i=>show(i);show(0);
+    box.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){e.preventDefault();go(+d.dataset.go);hold()}});
+    // swipe left or right to change (a swipe does not open the product)
+    let x0=null,moved=false;
+    track.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false},{passive:true});
+    track.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){moved=true;go(cur+((dx<0)!==AR?1:-1));hold()}},{passive:true});
+    track.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}});
     // turns by itself every few seconds; stops while the visitor touches it, and for people who prefer less motion
     let tm=null,paused=false;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const run=()=>{clearInterval(tm);if(!still&&promo.length>1)tm=setInterval(()=>{if(!paused&&!document.hidden)go(at()+1)},4500)};
+    const run=()=>{clearInterval(tm);if(!still&&n>1)tm=setInterval(()=>{if(!paused&&!document.hidden)go(cur+1)},4500)};
     const hold=()=>{paused=true;clearTimeout(box._t);box._t=setTimeout(()=>{paused=false},8000)};
-    ['pointerdown','touchstart','wheel'].forEach(ev=>track.addEventListener(ev,hold,{passive:true}));
+    track.addEventListener('touchstart',hold,{passive:true});
     box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
     run();
   }
