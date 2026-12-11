@@ -30,7 +30,7 @@
       
       
       // contact
-      "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.":'عندك سؤال؟ كلمنا أو ابعتلنا رسالة.',
+      "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.":'عندك سؤال؟ كلمنا أو ابعتلنا رسالة.',"Questions about a figure, an order or delivery? Follow us or message us on WhatsApp.":'عندك سؤال؟ تابعنا أو كلمنا على واتساب.',"Follow us or message us on WhatsApp.":'تابعنا أو كلمنا على واتساب.','WHATSAPP NUMBER':'رقم الواتساب',
       'WORLD 1-1':'العالم 1-1','FOLLOW US':'تابعنا','FOLLOW US!':'تابعنا!','REPLAY':'إعادة','PLAYER INFO':'بياناتنا',
       'PHONE':'التليفون','EMAIL':'الإيميل','LOCATION':'العنوان','OPEN HOURS':'مواعيد العمل','Cairo, Egypt':'القاهرة، مصر',
       'Sat to Thu':'من السبت للخميس','12 PM to 10 PM':'من 12 الضهر لـ 10 بالليل',"DROP US A MESSAGE":'ابعتلنا رسالة',

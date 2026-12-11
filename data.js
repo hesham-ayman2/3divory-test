@@ -41,8 +41,8 @@ window.SITE_DEFAULT={
    ]
   },
   "order": {
-   "en": "Sure, send me your order number (4 digits, like 4821) and I'll check it.",
-   "ar": "أكيد، ابعتلي رقم الطلب (4 أرقام زي 4821) وأنا أشوفهولك."
+   "en": "Of course. Please send me your order number (4 digits, like 4821) and I'll check it for you.",
+   "ar": "أكيد، ابعتلي رقم الطلب (4 أرقام، زي 4821) وأنا أراجعه لحضرتك."
   },
   "returns": {
    "en": "Sorry about that! For any refund, return or exchange, please contact us on WhatsApp and our team will take care of it with you.",
@@ -61,24 +61,24 @@ window.SITE_DEFAULT={
    "ar": "بنستخدم اسمك وتليفونك وعنوانك بس عشان نوصلك الطلب، ومش بنديهم لحد غير شركة الشحن."
   },
   "contact": {
-   "en": "Here's how to reach us:",
-   "ar": "تقدر توصلنا بالطرق دي:"
+   "en": "You can reach us on:",
+   "ar": "تقدر حضرتك تتواصل معانا من هنا:"
   },
   "welcome": {
    "title": {
     "en": "Welcome to 3DIVORY 👋",
-    "ar": "أهلًا بيك في 3DIVORY 👋"
+    "ar": "أهلًا بحضرتك في 3DIVORY 👋"
    },
-   "en": "How can I help you today?",
-   "ar": "أقدر أساعدك في إيه النهارده؟"
+   "en": "How may I help you today?",
+   "ar": "أقدر أساعدك إزاي النهارده؟"
   },
   "hello": {
-   "en": "Hi 👋 How can I help?",
-   "ar": "أهلًا بيك 👋 أقدر أساعدك في إيه؟"
+   "en": "Hello 👋 How may I help you?",
+   "ar": "أهلًا بحضرتك 👋 أقدر أساعدك إزاي؟"
   },
   "thanks": {
-   "en": "Anytime 🙏",
-   "ar": "العفو، تحت أمرك في أي وقت 🙏"
+   "en": "My pleasure, anytime 🙏",
+   "ar": "العفو، تحت أمر حضرتك في أي وقت 🙏"
   },
   "track": {
    "pending": {
@@ -115,41 +115,41 @@ window.SITE_DEFAULT={
    }
   },
   "howareyou": {
-   "en": "All good, thanks for asking 😄 How can I help?",
-   "ar": "الحمد لله تمام 😄 أقدر أساعدك في إيه؟"
+   "en": "Very well, thank you for asking 😊 How may I help?",
+   "ar": "الحمد لله، شكرًا لسؤال حضرتك 😊 أقدر أساعدك إزاي؟"
   },
   "praise": {
-   "en": "Thank you so much 💜 Really glad you like it!",
-   "ar": "ميرسي جدًا 💜 مبسوطين إنها عجبتك!"
+   "en": "Thank you, that's very kind of you 💜 It truly means a lot to us.",
+   "ar": "ألف شكر لذوق حضرتك 💜 ده بيسعدنا جدًا."
   },
   "complain": {
-   "en": "We're really sorry about that 🙏 Message us on WhatsApp and we'll sort it out with you personally.",
-   "ar": "حقك علينا 🙏 كلمنا واتساب وهنتابع معاك بنفسنا ونحلها."
+   "en": "We sincerely apologise 🙏 Please message us on WhatsApp and we'll personally follow up until it's resolved.",
+   "ar": "حق حضرتك علينا، ونعتذر جدًا 🙏 ياريت تكلمنا على واتساب، وهنتابع مع حضرتك بنفسنا لحد ما نحلها."
   },
   "bye": {
-   "en": "Take care 👋 Come back anytime!",
-   "ar": "نورتنا 👋 تعالى في أي وقت!"
+   "en": "Thank you for stopping by 🌷 We're here whenever you need us.",
+   "ar": "نورتنا 🌷 في انتظار حضرتك في أي وقت."
   },
   "who": {
-   "en": "I'm Pixel from 3DIVORY 👋 Ask me anything about our figures or your order.",
-   "ar": "أنا Pixel من 3DIVORY 👋 اسألني عن أي حاجة تخص المنتجات أو طلبك."
+   "en": "I'm Pixel, the 3DIVORY assistant 👋 Happy to help with anything about our figures or your order.",
+   "ar": "أنا Pixel، مساعد 3DIVORY 👋 تحت أمر حضرتك في أي سؤال عن المنتجات أو الطلبات."
   },
   "ok": {
-   "en": "Great 👍 Anything else?",
-   "ar": "تمام 👍 محتاج حاجة تانية؟"
+   "en": "Great 👍 Anything else I can help with?",
+   "ar": "تمام 👍 أي خدمة تانية؟"
   },
   "laugh": {
    "en": "😄",
    "ar": "😄"
   },
   "unsure": {
-   "en": "Sorry, I didn't quite get that 😅 Could you say it another way?",
-   "ar": "معلش مفهمتش قصدك 😅 ممكن توضحلي أكتر؟"
+   "en": "I'm sorry, I didn't quite catch that 🙏 Could you rephrase it?",
+   "ar": "معلش، مقدرتش أفهم قصد حضرتك 🙏 ممكن توضحلي أكتر؟"
   }
  },
  "contact": {
-  "lead": "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.",
-  "lead_ar": "عندك سؤال؟ كلمنا أو ابعتلنا رسالة.",
+  "lead": "Questions about a figure, an order or delivery? Follow us or message us on WhatsApp.",
+  "lead_ar": "عندك سؤال؟ تابعنا أو كلمنا على واتساب.",
   "phone": "+20 100 874 8402",
   "whatsapp": "201008748402",
   "email": "",
@@ -160,6 +160,13 @@ window.SITE_DEFAULT={
   "hours2": "12 PM to 10 PM",
   "hours2_ar": "من 12 الضهر لـ 10 بالليل",
   "socials": [
+   {
+    "k": "wa",
+    "name": "WHATSAPP",
+    "handle": "+20 100 874 8402",
+    "url": "https://wa.me/201008748402",
+    "show": true
+   },
    {
     "k": "ig",
     "name": "INSTAGRAM",
@@ -175,38 +182,10 @@ window.SITE_DEFAULT={
     "show": true
    },
    {
-    "k": "xx",
-    "name": "X / TWITTER",
-    "handle": "@3divory",
-    "url": "https://x.com/3divory",
-    "show": true
-   },
-   {
     "k": "fb",
     "name": "FACEBOOK",
     "handle": "/3divory",
     "url": "https://facebook.com/3divory",
-    "show": true
-   },
-   {
-    "k": "wa",
-    "name": "WHATSAPP",
-    "handle": "+20 100 874 8402",
-    "url": "https://wa.me/201008748402",
-    "show": true
-   },
-   {
-    "k": "sc",
-    "name": "SNAPCHAT",
-    "handle": "@3divory",
-    "url": "",
-    "show": true
-   },
-   {
-    "k": "yt",
-    "name": "YOUTUBE",
-    "handle": "@3divory",
-    "url": "",
     "show": true
    }
   ]
@@ -243,8 +222,8 @@ window.SITE_DEFAULT={
     ],
     "key": "returns",
     "chat": {
-     "en": "You can return it within 14 days of receiving it, no reason needed. If it's just a change of mind, the return shipping is on you.",
-     "ar": "تقدر ترجّع المنتج خلال 14 يوم من استلامه، ومش لازم تقولنا السبب. بس لو رجّعته عشان غيرت رأيك، شحن الرجوع بيبقى عليك."
+     "en": "You can return the figure within 14 days of receiving it, and there's no need to give a reason. If it's a change of mind, the return shipping is on you.",
+     "ar": "تقدر حضرتك ترجّع المنتج خلال 14 يوم من استلامه، ومش مطلوب تذكر السبب. ولو الإرجاع بسبب تغيير رأي، مصاريف شحن الرجوع بتكون على حضرتك."
     }
    },
    {
@@ -282,8 +261,8 @@ window.SITE_DEFAULT={
     ],
     "key": "damaged",
     "chat": {
-     "en": "If it arrives broken, faulty or not what you ordered, you can get a replacement, a return or a refund, and we cover the return shipping. Just send us a photo or video on WhatsApp.",
-     "ar": "لو المنتج وصلك مكسور أو فيه عيب أو مش اللي طلبته، من حقك تبدّله أو ترجّعه أو تسترد فلوسك، وشحن الرجوع علينا. ابعتلنا بس صورة أو فيديو على واتساب."
+     "en": "If it arrives broken, faulty or different from your order, you can have it replaced, returned or refunded, and we cover the return shipping. All we need is a photo or video of the issue on WhatsApp.",
+     "ar": "لو المنتج وصل لحضرتك مكسور أو فيه عيب أو مختلف عن طلبك، من حق حضرتك تستبدله أو ترجّعه أو تسترد المبلغ، ومصاريف شحن الرجوع علينا. كل المطلوب صورة أو فيديو للمشكلة على واتساب."
     }
    },
    {
@@ -313,8 +292,8 @@ window.SITE_DEFAULT={
     ],
     "key": "custom",
     "chat": {
-     "en": "Custom figures can't be returned for a change of mind if they match what you approved. If one is faulty or not as agreed, you're fully covered. Regular shop figures don't count as custom.",
-     "ar": "التصميم الخاص مينفعش يترجع عشان غيرت رأيك طالما طالع زي ما وافقت عليه. لكن لو فيه عيب أو مختلف عن المتفق عليه، حقك محفوظ. والمنتجات العادية من المتجر مش بتتحسب تصميم خاص."
+     "en": "Custom figures are made especially for you, so they can't be returned for a change of mind if they match what we agreed. If one is faulty or not as agreed, you're fully covered. Regular shop figures don't count as custom.",
+     "ar": "التصميم الخاص بيتنفذ مخصوص لحضرتك، فمش بيترجع بسبب تغيير الرأي طالما مطابق للي اتفقنا عليه. لكن لو فيه عيب أو مختلف عن المتفق عليه، حق حضرتك محفوظ بالكامل. والمنتجات العادية من المتجر مش بتتحسب تصميم خاص."
     }
    },
    {
@@ -340,8 +319,8 @@ window.SITE_DEFAULT={
     ],
     "key": "condition",
     "chat": {
-     "en": "For a change-of-mind return, it needs to come back in the same condition. Damage from misuse or changes after delivery can affect the return.",
-     "ar": "لو بترجّعه عشان غيرت رأيك، لازم يرجع بنفس حالته. أي تلف من سوء الاستخدام أو تعديل بعد الاستلام ممكن يأثر على الإرجاع."
+     "en": "For a change-of-mind return, the figure should come back in the same condition you received it. Damage from misuse or changes after delivery may affect the return.",
+     "ar": "في حالة الإرجاع بسبب تغيير الرأي، لازم المنتج يرجع بنفس حالته وقت الاستلام. وأي تلف نتيجة سوء استخدام أو تعديل بعد الاستلام ممكن يأثر على قبول الإرجاع."
     }
    },
    {
@@ -384,8 +363,8 @@ window.SITE_DEFAULT={
     ],
     "key": "printing",
     "chat": {
-     "en": "That's part of 3D printing 👌 Faint layer lines and small differences in finish or colour aren't defects. A real defect is always covered, though.",
-     "ar": "دي طبيعة الطباعة 3D 👌 خطوط الطبقات الخفيفة والفروق البسيطة في التشطيب أو اللون مش عيوب. لكن لو فيه عيب حقيقي، حقك محفوظ."
+     "en": "That's the nature of 3D printing: faint layer lines and small differences in finish or colour aren't defects. A genuine defect is, of course, always covered.",
+     "ar": "دي طبيعة الطباعة 3D: خطوط الطبقات الخفيفة والفروق البسيطة في التشطيب أو اللون مش بتعتبر عيوب. لكن لو فيه عيب حقيقي، حق حضرتك محفوظ طبعًا."
     }
    },
    {
@@ -429,8 +408,8 @@ window.SITE_DEFAULT={
     ],
     "key": "request",
     "chat": {
-     "en": "Send us your order number, name, the figure and the reason on WhatsApp, plus a photo or video if it's damaged. We'll reply with the next steps.",
-     "ar": "ابعتلنا على واتساب رقم الطلب واسمك والمنتج والسبب، ولو فيه تلف ابعت صورة أو فيديو. وهنرد عليك بالخطوات."
+     "en": "Kindly send us your order number, name, the figure and the reason on WhatsApp, with a photo or video if it's damaged. Our team will get back to you with the next steps.",
+     "ar": "ياريت حضرتك تبعتلنا على واتساب رقم الطلب والاسم والمنتج وسبب الإرجاع، ولو فيه تلف ياريت صورة أو فيديو. وفريقنا هيرد على حضرتك بالخطوات."
     }
    },
    {
@@ -461,8 +440,8 @@ window.SITE_DEFAULT={
     ],
     "key": "refunds",
     "chat": {
-     "en": "Your money goes back the same way you paid, unless we agree otherwise. If you paid cash, we'll call you to arrange it. For a faulty item, it costs you nothing.",
-     "ar": "الفلوس بترجع بنفس طريقة الدفع، إلا لو اتفقنا على غير كده. لو دفعت كاش، هنكلمك نتفق على الطريقة. ولو المنتج فيه عيب، مش هتدفع أي حاجة."
+     "en": "The amount is refunded the same way you paid, unless we agree otherwise. If you paid cash, our team will contact you to arrange it. For a faulty item, it costs you nothing.",
+     "ar": "المبلغ بيرجع بنفس طريقة الدفع، إلا لو اتفقنا مع حضرتك على طريقة تانية. لو الدفع كان كاش، فريقنا هيتواصل مع حضرتك لترتيب الاسترداد. ولو المنتج فيه عيب، مش هتتحمل أي تكلفة."
     }
    },
    {
@@ -483,8 +462,8 @@ window.SITE_DEFAULT={
     ],
     "key": "legal",
     "chat": {
-     "en": "Our policy follows Egyptian Consumer Protection Law No. 181 of 2018, so your legal rights always come first.",
-     "ar": "سياستنا ماشية على قانون حماية المستهلك رقم 181 لسنة 2018، وحقك القانوني دايمًا محفوظ."
+     "en": "Our policy follows Egyptian Consumer Protection Law No. 181 of 2018, and your legal rights always come first.",
+     "ar": "سياستنا ملتزمة بقانون حماية المستهلك المصري رقم 181 لسنة 2018، وحقوق حضرتك القانونية دايمًا محفوظة."
     }
    },
    {
@@ -510,8 +489,8 @@ window.SITE_DEFAULT={
     ],
     "key": "contact",
     "chat": {
-     "en": "For returns, exchanges or refunds, call or WhatsApp us on {phone}.",
-     "ar": "لأي استرجاع أو استبدال أو استرداد، كلمنا تليفون أو واتساب على {phone}."
+     "en": "For returns, exchanges or refunds, please message us on WhatsApp at {phone}.",
+     "ar": "لأي استرجاع أو استبدال أو استرداد، تقدر حضرتك تكلمنا على واتساب {phone}."
     }
    },
    {
@@ -534,8 +513,8 @@ window.SITE_DEFAULT={
     ],
     "key": "shipping",
     "chat": {
-     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} for Cairo and Giza and EGP {other} everywhere else.",
-     "ar": "التوصيل من يوم لـ 3 أيام بعد تأكيد الطلب. الشحن {cairo} ج.م للقاهرة والجيزة و{other} ج.م لباقي المحافظات."
+     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} for Cairo and Giza, and EGP {other} for other governorates.",
+     "ar": "التوصيل بياخد من يوم لـ 3 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م للقاهرة والجيزة، و{other} ج.م لباقي المحافظات."
     }
    },
    {
@@ -571,8 +550,8 @@ window.SITE_DEFAULT={
     ],
     "key": "payment",
     "chat": {
-     "en": "You can pay cash on delivery or by InstaPay. InstaPay orders start once we confirm the transfer, and we'll never ask for card details or passwords.",
-     "ar": "تقدر تدفع كاش عند الاستلام أو إنستاباي. طلبات إنستاباي بنجهزها بعد ما نتأكد من التحويل، وعمرنا ما هنطلب منك بيانات كارت أو باسورد."
+     "en": "You can pay cash on delivery or by InstaPay. InstaPay orders are prepared once the transfer is confirmed, and we'll never ask for card details or passwords.",
+     "ar": "تقدر حضرتك تدفع كاش عند الاستلام أو بإنستاباي. طلبات إنستاباي بنبدأ تجهيزها بعد تأكيد التحويل، ومستحيل نطلب من حضرتك بيانات كارت أو باسورد."
     }
    },
    {
@@ -599,8 +578,8 @@ window.SITE_DEFAULT={
     ],
     "key": "privacy",
     "chat": {
-     "en": "Your details are safe 🔒 We only use them to deliver your order and share them with no one but the courier. Want them deleted? Just message us on WhatsApp.",
-     "ar": "بياناتك في أمان 🔒 بنستخدمها بس عشان نوصلك الطلب، ومش بنديها لحد غير شركة الشحن. ولو عايز نمسحها، كلمنا واتساب."
+     "en": "Your details are safe 🔒 We only use them to prepare and deliver your order, and share them with no one but the courier. If you'd like them deleted, just message us on WhatsApp.",
+     "ar": "بيانات حضرتك في أمان 🔒 بنستخدمها بس لتجهيز الطلب وتوصيله، ومش بنشاركها مع أي حد غير شركة الشحن. ولو حابب نمسحها، كلمنا على واتساب."
     }
    }
   ],

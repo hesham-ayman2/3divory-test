@@ -32,7 +32,7 @@
   document.getElementById('socials').innerHTML=(C.socials||[]).filter(s=>s.show!==false&&s.url).map(s=>`<li><a class="soc ${E(s.k)}" href="${E(TDX.safeUrl(s.url))}" target="_blank" rel="noopener" data-g="${E(s.k)}"><span class="ico"></span><b>${E(s.name)}</b><small>${E(s.handle)}</small></a></li>`).join('');
   const slot=(g,label,val,href)=>`<${href?'a':'div'} class="slot"${href?` href="${E(href)}"`:''}><span class="si" data-g="${g}"></span><span class="sl">${label}</span><span class="sv">${val}</span></${href?'a':'div'}>`;
   document.getElementById('slots').innerHTML=[
-    C.phone&&slot('phone','PHONE',E(C.phone),'tel:'+C.phone.replace(/[^\d+]/g,'')),
+    (C.whatsapp||C.phone)&&slot('phone','WHATSAPP NUMBER',E(C.phone||C.whatsapp),'https://wa.me/'+String(C.whatsapp||C.phone).replace(/\D/g,'')),
     C.email&&slot('mail','EMAIL',E(C.email),'mailto:'+C.email),
     LL(C,'location')&&slot('pin','LOCATION',E(LL(C,'location'))),
     (LL(C,'hours')||LL(C,'hours2'))&&slot('clock','OPEN HOURS',E(LL(C,'hours'))+'<br>'+E(LL(C,'hours2')))].filter(Boolean).join('');

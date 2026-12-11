@@ -24,7 +24,7 @@
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
     condition: ['condition', 'original', 'packaging', '=box', '=used', 'opened', 'misuse', 'حالته', 'حالتها', 'العلبه', 'علبه', 'الكرتونه', 'استعملته', 'استخدمته', 'فتحته', 'التغليف'],
     printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان'],
-    size: ['=size', 'sizes', 'height', 'tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
+    size: ['=size', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
     payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم'],
@@ -145,26 +145,31 @@
   const brief = (key, lang) => { const s = POL.find(x => x.key === key); return s && s.chat ? fill(T(s.chat, lang)) : '' };
   const acts = (...b) => { b = b.filter(Boolean); return b.length ? `<div class="ch-acts">${b.join('')}</div>` : '' };
   const num = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
-  const hoursTxt = lang => [lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2].filter(Boolean).join(lang === 'ar' ? '، ' : ', ');
-  const SOC = (C.socials || []).filter(s => s.show !== false && /^https?:/.test(s.url || '') && s.k !== 'wa');
-  const socLinks = lang => SOC.map(s => `<a class="ch-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(lang === 'ar' ? { ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك', xx: 'X', yt: 'يوتيوب' }[s.k] || SOCIAL[s.k] || s.name : SOCIAL[s.k] || s.name)}</a>`).reduce((o, a, i, all) => o + (i ? (i === all.length - 1 ? L(' و', ' and ', lang) : L('، ', ', ', lang)) : '') + a, '');
+  const lines = s => String(s).split(/(?<=[.!؟?])\s+(?=[A-Z\u0600-\u06FF])/).filter(Boolean).map(p).join('');   // one sentence per line: easy to read
+  const DAYS = lang => lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, TIME = lang => lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2;
+  const NAMES = { ar: { wa: 'واتساب', ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك' }, en: { wa: 'WhatsApp', ig: 'Instagram', tt: 'TikTok', fb: 'Facebook' } };
+  // the ways to reach us: WhatsApp, Instagram, TikTok and Facebook only
+  const SOC = ['ig', 'tt', 'fb'].map(k => (C.socials || []).find(s => s.k === k && s.show !== false && /^https?:/.test(s.url || ''))).filter(Boolean);
+  const socLinks = lang => SOC.map(s => `<a class="ch-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(NAMES[lang][s.k])}</a>`)
+    .reduce((o, a, i, all) => o + (i ? (i === all.length - 1 ? L(' و', ' and ', lang) : L(' و', ', ', lang)) : '') + a, '');
   const handle = () => ((C.socials || []).find(s => s.k === 'ig' && s.handle) || {}).handle || '';
-  const fromPol = (key, lang, wa2 = false) => { const b = brief(key, lang); return b ? p(b) + acts(wa2 && waBtn(lang)) : askTeam(lang) };
-  const askTeam = lang => p(L('دي محتاجة حد من الفريق يشوفها معاك، كلمنا واتساب 👍', 'Someone from the team should check this with you, message us on WhatsApp 👍', lang)) + acts(waBtn(lang));
+  const fromPol = (key, lang, wa2 = false) => { const b = brief(key, lang); return b ? lines(b) + acts(wa2 && waBtn(lang)) : askTeam(lang) };
+  const askTeam = lang => lines(L('دي محتاجة حد من فريقنا يراجعها مع حضرتك. ياريت تكلمنا على واتساب 👍', 'This needs someone from our team to look into it with you. Please message us on WhatsApp 👍', lang)) + acts(waBtn(lang));
   const CAIRO = /cairo|giza|قاهره|جيزه|اكتوبر|october|التجمع|مدينه نصر|المعادي|الهرم|فيصل|حلوان|شبرا/;
   const shopBtn = lang => btn('shop.html', L('شوف المنتجات', 'See the figures', lang), 'ghost');
+  const waLine = (lang, lead) => ph(esc(lead)) + `<p class="ch-num">${num(C.phone || '+' + String(C.whatsapp || ''))}</p>`;
   const build = {
     delivery: lang => { const b = brief('shipping', lang).split(/(?<=[.!])\s/)[0]; return b ? p(b) : askTeam(lang) },
     fees: (lang, x) => { if (K.shipCairo == null) return askTeam(lang);
       const t = (x && x.text) || '', placed = (x && x.place) || '';
       if (placed && CAIRO.test(t)) return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م 🚚`, `Shipping to Cairo and Giza is EGP ${K.shipCairo} 🚚`, lang));
-      if (placed) return p(L(`الشحن لمحافظتك ${K.shipOther} ج.م 🚚`, `Shipping there is EGP ${K.shipOther} 🚚`, lang));
-      return p(L(`الشحن ${K.shipCairo} ج.م للقاهرة والجيزة، و${K.shipOther} ج.م لباقي المحافظات.`, `Shipping is EGP ${K.shipCairo} for Cairo and Giza, and EGP ${K.shipOther} everywhere else.`, lang)) },
+      if (placed) return p(L(`الشحن لمحافظة حضرتك ${K.shipOther} ج.م 🚚`, `Shipping to your governorate is EGP ${K.shipOther} 🚚`, lang));
+      return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م`, `Cairo and Giza: EGP ${K.shipCairo}`, lang)) + p(L(`ولباقي المحافظات ${K.shipOther} ج.م 🚚`, `Other governorates: EGP ${K.shipOther} 🚚`, lang)) },
     order: lang => p(T(CH.order, lang)),
     returns: lang => fromPol('returns', lang, true),
     condition: lang => fromPol('condition', lang, true),
     damaged: (lang, x) => { const b = brief('damaged', lang); if (!b) return askTeam(lang);
-      return p(x && x.sorry ? L('متأسفين جدًا 🙏 ', 'So sorry about that 🙏 ', lang) + b.replace(/^.*?(ordered, |طلبته، )/, '').replace(/^you/, 'You') : b) + acts(waBtn(lang)) },   // they already said what happened
+      return (x && x.sorry ? p(L('نعتذر جدًا لحضرتك 🙏', 'We sincerely apologise 🙏', lang)) + lines(b.replace(/^.*?(your order, |طلبك، )/, '').replace(/^you/, 'You')) : lines(b)) + acts(waBtn(lang)) },   // they already said what happened
     customret: lang => fromPol('custom', lang, true),
     request: lang => fromPol('request', lang, true),
     refunds: lang => fromPol('refunds', lang, true),
@@ -172,48 +177,40 @@
     printing: lang => fromPol('printing', lang),
     privacy: lang => fromPol('privacy', lang),
     payment: lang => fromPol('payment', lang),
-    cancel: lang => p(L('ابعتلنا رقم الطلب على واتساب وهنلغيه أو نعدّله على طول 👍', "Send us your order number on WhatsApp and we'll cancel or change it right away 👍", lang)) + acts(waBtn(lang)),
+    cancel: lang => lines(L('ياريت حضرتك تبعتلنا رقم الطلب على واتساب. وهنلغيه أو نعدّله لحضرتك فورًا 👍', "Please send us your order number on WhatsApp. We'll cancel or change it for you right away 👍", lang)) + acts(waBtn(lang)),
     // reaching us
-    phone: lang => C.phone ? ph(esc(L('رقمنا ', 'Our number is ', lang)) + num(C.phone) + esc(L('، اتصل أو ابعت واتساب 👍', ', call or WhatsApp 👍', lang))) + acts(waBtn(lang)) : build.contact(lang),
-    email: lang => C.email ? ph(esc(L('إيميلنا ', 'Our email is ', lang)) + num(C.email) + esc(L('، بس واتساب أسرع 👍', ', but WhatsApp is faster 👍', lang)))
-      : ph(esc(L('مش بنستخدم الإيميل حاليًا، أسرع حاجة واتساب على ', "We don't use email for now, WhatsApp is quickest: ", lang)) + num(C.phone || '')) + acts(waBtn(lang)),
-    social: lang => ph(esc(L('تلاقينا باسم ', "We're ", lang)) + num(handle() || '3DIVORY') + esc(L(' على ', ' on ', lang)) + socLinks(lang) + ' 💜'),
-    hours: lang => { const h = hoursTxt(lang); return h ? p(L(`متاحين ${h}. وابعت في أي وقت، وهنرد أول ما نفتح.`, `We're around ${h}. Message any time and we'll reply when we're back.`, lang)) : build.contact(lang) },
-    where: lang => p(L(`إحنا أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}، وبنوصّل لكل المحافظات 🚚`, `We're online, based in ${(C.location || 'Cairo').split(',')[0]}, and we deliver all over Egypt 🚚`, lang)),
-    // every way to reach us: the ones not set up yet still show, marked "soon"
+    phone: lang => waLine(lang, L('رقم الواتساب بتاعنا:', 'Our WhatsApp number:', lang)) + acts(waBtn(lang)),
+    email: lang => p(L('حاليًا مش بنستخدم الإيميل.', "We don't use email at the moment.", lang)) + waLine(lang, L('تقدر حضرتك تكلمنا على واتساب:', 'You can reach us on WhatsApp:', lang)) + acts(waBtn(lang)),
+    social: lang => ph(esc(L('تقدر حضرتك تتابعنا على ', 'You can follow us on ', lang)) + socLinks(lang)) + (handle() ? ph(esc(L('باسم ', 'as ', lang)) + num(handle()) + ' 💜') : ''),
+    hours: lang => DAYS(lang) ? p(L(`مواعيدنا ${DAYS(lang)}`, `We're available ${DAYS(lang)}`, lang) + (TIME(lang) ? L(`، ${TIME(lang)}.`, `, ${TIME(lang)}.`, lang) : '.')) + p(L('وتقدر حضرتك تبعتلنا في أي وقت، وهنرد أول ما نبدأ.', "You're welcome to message us any time, and we'll reply as soon as we're back.", lang)) : build.contact(lang),
+    where: lang => lines(L(`إحنا متجر أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}. وبنوصّل لكل محافظات مصر 🚚`, `We're an online shop based in ${(C.location || 'Cairo').split(',')[0]}. We deliver all over Egypt 🚚`, lang)),
     contact: lang => {
-      const h = hoursTxt(lang), AR = { wa: 'واتساب', tel: 'اتصال', mail: 'إيميل', ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك', xx: 'X', sc: 'سناب شات', yt: 'يوتيوب' },
-        EN = { wa: 'WhatsApp', tel: 'Call', mail: 'Email', ig: 'Instagram', tt: 'TikTok', fb: 'Facebook', xx: 'X', sc: 'Snapchat', yt: 'YouTube' };
-      const all = [['wa', wa], ['tel', C.phone && 'tel:' + C.phone.replace(/[^\d+]/g, '')], ['mail', C.email && 'mailto:' + C.email],
-        ...['ig', 'tt', 'fb', 'xx', 'sc', 'yt'].map(k => { const s = (C.socials || []).find(x => x.k === k && x.show !== false); return [k, s && /^https?:/.test(s.url || '') ? s.url : ''] }),
-        ...(C.socials || []).filter(x => x.show !== false && !['wa', 'ig', 'tt', 'fb', 'xx', 'sc', 'yt'].includes(x.k) && /^https?:/.test(x.url || '')).map(x => [x.k, x.url, x.name])];
-      const chip = ([k, href, name]) => { const t = name || (lang === 'ar' ? AR : EN)[k] || k;
-        return href ? `<a class="ch-ch ${k}" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(t)}</a>`
-          : `<span class="ch-ch off" aria-disabled="true">${esc(t)}<small>${esc(L('قريبًا', 'soon', lang))}</small></span>` };
-      return (C.phone ? ph(esc(L('رقمنا ', 'Our number is ', lang)) + num(C.phone) + esc(L(' (اتصال وواتساب)', ' (calls & WhatsApp)', lang))) : '')
-        + (h ? p(L(`متاحين ${h}.`, `We're around ${h}.`, lang)) : '')
-        + `<div class="ch-chan">${all.map(chip).join('')}</div>`;
+      const chip = s => s ? `<a class="ch-ch ${s.k}" href="${esc(s.k === 'wa' ? wa : s.url)}" target="_blank" rel="noopener">${esc(NAMES[lang][s.k])}</a>` : '';
+      const time = [DAYS(lang), TIME(lang)].filter(Boolean);
+      return p(T(CH.contact, lang)) + `<div class="ch-chan">${[wa && { k: 'wa' }, ...SOC].map(chip).join('')}</div>`
+        + (time.length ? `<div class="ch-sub"><b>${esc(L('مواعيدنا', 'Hours', lang))}</b>${time.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '');
     },
-    about: lang => p(L('بنعمل منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
-      + (SITE.customOn === false ? '' : L(' وكمان تقدر تطلب تصميمك الخاص 🎨', ' You can also order your own design 🎨', lang))) + acts(shopBtn(lang)),
+    about: lang => lines(L('بنقدّم منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
+      + (SITE.customOn === false ? '' : L(' وكمان تقدر حضرتك تطلب تصميمك الخاص 🎨', ' You can also order your own custom design 🎨', lang))) + acts(shopBtn(lang)),
     product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('شوفه', 'View', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
-      if (!ps.length) return p(L('قولي اسم الشخصية وأنا أقولك مقاسها 👍', "Tell me the character and I'll tell you its size 👍", lang));
+      if (!ps.length) return p(L('قولّي اسم الشخصية، وأنا أبلغ حضرتك بمقاسها 👍', "Tell me the character and I'll let you know its size 👍", lang));
       return ps.map(y => p(L(`${y.name} طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(` وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
-      return p(L(`الأسعار بتبدأ من ${money(min, 'ar')}. قولي الشخصية اللي عاجباك وأقولك سعرها.`, `Prices start from ${money(min, 'en')}. Tell me which character you like and I'll give you its price.`, lang)) + acts(shopBtn(lang)) },
-    hello: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋 أقدر أساعدك في إيه؟' : T(CH.hello, lang)),
-    custom: lang => SITE.customOn === false ? p(L('التصميم الخاص متوقف حاليًا، بس تقدر تختار من المنتجات الجاهزة 👍', "We're not taking custom designs right now, but you can pick from our ready-made figures 👍", lang)) + acts(shopBtn(lang)) : p(L('أكيد 🎨 ارفع صورة الشخصية من صفحة "تصميمك الخاص" وضيفها للعربة، وهنرد عليك بالسعر على واتساب خلال 24 ساعة.', "Sure 🎨 Upload a photo on the Make Your Own page and add it to your cart. We'll send you the price on WhatsApp within 24 hours.", lang)) + acts(btn('custom.html', L('تصميمك الخاص', 'Make Your Own', lang), 'ghost')),
-    hi: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋' : L('أهلًا 👋', 'Hi 👋', lang)),
+      return lines(L(`أسعارنا بتبدأ من ${money(min, 'ar')}. قولّي الشخصية اللي عجبت حضرتك، وأبلغك بسعرها.`, `Our prices start from ${money(min, 'en')}. Tell me which character you like and I'll give you its price.`, lang)) + acts(shopBtn(lang)) },
+    hello: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام ورحمة الله 👋 أقدر أساعد حضرتك إزاي؟' : T(CH.hello, lang)),
+    custom: lang => SITE.customOn === false ? lines(L('التصميم الخاص متوقف مؤقتًا. لكن تقدر حضرتك تختار من منتجاتنا الجاهزة 👍', "Custom designs are paused for now. You're welcome to choose from our ready-made figures 👍", lang)) + acts(shopBtn(lang))
+      : lines(L('أكيد 🎨 ارفع صورة الشخصية من صفحة «تصميمك الخاص» وضيفها للعربة. وهنبلغ حضرتك بالسعر على واتساب خلال 24 ساعة.', "Of course 🎨 Upload a photo on the Make Your Own page and add it to your cart. We'll send you the price on WhatsApp within 24 hours.", lang)) + acts(btn('custom.html', L('تصميمك الخاص', 'Make Your Own', lang), 'ghost')),
+    hi: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋' : L('أهلًا بحضرتك 👋', 'Hello 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
-    howareyou: lang => p(T(CH.howareyou, lang)),
-    praise: lang => p(T(CH.praise, lang)),
-    complain: lang => p(T(CH.complain, lang)) + acts(waBtn(lang)),
-    bye: lang => p(T(CH.bye, lang)),
-    who: lang => p(T(CH.who, lang)),
+    howareyou: lang => lines(T(CH.howareyou, lang)),
+    praise: lang => lines(T(CH.praise, lang)),
+    complain: lang => lines(T(CH.complain, lang)) + acts(waBtn(lang)),
+    bye: lang => lines(T(CH.bye, lang)),
+    who: lang => lines(T(CH.who, lang)),
     ok: lang => p(T(CH.ok, lang)),
     laugh: lang => p(T(CH.laugh, lang)),
-    unsure: lang => p(T(CH.unsure, lang))
+    unsure: lang => lines(T(CH.unsure, lang))
   };
   function answer(q, forced) {
     const lang = forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en'));
