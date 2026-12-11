@@ -50,7 +50,7 @@ window.TDXAdminX = ctx => {
     img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', TEST ? .72 : .85)) };
     img.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')) }; img.src = u });
   const CATS = typeof TDX !== 'undefined' ? TDX.CATS : [];
-  const BADGES = ['', 'HOT', 'NEW', 'SET', 'SALE', 'LIMITED'];
+  const BADGES = ['', 'NEW', 'BEST SELLER', 'HOT', 'SALE', 'LIMITED', 'SET'];
 
   // ---------- PRODUCTS tab ----------
   function productsTab() {
@@ -60,6 +60,7 @@ window.TDXAdminX = ctx => {
     const form = (p, isNew) => `<form class="px-form" data-pform="${isNew ? '' : esc(p.id)}">
       <label>${T('NAME', 'الاسم')}<input name="name" value="${esc(p.name || '')}" maxlength="80" required></label>
       <label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input name="price" type="number" inputmode="numeric" min="0" value="${esc(p.price ?? '')}" required></label>
+      <label>${T('OLD PRICE (FOR A DISCOUNT)', 'السعر قبل الخصم')}<input name="was" type="number" inputmode="numeric" min="0" value="${esc(p.was || '')}" placeholder="${T('Empty = no discount', 'فاضي = مفيش خصم')}"></label>
       <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>${T('BADGE', 'العلامة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'مفيش')}</option>`).join('')}</select></label>
       <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
@@ -222,7 +223,7 @@ window.TDXAdminX = ctx => {
     }
     if (f.matches('[data-pform]')) {
       e.preventDefault(); const id = f.dataset.pform, isNew = !id, btn = f.querySelector('button[type=submit]');
-      const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
+      const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), was: Math.max(0, Math.round(+f.was.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
       if (!v.name) return true;
       btn.disabled = true; btn.textContent = T('Saving...', 'بيتحفظ...');
       try {

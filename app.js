@@ -3,7 +3,7 @@
   const px=rows=>rows.map((r,y)=>[...r].map((c,x)=>pal[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`:'').join('')).join('');
   const ufoPx=['......LLLL.......','.....LVVVVL......','.....LOOOOL......','.....LSSSSL......','...PPPPPPPPPPP...','PPPPPYPPYPPYPPPPP','PPPPPPPPPPPPPPPPP','.VVVVVVVVVVVVVVV.','..VVVVVVVVVVVVV..','...YY.......YY...','...YY.......YY...'];
 
-  const {glyph,themeVars,esc,egp,L,card,CATS,style}=TDX;
+  const {glyph,themeVars,esc,egp,L,card,CATS,style,off,rank,priceHtml,LANG}=TDX;
   const SITE=TDX.load(); window.SITE=SITE;
   // Make Your Own switched off from the admin page: hide its links, drop custom items from the cart, close the page
   if(SITE.customOn===false){
@@ -25,7 +25,8 @@
 
   // shop grid + filters
   const grid=$('grid');
-  const draw=cat=>{const list=items.filter(i=>cat==='all'||i.cat===cat);
+  const ranked=items.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);   // new, best sellers and discounts first
+  const draw=cat=>{const list=ranked.filter(i=>cat==='all'||i.cat===cat);
     grid.innerHTML=list.length?list.map(p=>card(p)).join(''):'<p class="note">NO FIGURES HERE YET</p>'};
   if(grid){
     if(SITE.shop){setText('shopLead',L(SITE.shop,'lead'));setText('shopNote',L(SITE.shop,'note'))}
@@ -33,6 +34,44 @@
     const set=c=>{cat=c;f.querySelectorAll('.key').forEach(b=>b.classList.toggle('on',b.dataset.cat===c));draw(c)};
     f.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){set(b.dataset.cat);history.replaceState(null,'',b.dataset.cat==='all'?location.pathname:'#'+b.dataset.cat)}});
     set(cat);
+  }
+
+  // ---------- promotions: new drops, best sellers and discounts, a little advert inside the site ----------
+  const AR=LANG==='ar';
+  const promo=ranked.filter(p=>!p.soldOut&&rank(p)<4).slice(0,6);
+  const kick=p=>p.badge==='NEW'?(AR?'وصل جديد!':'NEW DROP!'):(p.badge==='BEST SELLER'||p.badge==='HOT')?(AR?'الأكثر مبيعًا':'BEST SELLER'):off(p)?(AR?`خصم ${off(p)}%`:`${off(p)}% OFF`):p.badge==='LIMITED'?(AR?'كمية محدودة':'LIMITED'):(AR?'عرض خاص':'SPECIAL');
+  const pLink=p=>'product.html?id='+encodeURIComponent(p.id);
+  const filt=$('filters');
+  if(grid&&filt&&promo.length){
+    const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل من يوم لـ 3 أيام':'DELIVERY IN 1 TO 3 DAYS'}</span>`;
+    const box=document.createElement('section');box.className='promo';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
+    box.innerHTML=`<div class="pr-tick" aria-hidden="true"><div class="pr-run">${ticker}${ticker}</div></div>
+      <div class="pr-track">${promo.map((p,i)=>`<a class="pr-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
+        <span class="pr-pic"><i class="pr-glow"></i><img src="${esc(p.img||p.thumb)}" alt="" loading="${i?'lazy':'eager'}"><i class="pr-spark s1">✦</i><i class="pr-spark s2">✦</i><i class="pr-spark s3">✦</i></span>
+        <span class="pr-txt"><em class="pr-kick">${esc(kick(p))}</em><b class="pr-name">${esc(p.name)}</b>${priceHtml(p,'pr-price')}<span class="pr-go">${AR?'شوفه':'SHOP NOW'} ▸</span></span></a>`).join('')}</div>
+      ${promo.length>1?`<div class="pr-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
+    filt.parentNode.insertBefore(box,filt);
+    const track=box.querySelector('.pr-track'),dots=[...box.querySelectorAll('[data-go]')];
+    const at=()=>Math.round(Math.abs(track.scrollLeft)/track.clientWidth);
+    const go=i=>{const n=promo.length;i=(i+n)%n;track.scrollTo({left:(AR?-1:1)*i*track.clientWidth,behavior:'smooth'})};
+    const mark=()=>{const i=at();dots.forEach((d,k)=>d.classList.toggle('on',k===i));track.querySelectorAll('.pr-slide').forEach((s,k)=>s.classList.toggle('cur',k===i))};
+    track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark();
+    box.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){go(+d.dataset.go);hold()}});
+    // turns by itself every few seconds; stops while the visitor touches it, and for people who prefer less motion
+    let tm=null,paused=false;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const run=()=>{clearInterval(tm);if(!still&&promo.length>1)tm=setInterval(()=>{if(!paused&&!document.hidden)go(at()+1)},4500)};
+    const hold=()=>{paused=true;clearTimeout(box._t);box._t=setTimeout(()=>{paused=false},8000)};
+    ['pointerdown','touchstart','wheel'].forEach(ev=>track.addEventListener(ev,hold,{passive:true}));
+    box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
+    run();
+  }
+  // home page: a small blinking "new" tag under the buttons, going through the latest drops and offers
+  const cta=document.querySelector('.home .cta');
+  if(cta&&promo.length){
+    const a=document.createElement('a');a.className='hot-pill';
+    const show=i=>{const p=promo[i%promo.length];a.href=pLink(p);a.innerHTML=`<i>${esc(kick(p))}</i><b>${esc(p.name)}</b><span>▸</span>`;a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')};
+    let k=0;show(0);cta.after(a);
+    if(promo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>show(++k),3200);
   }
 
   // product page: product.html?id=...
@@ -52,7 +91,7 @@
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
           ${p.meta?`<p class="pd-meta">${esc(p.meta)}</p>`:''}
-          <p class="pd-price x3s">${egp(p.price)}</p><p class="pd-rate" id="pdRate" hidden></p>
+          <p class="pd-price x3s">${priceHtml(p,'pd-pr')}${off(p)?`<span class="pd-off">-${off(p)}%</span>`:''}</p><p class="pd-rate" id="pdRate" hidden></p>
           ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
             <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>

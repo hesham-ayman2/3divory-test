@@ -3,7 +3,7 @@
 // On Cloudflare the changes come from /api/catalog.js (window.__CATALOG); on the test copies they are kept on this device.
 window.TDXCat = (() => {
   const TEST_KEY = '3divory-catalog-test';
-  const EDIT = ['name', 'price', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
+  const EDIT = ['name', 'price', 'was', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
   const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) } });
   function apply(site, cat) {
     cat = clean(cat);
@@ -14,6 +14,7 @@ window.TDXCat = (() => {
       const q = { ...p }; for (const k of EDIT) if (o[k] !== undefined && o[k] !== '') q[k] = o[k];
       if (o.img) q.thumb = o.img;
       if (o.price !== undefined) q.price = Number(o.price) || 0;
+      if (o.was !== undefined) q.was = Number(o.was) || 0;
       return q;
     });
     return site;

@@ -591,7 +591,7 @@ window.SITE_DEFAULT={
    "name": "BATMAN",
    "cat": "heroes",
    "series": "DC COMICS",
-   "badge": "HOT",
+   "badge": "BEST SELLER",
    "price": 800,
    "style": "gotham",
    "img": "img/batman-photo.jpg",
@@ -647,7 +647,8 @@ window.SITE_DEFAULT={
    "depth": "7",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "was": 1250
   },
   {
    "id": "vaultboy",
@@ -836,7 +837,8 @@ window.SITE_DEFAULT={
    "depth": "9",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "was": 950
   },
   {
    "id": "dragon",

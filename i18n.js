@@ -20,7 +20,7 @@
       // shop
       "THE COLLECTION":'منتجاتنا',"Real 3D printed figures. Find your fave and add it to the cart.":'منتجات مطبوعة 3D. اختر ما يعجبك.',
       'ALL':'الكل','HEROES':'أبطال','CARTOONS':'كرتون','GAME CHARACTERS':'ألعاب فيديو','ANIME':'أنمي','DECOR & MORE':'ديكور',
-      "HOT":'الأكثر طلبًا','NEW':'جديد',"SET":'طقم',"ADD TO CART":'أضف للعربة',"ADDED!":'أُضيف!',
+      "HOT":'الأكثر طلبًا','NEW':'جديد','BEST SELLER':'الأكثر مبيعًا','SALE':'خصم','LIMITED':'كمية محدودة',"SET":'طقم',"ADD TO CART":'أضف للعربة',"ADDED!":'أُضيف!',
       'SPEED UP!':'أسرع!','LEVEL UP!':'ليفل أب!','CHECKMATE!':'كش ملك!',
       'Prices shown are samples until the real price list is added.':'الأسعار دي مبدئية.',
       
