@@ -34,8 +34,7 @@
   document.getElementById('slots').innerHTML=[
     (C.whatsapp||C.phone)&&slot('phone','WHATSAPP NUMBER',E(C.phone||C.whatsapp),'https://wa.me/'+String(C.whatsapp||C.phone).replace(/\D/g,'')),
     C.email&&slot('mail','EMAIL',E(C.email),'mailto:'+C.email),
-    LL(C,'location')&&slot('pin','LOCATION',E(LL(C,'location'))),
-    (LL(C,'hours')||LL(C,'hours2'))&&slot('clock','OPEN HOURS',E(LL(C,'hours'))+'<br>'+E(LL(C,'hours2')))].filter(Boolean).join('');
+    LL(C,'location')&&slot('pin','LOCATION',E(LL(C,'location')))].filter(Boolean).join('');
   document.querySelectorAll('.soc').forEach(a=>a.querySelector('.ico').innerHTML=icon(a.dataset.g,'#fff'));
   document.querySelectorAll('.si').forEach(s=>s.innerHTML=icon(s.dataset.g,'#ffd23f'));
 

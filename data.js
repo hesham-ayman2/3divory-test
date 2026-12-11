@@ -155,10 +155,6 @@ window.SITE_DEFAULT={
   "email": "",
   "location": "Cairo, Egypt",
   "location_ar": "القاهرة، مصر",
-  "hours": "Sat to Thu",
-  "hours_ar": "من السبت للخميس",
-  "hours2": "12 PM to 10 PM",
-  "hours2_ar": "من 12 الضهر لـ 10 بالليل",
   "socials": [
    {
     "k": "wa",

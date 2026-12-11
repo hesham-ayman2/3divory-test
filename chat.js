@@ -147,7 +147,6 @@
   const acts = (...b) => { b = b.filter(Boolean); return b.length ? `<div class="ch-acts">${b.join('')}</div>` : '' };
   const num = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
   const lines = s => String(s).split(/(?<=[.!؟?])\s+(?=[A-Z\u0600-\u06FF])/).filter(Boolean).map(p).join('');   // one sentence per line: easy to read
-  const DAYS = lang => lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, TIME = lang => lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2;
   const NAMES = { ar: { wa: 'واتساب', ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك' }, en: { wa: 'WhatsApp', ig: 'Instagram', tt: 'TikTok', fb: 'Facebook' } };
   // the ways to reach us: WhatsApp, Instagram, TikTok and Facebook only
   const SOC = ['ig', 'tt', 'fb'].map(k => (C.socials || []).find(s => s.k === k && s.show !== false && /^https?:/.test(s.url || ''))).filter(Boolean);
@@ -183,13 +182,11 @@
     phone: lang => waLine(lang, L('رقم الواتساب بتاعنا:', 'Our WhatsApp number:', lang)) + acts(waBtn(lang)),
     email: lang => p(L('حاليًا مش بنستخدم الإيميل.', "We don't use email at the moment.", lang)) + waLine(lang, L('تقدر حضرتك تكلمنا على واتساب:', 'You can reach us on WhatsApp:', lang)) + acts(waBtn(lang)),
     social: lang => ph(esc(L('تقدر حضرتك تتابعنا على ', 'You can follow us on ', lang)) + socLinks(lang)) + (handle() ? ph(esc(L('باسم ', 'as ', lang)) + num(handle()) + ' 💜') : ''),
-    hours: lang => DAYS(lang) ? p(L(`مواعيدنا ${DAYS(lang)}`, `We're available ${DAYS(lang)}`, lang) + (TIME(lang) ? L(`، ${TIME(lang)}.`, `, ${TIME(lang)}.`, lang) : '.')) + p(L('وتقدر حضرتك تبعتلنا في أي وقت، وهنرد أول ما نبدأ.', "You're welcome to message us any time, and we'll reply as soon as we're back.", lang)) : build.contact(lang),
+    hours: lang => build.contact(lang),
     where: lang => lines(L(`إحنا متجر أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}. وبنوصّل لكل محافظات مصر 🚚`, `We're an online shop based in ${(C.location || 'Cairo').split(',')[0]}. We deliver all over Egypt 🚚`, lang)),
     contact: lang => {
       const chip = s => s ? `<a class="ch-ch ${s.k}" href="${esc(s.k === 'wa' ? wa : s.url)}" target="_blank" rel="noopener">${esc(NAMES[lang][s.k])}</a>` : '';
-      const time = [DAYS(lang), TIME(lang)].filter(Boolean);
-      return p(T(CH.contact, lang)) + `<div class="ch-chan">${[wa && { k: 'wa' }, ...SOC].map(chip).join('')}</div>`
-        + (time.length ? `<div class="ch-sub"><b>${esc(L('مواعيدنا', 'Hours', lang))}</b>${time.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '');
+      return p(T(CH.contact, lang)) + `<div class="ch-chan">${[wa && { k: 'wa' }, ...SOC].map(chip).join('')}</div>`;   // no working hours: we are not showing them
     },
     about: lang => lines(L('بنقدّم منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
       + (SITE.customOn === false ? '' : L(' وكمان تقدر حضرتك تطلب تصميمك الخاص 🎨', ' You can also order your own custom design 🎨', lang))) + acts(shopBtn(lang)),
