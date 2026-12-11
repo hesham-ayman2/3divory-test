@@ -44,23 +44,26 @@
   const filt=$('filters');
   if(grid&&filt&&promo.length){
     const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل من يوم لـ 3 أيام':'DELIVERY IN 1 TO 3 DAYS'}</span>`;
-    // a ring of 3D pixel cubes turning around the figure (each cube: 6 faces in CSS 3D)
-    const cubes=Array.from({length:10},(_,i)=>`<i class="vx" style="--a:${i*36}deg;--d:${(i%3)*.4}s"><b></b><b></b><b></b><b></b><b></b><b></b></i>`).join('');
-    const box=document.createElement('section');box.className='promo';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
-    box.innerHTML=`<div class="pr-tick" aria-hidden="true"><div class="pr-run">${ticker}${ticker}</div></div>
-      <div class="pr-track">${promo.map((p,i)=>`<a class="pr-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
-        <span class="pr-stage${p.cut?'':' photo'}" aria-hidden="true"><i class="pr-floor"></i><span class="pr-pod"><i class="pd-top"></i><i class="pd-side"></i></span><i class="pr-shadow"></i><span class="pr-scene">
-          <i class="pr-sun"></i>
-          <span class="pr-orbit">${cubes}</span>
-          <img class="pr-fig" src="${esc(p.cut||p.img||p.thumb)}" alt="" loading="${i?'lazy':'eager'}">
-        </span><i class="pr-spark s1">✦</i><i class="pr-spark s2">✦</i><i class="pr-spark s3">✦</i></span>
-        <span class="pr-txt"><em class="pr-kick">${esc(kick(p))}</em><b class="pr-name">${esc(p.name)}</b>${priceHtml(p,'pr-price')}<span class="pr-go">${AR?'شوفه':'SHOP NOW'} ▸</span></span></a>`).join('')}</div>
-      ${promo.length>1?`<div class="pr-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
+    // a simple 3D motif behind each figure, chosen from what the figure is
+    const web=(()=>{let d='';const n=8,c=65;for(let i=0;i<n;i++){const t=i/n*2*Math.PI;d+=`M${c} ${c}L${(c+62*Math.cos(t)).toFixed(1)} ${(c+62*Math.sin(t)).toFixed(1)}`}
+      for(const r of [16,30,44,58]){for(let i=0;i<n;i++){const t1=i/n*2*Math.PI,t2=(i+1)/n*2*Math.PI,tm=(t1+t2)/2,rm=r*.82;
+        d+=`${i?'':'M'+(c+r*Math.cos(t1)).toFixed(1)+' '+(c+r*Math.sin(t1)).toFixed(1)}Q${(c+rm*Math.cos(tm)).toFixed(1)} ${(c+rm*Math.sin(tm)).toFixed(1)} ${(c+r*Math.cos(t2)).toFixed(1)} ${(c+r*Math.sin(t2)).toFixed(1)}`}}
+      return `<svg viewBox="0 0 130 130"><path d="${d}"/></svg>`})();
+    const bat=`<svg class="bs" viewBox="0 0 130 130"><ellipse class="bs-l" cx="65" cy="65" rx="60" ry="40"/><path class="bs-c" d="M65 52c-2-5-3-7-4-4-4-4-14-6-24-2 6 3 8 8 6 13-7-3-17-3-26 3 13 2 21 9 23 18 6-6 16-6 21 0l4-7 4 7c5-6 15-6 21 0 2-9 10-16 23-18-9-6-19-6-26-3-2-5 0-10 6-13-10-4-20-2-24 2-1-3-2-1-4 4z"/></svg>`;
+    const heart=x=>`<svg viewBox="0 0 24 22" style="--x:${x}px;position:absolute;left:50%;top:50%;width:22px;height:20px;margin:-10px 0 0 -11px"><path d="M12 21 2 11a5.5 5.5 0 0 1 10-7 5.5 5.5 0 0 1 10 7z"/></svg>`;
+    const MOT={web:web,bat:bat,ring:'<i></i><i></i><i></i>',heart:heart(-44)+heart(40)+heart(-6),halo:'<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="60" stroke-dasharray="4 7"/><circle cx="65" cy="65" r="48"/></svg>'};
+    const motif=p=>{const k=(p.id+' '+p.name).toLowerCase();return /spider|symbiote/.test(k)?'web':/bat/.test(k)?'bat':/sonic/.test(k)?'ring':/kitty|hello/.test(k)?'heart':'halo'};
+    const box=document.createElement('section');box.className='adbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
+    box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
+      <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
+        <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
+        <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'شوفه':'SHOP NOW'} ▸</span></span></a>`).join('')}</div>
+      ${promo.length>1?`<div class="ad-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
     const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
-    const track=box.querySelector('.pr-track'),dots=[...box.querySelectorAll('[data-go]')];
+    const track=box.querySelector('.ad-track'),dots=[...box.querySelectorAll('[data-go]')];
     const at=()=>Math.round(Math.abs(track.scrollLeft)/track.clientWidth);
     const go=i=>{const n=promo.length;i=(i+n)%n;track.scrollTo({left:(AR?-1:1)*i*track.clientWidth,behavior:'smooth'})};
-    const mark=()=>{const i=at();dots.forEach((d,k)=>d.classList.toggle('on',k===i));track.querySelectorAll('.pr-slide').forEach((s,k)=>s.classList.toggle('cur',k===i))};
+    const mark=()=>{const i=at();dots.forEach((d,k)=>d.classList.toggle('on',k===i));track.querySelectorAll('.ad-slide').forEach((s,k)=>s.classList.toggle('cur',k===i))};
     track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark();
     box.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){go(+d.dataset.go);hold()}});
     // turns by itself every few seconds; stops while the visitor touches it, and for people who prefer less motion
