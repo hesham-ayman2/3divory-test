@@ -12,7 +12,7 @@ window.TDXCat = (() => {
     site.products = list.map(p => {
       const o = cat.over[p.id]; if (!o) return p;
       const q = { ...p }; for (const k of EDIT) if (o[k] !== undefined && o[k] !== '') q[k] = o[k];
-      if (o.img) q.thumb = o.img;
+      if (o.img) { q.thumb = o.img; delete q.cut }   // a new photo: the old cut-out no longer matches
       if (o.price !== undefined) q.price = Number(o.price) || 0;
       if (o.was !== undefined) q.was = Number(o.was) || 0;
       return q;

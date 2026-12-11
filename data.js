@@ -605,7 +605,8 @@ window.SITE_DEFAULT={
    "depth": "10",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-batman.webp"
   },
   {
    "id": "spiderman",
@@ -626,7 +627,8 @@ window.SITE_DEFAULT={
    "depth": "15",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-spiderman.webp"
   },
   {
    "id": "sonic",
@@ -648,7 +650,8 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "was": 1250
+   "was": 1250,
+   "cut": "img/cut-sonic.webp"
   },
   {
    "id": "vaultboy",
@@ -669,7 +672,8 @@ window.SITE_DEFAULT={
    "depth": "8",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-vaultboy.webp"
   },
   {
    "id": "scooby",
@@ -690,7 +694,8 @@ window.SITE_DEFAULT={
    "depth": "12",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-scooby.webp"
   },
   {
    "id": "stitch",
@@ -711,7 +716,8 @@ window.SITE_DEFAULT={
    "depth": "10",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-stitch.webp"
   },
   {
    "id": "symbiote",
@@ -732,7 +738,8 @@ window.SITE_DEFAULT={
    "depth": "7",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-symbiote.webp"
   },
   {
    "id": "batnoir",
@@ -753,7 +760,8 @@ window.SITE_DEFAULT={
    "depth": "10",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-batnoir.webp"
   },
   {
    "id": "groot",
@@ -774,7 +782,8 @@ window.SITE_DEFAULT={
    "depth": "7",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-groot.webp"
   },
   {
    "id": "stand",
@@ -795,7 +804,8 @@ window.SITE_DEFAULT={
    "depth": "14",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-stand.webp"
   },
   {
    "id": "titans",
@@ -816,7 +826,8 @@ window.SITE_DEFAULT={
    "depth": "10",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-titans.webp"
   },
   {
    "id": "kitty",
@@ -838,7 +849,8 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "was": 950
+   "was": 950,
+   "cut": "img/cut-kitty.webp"
   },
   {
    "id": "dragon",
@@ -859,7 +871,8 @@ window.SITE_DEFAULT={
    "depth": "4",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-dragon.webp"
   },
   {
    "id": "chess",
@@ -880,7 +893,8 @@ window.SITE_DEFAULT={
    "depth": "30",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-chess.webp"
   },
   {
    "id": "car",
@@ -901,7 +915,8 @@ window.SITE_DEFAULT={
    "depth": "9",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-car.webp"
   },
   {
    "id": "vw",
@@ -922,7 +937,8 @@ window.SITE_DEFAULT={
    "depth": "2",
    "material": "PLA",
    "material_ar": "PLA",
-   "hidden": false
+   "hidden": false,
+   "cut": "img/cut-vw.webp"
   }
  ],
  "checkout": {

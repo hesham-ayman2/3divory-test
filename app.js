@@ -44,13 +44,19 @@
   const filt=$('filters');
   if(grid&&filt&&promo.length){
     const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل من يوم لـ 3 أيام':'DELIVERY IN 1 TO 3 DAYS'}</span>`;
+    // a ring of 3D pixel cubes turning around the figure (each cube: 6 faces in CSS 3D)
+    const cubes=Array.from({length:10},(_,i)=>`<i class="vx" style="--a:${i*36}deg;--d:${(i%3)*.4}s"><b></b><b></b><b></b><b></b><b></b><b></b></i>`).join('');
     const box=document.createElement('section');box.className='promo';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
     box.innerHTML=`<div class="pr-tick" aria-hidden="true"><div class="pr-run">${ticker}${ticker}</div></div>
       <div class="pr-track">${promo.map((p,i)=>`<a class="pr-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
-        <span class="pr-pic"><i class="pr-glow"></i><img src="${esc(p.img||p.thumb)}" alt="" loading="${i?'lazy':'eager'}"><i class="pr-spark s1">✦</i><i class="pr-spark s2">✦</i><i class="pr-spark s3">✦</i></span>
+        <span class="pr-stage${p.cut?'':' photo'}" aria-hidden="true"><i class="pr-floor"></i><span class="pr-pod"><i class="pd-top"></i><i class="pd-side"></i></span><i class="pr-shadow"></i><span class="pr-scene">
+          <i class="pr-sun"></i>
+          <span class="pr-orbit">${cubes}</span>
+          <img class="pr-fig" src="${esc(p.cut||p.img||p.thumb)}" alt="" loading="${i?'lazy':'eager'}">
+        </span><i class="pr-spark s1">✦</i><i class="pr-spark s2">✦</i><i class="pr-spark s3">✦</i></span>
         <span class="pr-txt"><em class="pr-kick">${esc(kick(p))}</em><b class="pr-name">${esc(p.name)}</b>${priceHtml(p,'pr-price')}<span class="pr-go">${AR?'شوفه':'SHOP NOW'} ▸</span></span></a>`).join('')}</div>
       ${promo.length>1?`<div class="pr-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
-    filt.parentNode.insertBefore(box,filt);
+    const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
     const track=box.querySelector('.pr-track'),dots=[...box.querySelectorAll('[data-go]')];
     const at=()=>Math.round(Math.abs(track.scrollLeft)/track.clientWidth);
     const go=i=>{const n=promo.length;i=(i+n)%n;track.scrollTo({left:(AR?-1:1)*i*track.clientWidth,behavior:'smooth'})};
