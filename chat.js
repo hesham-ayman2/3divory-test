@@ -1,5 +1,5 @@
-// Help chat. Every reply is a fixed written answer from the policies and the shop's data (data.js), however the
-// question is worded; a message that matches no topic gets a polite "please say it again" with WhatsApp. The AI is off (USE_AI).
+// Help chat. A question about the shop always gets a fixed written answer from the policies and the shop's data (data.js).
+// Other messages go to the AI: small talk in its own words; if it sees a shop question it only names the topic (answered from data.js).
 {
   const SITE = window.SITE || TDX.load(), esc = TDX.esc;
   const CH = SITE.chat || (window.SITE_DEFAULT && window.SITE_DEFAULT.chat) || {};
@@ -23,25 +23,25 @@
     damaged: ['damaged', 'damage', 'broken', 'broke', 'cracked', 'defect', 'defective', 'faulty', 'wrong item', 'wrong figure', 'missing', 'scratched', 'warranty', 'guarantee', 'مكسور', 'مكسوره', 'اتكسر', 'اتكسرت', 'كسر', 'بايظ', 'بايظه', 'تالف', 'عيب', 'معيوب', 'مضروب', 'مخدوش', 'غلط', 'ناقص', 'ناقصه', '=ضمان', 'داميدج', 'دامدج', 'دميدج', 'دامجد', 'داميجد'],
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
     condition: ['condition', 'original', 'packaging', '=box', '=used', 'opened', 'misuse', 'حالته', 'حالتها', 'العلبه', 'علبه', 'الكرتونه', 'استعملته', 'استخدمته', 'فتحته', 'التغليف'],
-    printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان'],
+    printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان', 'painted', 'paint', 'paints', 'colored', 'coloured', '=colors', 'how are they made', 'how is it made', 'made of', 'what material', 'متلون', 'متلونه', 'ملون', 'ملونه', 'ملونين', 'بالالوان', 'بويه', 'دهان', 'مدهون', 'بتتعمل', 'بتتصنع', 'بتعملوها', 'بتصنعوها', 'مصنوعه', 'مصنوع', 'معموله', 'اتعملت'],
     size: ['=size', '=سايز', '=السايز', 'سايزات', 'سايزاتكم', 'سايزكم', 'السايزات', 'مقاساتكم', 'مقاسكم', 'احجام', 'الاحجام', 'حجمه', 'حجمها', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
-    privacy: ['privacy', 'private', 'personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
+    privacy: ['privacy', 'private', '=personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
     payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3', 'انستا باي', 'انستاباى', 'insta pay'],
     // reaching us: the number, WhatsApp, email, social pages, the website, hours, where we are
     phone: ['phone', 'number', 'call', 'mobile', 'phone number', 'رقم', 'رقمكم', 'رقمك', 'نمره', 'نمرتكم', 'تليفون', 'تلفون', 'موبايل', 'اتصل', 'اكلمكم', 'نكلمكم', 'rakam', 'raqam', 'your number', 'whatsapp number', 'call you', 'النمره', 'النمبر', 'نمبر', 'رقمكم ايه', 'رقم التليفون', 'رقم الواتس', 'الموبايل', 'rakamkom', 'nemra'],
     whats: ['whatsapp', '=whats', '=wa', 'واتس', 'واتساب', 'وتس'],
     email: ['email', 'e mail', '=mail', 'gmail', 'ايميل', 'الايميل', 'ميل', 'جيميل'],
-    social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت', 'your instagram', 'your facebook', 'your tiktok', 'your page', 'الصفحه', 'البيدج', 'الانستا', 'الفيس', 'التيك توك', 'اكونتكم', 'حسابكم', 'حساباتكم', '=face'],
+    social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت', 'your instagram', 'your facebook', 'your tiktok', 'your page', 'الصفحه', 'البيدج', 'الانستا', 'الفيس', 'التيك توك', 'اكونتكم', '=حسابكم', '=حساباتكم', '=face'],
     hours: ['=hours', 'open', 'opening', 'working hours', 'available', 'مواعيد', 'مواعيدكم', 'بتفتحوا', 'شغالين', 'فاتحين', 'متاحين', 'بتردوا'],
     where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'موقعكم', 'مقركم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي', 'where are you located', 'where is your shop', 'your address', 'can i visit', 'come and pick', 'pick it up', 'عنوانكم ايه', 'انتوا فين', 'انتو فين', 'انتم فين', 'مكانكم فين', 'مقركم فين', 'فين مكانكم', 'اجي استلم', 'استلم من عندكم', 'اجي اخده', 'اجي اشتري', 'انتوا منين', 'fenkom', '3nwankom'],
-    contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', '=تواصل', 'اتواصل', '=التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone', 'contact us', 'contact you', 'how to contact', 'how can i contact', 'how do i contact', 'how can i reach', 'how do i reach', 'reach out', 'talk to you', 'talk to someone', 'speak to', 'message you', 'text you', 'dm you', 'dm', 'get hold of you', 'your contacts', 'your socials', 'اتواصل معاكم', 'اتواصل ازاي', 'التواصل ازاي', 'تواصلو', 'اكلمكم', 'اكلمكوا', 'اكلمكم ازاي', 'اكلمكم منين', 'اكلمكو منين', 'اكلم حد', 'اوصل لكم', 'اوصلكم ازاي', 'اوصلكم منين', 'اوصللكم', 'اجيلكم', 'اجي لكم', 'اجيلكم ازاي', 'اجي لكم ازاي', 'اعرف اجيلكم', 'اعرف اوصلكم', 'بتكلموني منين', 'هتكلموني منين', 'هتكلموني ازاي', 'هكلمكم', 'نكلمكم', 'كلمني', 'كلمونا', 'وسايل التواصل', 'وسائل التواصل', 'طرق التواصل', 'ارقامكم', 'ارقام', 'بياناتكم', 'كونتاكت', 'كونتكت', 'اتصال', 'ابعتلكم', 'ابعتلكوا', 'ابعتلكم ازاي', 'مسدج', 'ماسدج', 'رساله', 'اكلمكم فين', 'aklemkom', 'akalemkom', 'kalemny', 'atwasal', 'atwasel', 'tawasol'],
+    contact: ['contact', '=reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', '=تواصل', 'اتواصل', '=التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone', 'contact us', 'contact you', 'how to contact', 'how can i contact', 'how do i contact', 'how can i reach', 'how do i reach', 'reach out', 'talk to you', 'talk to someone', 'speak to', 'message you', 'text you', 'dm you', 'dm', 'get hold of you', 'your contacts', 'your socials', 'اتواصل معاكم', 'اتواصل ازاي', 'التواصل ازاي', 'تواصلو', 'اكلمكم', 'اكلمكوا', 'اكلمكم ازاي', 'اكلمكم منين', 'اكلمكو منين', 'اكلم حد', 'اوصل لكم', 'اوصلكم ازاي', 'اوصلكم منين', 'اوصللكم', 'اجيلكم', 'اجي لكم', 'اجيلكم ازاي', 'اجي لكم ازاي', 'اعرف اجيلكم', 'اعرف اوصلكم', 'بتكلموني منين', 'هتكلموني منين', 'هتكلموني ازاي', 'هكلمكم', 'نكلمكم', 'كلمني', 'كلمونا', 'وسايل التواصل', 'وسائل التواصل', 'طرق التواصل', 'ارقامكم', 'ارقام', 'بياناتكم', 'كونتاكت', 'كونتكت', 'اتصال', 'ابعتلكم', 'ابعتلكوا', 'ابعتلكم ازاي', 'مسدج', 'ماسدج', 'رساله', 'اكلمكم فين', 'aklemkom', 'akalemkom', 'kalemny', 'atwasal', 'atwasel', 'tawasol'],
     about: ['what do you sell', 'what is 3divory', 'about you', 'about 3divory', 'who are you guys', 'بتبيعوا ايه', 'بتعملوا ايه', 'انتو مين', 'انتوا مين', 'مين انتم', 'عندكم ايه', 'شغلكم ايه'],
     hello: ['hi', 'hello', 'hey', 'hii', 'salam', 'good morning', 'good evening', 'اهلا', 'السلام', 'سلام عليكم', 'هاي', 'هالو', 'مرحبا', 'صباح', 'مساء', 'ahlan'],
     custom: ['custom', 'customize', 'personalized', 'my own design', 'special order', 'make me', 'مخصوص', 'مخصص', 'تصميم خاص', 'التصميم الخاص', 'تصميمك الخاص', 'اطلب تصميم', 'تعملولي', 'تعملي', 'تعملوا لي', 'من تصميمي', 'شخصيه خاصه', 'صوره بتاعتي'],
     // small talk: answered kindly, never "I don't understand"
     howareyou: ['how are you', 'how r u', 'how are u', 'hows it going', 'whats up', 'wassup', 'ازيك', 'ازيكم', 'عامل ايه', 'عاملين ايه', 'اخبارك', 'اخباركم', 'ايه الاخبار', 'عامله ايه', 'izayak', 'ezayak', 'ezayek', '3amel eh', 'zay elfol'],
-    praise: ['nice', 'great', 'amazing', 'awesome', '=cool', '=love', 'beautiful', '=perfect', '=prefect', '=perfct', '=perfrect', '=perfrex', '=perfec', '=perfext', '=wow', '=best', 'good job', 'well done', 'lovely', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', 'عجبتني', 'شغل عالي', 'ابداع', '7elw', 'gamed', 'to7fa'],
+    praise: ['nice', 'great', 'amazing', 'awesome', '=cool', '=love', 'beautiful', '=perfect', '=prefect', '=perfct', '=perfrect', '=perfrex', '=perfec', '=perfext', '=wow', '=best', 'good job', 'well done', 'lovely', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', 'عجبتني', 'شغل عالي', 'ابداع', '7elw', 'gamed', 'to7fa', 'كويس', 'كويسه', 'كويسين', 'حلوين اوي', 'عظيم', 'جامدين', 'تحفه بجد', 'شغلكم', 'حاجاتكم حلوه', 'عاش', 'عاشت ايدكم', 'تسلم ايدكم', 'تسلم ايديكم', 'ربنا يوفقكم', 'love your', 'love it', 'well made', 'nice work', 'great work', 'fantastic', 'excellent', 'wonderful', 'gorgeous', 'fire'],
     complain: ['angry', 'upset', 'unhappy', 'not happy', 'late', 'delayed', 'still waiting', 'rude', '=mad', 'زعلان', 'زعلانه', 'مضايق', 'متضايق', 'مش راضي', 'مش مبسوط', 'اتأخر', 'اتاخر', 'متاخر', 'متأخر', 'لسه موصلش', 'محدش رد', 'محدش بيرد', 'مستفز', 'قرفتوني', '=bad', '=ugly', 'worst', 'terrible', 'awful', '=hate', '=scam', 'disappointed', 'not good', 'too expensive', 'وحش', 'وحشه', 'وحشين', 'زباله', 'سيء', 'سيئ', 'مش حلو', 'مش حلوه', 'مش عاجبني', 'نصب', 'نصابين', 'غالي', 'غاليه', 'غاليين', 'زفت', 'مقرف', 'خساره', 'w7sh', 'wehsh'],
     bye: ['bye', 'goodbye', 'see you', 'good night', 'باي', 'مع السلامه', 'سلام عليكو', 'تصبح علي خير', 'يلا باي', 'bye bye'],
     who: ['who are you', 'are you a bot', 'are you human', 'are you real', 'your name', 'انت مين', 'مين انت', 'انت بوت', 'انت روبوت', 'اسمك ايه', 'انت حقيقي', 'بني ادم'],
@@ -146,7 +146,7 @@
     if (!out.length && n.laugh) out.push('laugh');
     if (!out.length && n.ok) out.push('ok');
     if (n.hello && out.length && !['hello', 'howareyou'].includes(out[0]) && out.length < 2 && !n.complain && !n.bye) out.unshift('hi');   // "hi, how much is Batman?" -> a short hi, then the answer
-    return { list: [...new Set(out)].slice(0, 2), prods, place: n.place, sorry: n.complain || /وصل|arrived|came|received|got it/.test(text), salam: / السلام | سلام عليكم | salam /.test(text), text };
+    return { n, list: [...new Set(out)].slice(0, 2), prods, place: n.place, sorry: n.complain || /وصل|arrived|came|received|got it/.test(text), salam: / السلام | سلام عليكم | salam /.test(text), text };
   }
 
   // ---------- writing the answer (short, from data.js only) ----------
@@ -235,9 +235,9 @@
     laugh: lang => p(T(CH.laugh, lang)),
     unsure: lang => lines(T(CH.unsure, lang)) + acts(waBtn(lang))
   };
-  function answer(q, forced) {
-    const lang = forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en'));
-    const x = forced ? { list: [forced], prods: [] } : topics(q);
+  function answer(q, forced, lang0, prods0) {
+    const lang = lang0 || (forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en')));
+    const x = forced ? { list: [].concat(forced), prods: prods0 || [] } : topics(q);
     const btns = [], parts = (x.list.length ? x.list : ['unsure']).map(k => build[k](lang, x)
       .replace(/<div class="ch-acts">(.*?)<\/div>/g, (m, b) => { for (const a of b.match(/<a .*?<\/a>/g) || []) if (!btns.includes(a)) btns.push(a); return '' }));
     if (btns.length) parts[parts.length - 1] += acts(...btns);   // the buttons go once, under the last message
@@ -297,6 +297,9 @@
     el.innerHTML = body + extra.join('') + (acts.length ? `<div class="ch-acts">${acts.join('')}</div>` : '');
     log.scrollTop = log.scrollHeight;
   }
+  const ROUTE = '\n\n(Instructions for this reply: if this message asks anything about the shop itself (our figures, sizes, prices, offers, stock, materials, quality, delivery, shipping fees, payment, returns, exchanges, refunds, damaged items, orders, cancelling, custom designs, privacy, how to contact or reach us, or anything we sell or do), do NOT answer it in your own words: reply with ONLY one tag naming the topic, nothing else: [t:contact] [t:delivery] [t:fees] [t:payment] [t:returns] [t:refunds] [t:damaged] [t:cancel] [t:order] [t:size] [t:prices] [t:custom] [t:printing] [t:privacy] [t:about] [t:product:ID] or [t:size:ID] for one figure (ID from the figures list). Only small talk, kind words, greetings, jokes, feelings and general questions get a normal short reply in your own words, with no facts about the shop.)';
+  // words that show the AI talking about the shop itself: then its own words are not shown
+  const SHOPTALK = /(\bsize|\bcm\b|\bprice|\begp\b|deliver|shipping|refund|return|exchange|custom|\bmade\b|figures? (are|is)|our (figures|products)|handmade|stock|سم\b|مقاس|سايز|سعر|ج\.م|جنيه|توصيل|شحن|استرجاع|استبدال|استرداد|خصيص|حسب الطلب|مصنوع|ستوك|مخزون|متوقف)/i;
   // English replies may not hold any Arabic letter; Arabic replies may not hold English words (figure names and app names are fine)
   const KEEP = /\b(whatsapp|instagram|tiktok|facebook|instapay|3divory|3d|ivory|egp|ok)\b/gi;
   const oneLang = (t, lang) => { const x = clean(t || '');
@@ -308,14 +311,21 @@
     const ai = await getAI(); if (!ai) return false;
     history.push({ role: 'user', content: q });
     const msgs = history.slice(-11); if (msgs[0].role !== 'user') msgs.shift();
-    // say which language to answer in, on the copy sent to the AI only
-    const ask = msgs.map((m, i) => i === msgs.length - 1 ? { role: m.role, content: m.content + (lang === 'ar' ? '\n\n(رد بالعامية المصرية بس، من غير ولا كلمة إنجليزي)' : '\n\n(Reply in English only, with no Arabic words or letters.)') } : m);
+    // on the copy sent to the AI only: shop questions come back as a topic tag (answered from the policies), and which language to use
+    const ask = msgs.map((m, i) => i === msgs.length - 1 ? { role: m.role, content: m.content + ROUTE + (lang === 'ar' ? '\n(رد بالعامية المصرية بس، من غير ولا كلمة إنجليزي)' : '\n(Reply in English only, with no Arabic words or letters.)') } : m);
     let el = null;
     const show = t => { if (!clean(t)) return; if (!el) { dots.remove(); el = add('', 'bot', lang) } render(t, lang, el) };
     let dots = add('<i></i><i></i><i></i>', 'bot typing');
     try {
-      const text = await ai(ask, t => { if (oneLang(t, lang)) show(t) });
+      const text = await ai(ask, t => { if (!/\[\s*t\s*:|^\s*\[/i.test(t) && !/\d/.test(clean(t)) && !SHOPTALK.test(clean(t)) && oneLang(t, lang)) show(t) });
+      const tag = /\[\s*t\s*:\s*([a-z]+)(?:\s*:\s*([a-z0-9_-]+))?\s*\]/i.exec(text || '');
+      if (tag) {                                         // a question about the shop: the written answer from the policies, never the AI's own words
+        history.pop(); dots.remove(); if (el) el.remove();
+        const k = tag[1].toLowerCase(), pr = tag[2] && products().find(y => y.id === tag[2].toLowerCase());
+        return { topic: build[k] && !['unsure', 'hi', 'hours', 'phone', 'email', 'social', 'where'].includes(k) ? k : ['phone', 'email', 'social', 'where', 'hours'].includes(k) ? 'contact' : 'unsure', prods: pr ? [pr] : [] };
+      }
       if (!clean(text || '')) throw new Error('empty');
+      if (/\d/.test(clean(text)) || SHOPTALK.test(clean(text))) throw new Error('shop');   // its own words may not carry numbers or shop claims
       if (!oneLang(text, lang)) throw new Error('mixed');   // a reply that mixes Arabic and English is never shown: the written answers take over
       show(text); history.push({ role: 'assistant', content: text }); return true;
     } catch (e) {
@@ -371,8 +381,8 @@
     await new Promise(r => setTimeout(r, 400)); dots.remove(); add(html, 'bot', lang);
   }
 
-  // The AI never writes replies: it could say things that are not in our policies. Set to true only to try it again.
-  const USE_AI = false;
+  // The AI: small talk in its own words; any question about the shop only gets a topic from it, answered from the policies.
+  const USE_AI = true;
   let busy = false, lastLang = '';
   const ask = async (q, topic) => {
     if (busy) return; busy = true;
@@ -386,8 +396,12 @@
       const dots = add('<i></i><i></i><i></i>', 'bot typing');
       await new Promise(r => setTimeout(r, 450)); dots.remove(); add(build.order(topic ? (UI_AR ? 'ar' : 'en') : lang), 'bot', lang);
     }
-    else if (topic || topics(q).list.length || !USE_AI || !(await askAI(q, lang))) {   // every reply is a fixed written answer from the policies and the shop's data
-      const a = answer(q, topic);
+    else {
+      // a question we understand gets its fixed written answer; anything else goes to the AI, which either chats (small talk)
+      // or names the shop topic, and then the written answer from the policies is shown
+      let got = topic || topics(q).list.length ? null : USE_AI ? await askAI(q, lang) : false;
+      if (got === true) { busy = false; return }
+      const a = got && got.topic ? answer(q, got.topic, lang, got.prods) : answer(q, topic);
       for (const part of a.parts) {                      // like a person texting: one short message at a time, typing first
         const dots = add('<i></i><i></i><i></i>', 'bot typing');
         await new Promise(r => setTimeout(r, Math.min(1500, 450 + part.replace(/<[^>]+>/g, '').length * 6))); dots.remove(); add(part, 'bot', a.lang);
