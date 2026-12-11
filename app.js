@@ -81,11 +81,19 @@
   // policies page from the data
   const pols=$('pols');
   if(pols&&SITE.policies){
-    const P=SITE.policies,I={truck:["........","######..","######.#","#######.","########",".#...#.."],swap:["...#....","..######","...#....","....#...","######..","....#..."],coin:[".####.","##..##","#.##.#","#.##.#","##..##",".####."],cube:["..###..",".#####.","#######","#.###.#","#..#..#",".#.#.#.","..###.."],lock:["..##..",".#..#.",".#..#.","######","##.###","######"],star:TDX.G.star,heart:TDX.G.heart};
+    const P=SITE.policies,AR=TDX.LANG==='ar',I={truck:["........","######..","######.#","#######.","########",".#...#.."],swap:["...#....","..######","...#....","....#...","######..","....#..."],coin:[".####.","##..##","#.##.#","#.##.#","##..##",".####."],cube:["..###..",".#####.","#######","#.###.#","#..#..#",".#.#.#.","..###.."],lock:["..##..",".#..#.",".#..#.","######","##.###","######"],
+      box:["#######","#..#..#","#######","#.....#","#.....#","#######"],warn:["...#...","..###..","..#.#..",".##.##.",".#####.","###.###","#######"],hand:["..#.#..",".##.##.",".#####.","#######","#######",".#####.","..###.."],
+      doc:["#####.","#...##","#.##.#","#....#","#.##.#","#....#","######"],shield:["#######","#######","##.#.##","#######",".#####.","..###..","...#..."],chat:["#######","#.....#","#.#.#.#","#.....#","###.###","..##...","..#...."],star:TDX.G.star,heart:TDX.G.heart};
     const ic=k=>{const r=I[k]||I.star;return `<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${r.map((row,y)=>[...row].map((c,x)=>c=='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#ffd23f"/>`:'').join('')).join('')}</svg>`};
-    setText('polLead',L(P,'lead'));setText('polUpd',P.updated);
-    pols.innerHTML=(P.sections||[]).map((sec,i)=>`<details class="pol"${i?'':' open'}><summary><span class="pi">${ic(sec.icon)}</span><span class="pt">${esc(L(sec,'title'))}</span><span class="pn">${String(i+1).padStart(2,'0')}</span></summary>
-      <ul>${(sec.items||[]).map(it=>`<li>${esc(TDX.LANG==='ar'&&it.ar?it.ar:it.en)}</li>`).join('')}</ul></details>`).join('');
+    setText('polLead',L(P,'lead'));
+    const upd=document.querySelector('.updated');if(upd)upd.textContent=(AR?'تاريخ السريان: ':'EFFECTIVE DATE: ')+(AR&&P.updated_ar?P.updated_ar:P.updated||'');
+    const tx=it=>AR&&it.ar?it.ar:it.en, ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>'), line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
+    // paragraphs, and the lines marked "li" grouped into a list
+    const body=items=>{let h='',ul=[];const flush=()=>{if(ul.length)h+=`<ul>${ul.join('')}</ul>`;ul=[]};
+      for(const it of items||[]){if(it.li)ul.push(`<li>${line(it)}</li>`);else{flush();h+=`<p>${line(it)}</p>`}}flush();return h};
+    let n=0;pols.innerHTML=(P.sections||[]).map((sec,i)=>(sec.group&&(n=0),n++,sec.group?`<div class="pol-group"><h2 class="x3s">${esc(AR&&sec.group_ar?sec.group_ar:sec.group)}</h2>${sec.intro?`<p>${esc(AR&&sec.intro_ar?sec.intro_ar:sec.intro)}</p>`:''}</div>`:'')
+      +`<details class="pol"${i?'':' open'}><summary><span class="pi">${ic(sec.icon)}</span><span class="pt">${esc(L(sec,'title'))}</span><span class="pn">${String(n).padStart(2,'0')}</span></summary>
+      <div class="pol-b">${body(sec.items)}</div></details>`).join('');
   }
 
   // cart, kept in this browser

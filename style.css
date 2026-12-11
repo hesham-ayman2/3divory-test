@@ -976,3 +976,16 @@ html[lang=ar] .ch-fab{font-size:14px}
 .no-custom a[href$="custom.html"]{display:none!important}
 .custom-off{max-width:620px;margin:0 auto;padding:32px 24px;text-align:center}
 .custom-off p{color:var(--mute);margin:16px 0 24px;line-height:1.9}
+
+/* policies: grouped, with paragraphs and lists */
+.pol-group{max-width:980px;margin:26px 0 4px}
+.pol-group:first-child{margin-top:0}
+.pol-group h2{font-size:15px;line-height:1.6;color:var(--y);margin:0 0 14px}
+.pol-group p{max-width:820px;margin:0;color:#d9ccf5;font-size:11px;line-height:2}
+.pol-b{padding:2px 22px 24px;padding-inline-start:80px;display:grid;gap:12px;color:#efe6ff;font-size:11px;line-height:2}
+.pol-b p{margin:0}
+.pol .pol-b ul{margin:0;padding:0;padding-inline-start:22px;display:grid;gap:8px}
+.pol-b a{color:var(--c);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.pol-b{padding:2px 16px 20px;padding-inline-start:18px}.pol-group h2{font-size:12px}}
+html[lang=ar] .pol-group h2{font-size:20px;line-height:1.7}
+html[lang=ar] :is(.pol-b p,.pol-b li,.pol-group p){font-size:15px;line-height:2}

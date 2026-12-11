@@ -65,7 +65,10 @@ window.SITE_DEFAULT={
    "ar": "إحنا موجودين عشانك. تقدر تكلمنا على:"
   },
   "welcome": {
-   "title": {"en": "Welcome to 3DIVORY 👋", "ar": "أهلًا بيك في 3DIVORY 👋"},
+   "title": {
+    "en": "Welcome to 3DIVORY 👋",
+    "ar": "أهلًا بيك في 3DIVORY 👋"
+   },
    "en": "Ready to level up your collection? Ask me about our figures, prices, delivery or your order.",
    "ar": "جاهز تكبّر مجموعتك؟ اسألني عن المنتجات، الأسعار، التوصيل أو طلبك."
   },
@@ -78,14 +81,38 @@ window.SITE_DEFAULT={
    "ar": "العفو! تحب تسأل عن حاجة تانية؟"
   },
   "track": {
-   "pending": {"en": "We got your order ⏳ We are waiting for your InstaPay transfer. Send the screenshot on WhatsApp and we will confirm it and start preparing.", "ar": "طلبك وصلنا ⏳ ومستنيين تحويل إنستاباي. ابعت سكرين شوت التحويل على واتساب وهنأكده ونبدأ نجهزه."},
-   "new": {"en": "We got your order ✅ It is in line and we will start preparing it soon.", "ar": "طلبك وصلنا ✅ وهنبدأ نجهزه قريب."},
-   "preparing": {"en": "Your order is being prepared 🛠️ We will ship it as soon as it is ready.", "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."},
-   "shipped": {"en": "Your order has been shipped 🚚 It should reach you within 1 to 3 days.", "ar": "طلبك اتشحن 🚚 وهيوصلك خلال يوم لـ 3 أيام."},
-   "delivered": {"en": "Your order has been delivered 🎉 Enjoy your new figure!", "ar": "طلبك اتسلم 🎉 استمتع بيه!"},
-   "cancelled": {"en": "This order was cancelled. If you have any questions, please contact us on WhatsApp and our team will help you.", "ar": "الطلب ده اتلغى. لو عندك أي سؤال، كلمنا على واتساب وفريقنا هيساعدك."},
-   "notfound": {"en": "I could not find an order with this number. Please check it and send it again, or contact us on WhatsApp and our team will help you.", "ar": "مش لاقي طلب بالرقم ده. راجعه وابعته تاني، أو كلمنا على واتساب وفريقنا هيساعدك."},
-   "error": {"en": "I can't check orders right now. Please contact us on WhatsApp and our team will help you.", "ar": "مش قادر أشوف الطلبات دلوقتي. كلمنا على واتساب وفريقنا هيساعدك."}
+   "pending": {
+    "en": "We got your order ⏳ We are waiting for your InstaPay transfer. Send the screenshot on WhatsApp and we will confirm it and start preparing.",
+    "ar": "طلبك وصلنا ⏳ ومستنيين تحويل إنستاباي. ابعت سكرين شوت التحويل على واتساب وهنأكده ونبدأ نجهزه."
+   },
+   "new": {
+    "en": "We got your order ✅ It is in line and we will start preparing it soon.",
+    "ar": "طلبك وصلنا ✅ وهنبدأ نجهزه قريب."
+   },
+   "preparing": {
+    "en": "Your order is being prepared 🛠️ We will ship it as soon as it is ready.",
+    "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."
+   },
+   "shipped": {
+    "en": "Your order has been shipped 🚚 It should reach you within 1 to 3 days.",
+    "ar": "طلبك اتشحن 🚚 وهيوصلك خلال يوم لـ 3 أيام."
+   },
+   "delivered": {
+    "en": "Your order has been delivered 🎉 Enjoy your new figure!",
+    "ar": "طلبك اتسلم 🎉 استمتع بيه!"
+   },
+   "cancelled": {
+    "en": "This order was cancelled. If you have any questions, please contact us on WhatsApp and our team will help you.",
+    "ar": "الطلب ده اتلغى. لو عندك أي سؤال، كلمنا على واتساب وفريقنا هيساعدك."
+   },
+   "notfound": {
+    "en": "I could not find an order with this number. Please check it and send it again, or contact us on WhatsApp and our team will help you.",
+    "ar": "مش لاقي طلب بالرقم ده. راجعه وابعته تاني، أو كلمنا على واتساب وفريقنا هيساعدك."
+   },
+   "error": {
+    "en": "I can't check orders right now. Please contact us on WhatsApp and our team will help you.",
+    "ar": "مش قادر أشوف الطلبات دلوقتي. كلمنا على واتساب وفريقنا هيساعدك."
+   }
   },
   "howareyou": {
    "en": "I'm great, thanks for asking! 😄 How can I help you today?",
@@ -123,9 +150,9 @@ window.SITE_DEFAULT={
  "contact": {
   "lead": "Questions about a figure, an order or delivery? We are here. Follow us, call us or drop us a message.",
   "lead_ar": "عندك سؤال؟ كلمنا أو ابعتلنا رسالة.",
-  "phone": "+20 100 000 0000",
-  "whatsapp": "201000000000",
-  "email": "3divory@example.com",
+  "phone": "+20 100 874 8402",
+  "whatsapp": "201008748402",
+  "email": "",
   "location": "Cairo, Egypt",
   "location_ar": "القاهرة، مصر",
   "hours": "Sat to Thu",
@@ -165,47 +192,274 @@ window.SITE_DEFAULT={
     "k": "wa",
     "name": "WHATSAPP",
     "handle": "+20 100 000 0000",
-    "url": "https://wa.me/201000000000",
+    "url": "https://wa.me/201008748402",
     "show": true
    }
   ]
  },
  "policies": {
-  "lead": "The rules of the game. Everything you need to know before and after you order.",
-  "lead_ar": "قوانين اللعبة. كل اللي محتاج تعرفه قبل وبعد ما تطلب.",
-  "updated": "[DD / MM / 2026]",
+  "lead": "Everything you need to know about orders, delivery, payment, returns and refunds.",
+  "lead_ar": "كل ما تحتاج معرفته عن الطلبات والتوصيل والدفع والاسترجاع واسترداد الأموال.",
+  "updated": "11 December 2026",
   "sections": [
    {
-    "icon": "truck",
-    "title": "SHIPPING & DELIVERY",
-    "title_ar": "الشحن والتوصيل",
+    "icon": "box",
+    "title": "STANDARD RETURNS",
+    "title_ar": "الاسترجاع العادي",
+    "group": "RETURN, EXCHANGE & REFUND POLICY",
+    "group_ar": "سياسة الاسترجاع والاستبدال واسترداد الأموال",
+    "intro": "At 3D Ivory, we are committed to providing high-quality products and a transparent shopping experience. This policy explains the procedures and conditions for returns, exchanges, and refunds while protecting the rights of both our customers and our business.",
+    "intro_ar": "في 3D Ivory، نحرص على تقديم منتجات عالية الجودة وتوفير تجربة شراء واضحة وموثوقة. توضح هذه السياسة شروط وإجراءات الاسترجاع والاستبدال واسترداد الأموال، بما يضمن حقوق عملائنا ويحافظ على حقوقنا التجارية.",
     "items": [
      {
-      "en": "Delivery usually takes 1 to 3 days after your order is confirmed.",
-      "ar": "التوصيل غالبًا بياخد من يوم لـ 3 أيام بعد تأكيد الطلب."
+      "en": "Customers purchasing standard products through our online store have the right to return the product within 14 days from the date of receipt, in accordance with applicable Egyptian consumer protection laws and their applicable exceptions.",
+      "ar": "يحق للعميل الذي قام بالشراء من خلال متجرنا الإلكتروني طلب استرجاع المنتجات العادية خلال 14 يومًا من تاريخ الاستلام، وفقًا لقانون حماية المستهلك المصري والاستثناءات المنصوص عليها فيه."
      },
      {
-      "en": "Shipping fee: Cairo and Giza EGP 50, Alexandria EGP 70, other governorates EGP 80 to 90.",
-      "ar": "مصاريف الشحن: القاهرة والجيزة 50 ج.م، إسكندرية 70 ج.م، باقي المحافظات من 80 لـ 90 ج.م."
+      "en": "The customer is responsible for the return shipping costs in cases of change of mind, in accordance with the applicable rules for distance selling.",
+      "ar": "يتحمل العميل تكلفة شحن المنتج المرتجع في حالات العدول عن الشراء أو تغيير الرأي، وفقًا للقواعد القانونية المنظمة للبيع عن بُعد."
+     },
+     {
+      "en": "The customer is encouraged to provide the reason for the return to help us improve our products and services. However, providing a reason is not a condition for exercising the statutory right of withdrawal.",
+      "ar": "نرحب بتوضيح سبب الاسترجاع لمساعدتنا على تحسين منتجاتنا وخدماتنا، ولكن ذكر السبب ليس شرطًا لممارسة حق العدول القانوني."
      }
     ]
    },
    {
-    "icon": "swap",
-    "title": "RETURNS & EXCHANGES",
-    "title_ar": "الاسترجاع والاستبدال",
+    "icon": "warn",
+    "title": "DAMAGED, DEFECTIVE OR INCORRECT PRODUCTS",
+    "title_ar": "المنتجات التالفة أو المعيبة أو غير المطابقة",
     "items": [
      {
-      "en": "If your figure arrives damaged, contact us within [X] days of delivery with clear photos.",
-      "ar": "لو المنتج وصلك فيه كسر، كلمنا خلال [X] أيام من الاستلام وابعت صور واضحة."
+      "en": "If a product arrives damaged, has a manufacturing defect, or does not match the confirmed order specifications, the customer is entitled to request a return, replacement, or refund in accordance with applicable law.",
+      "ar": "في حالة وصول المنتج تالفًا، أو وجود عيب تصنيع به، أو عدم مطابقته للمواصفات المتفق عليها في الطلب، يحق للعميل طلب الاسترجاع أو الاستبدال أو استرداد المبلغ وفقًا للقانون."
      },
      {
-      "en": "We will [replace the figure / refund the price] after checking the photos.",
-      "ar": "هن[بدل المنتج / نرجعلك فلوسك] بعد ما نشوف الصور."
+      "en": "In such cases:",
+      "ar": "في هذه الحالات:"
      },
      {
-      "en": "Returns are not accepted for [reason, for example: figures that were used or changed].",
-      "ar": "مش بنقبل استرجاع في حالة [السبب، مثلاً: منتج اتستخدم أو اتعدل]."
+      "en": "3D Ivory will bear the applicable return shipping costs.",
+      "ar": "تتحمل 3D Ivory تكاليف شحن الإرجاع.",
+      "li": true
+     },
+     {
+      "en": "No additional fees will be charged to the customer for resolving the issue.",
+      "ar": "لا يتحمل العميل أي تكاليف إضافية لمعالجة المشكلة.",
+      "li": true
+     },
+     {
+      "en": "The issue will be reviewed and the appropriate solution will be arranged in accordance with the customer's legal rights.",
+      "ar": "تتم مراجعة الحالة واتخاذ الإجراء المناسب بما يتوافق مع حقوق العميل القانونية.",
+      "li": true
+     },
+     {
+      "en": "Customers are encouraged to contact us as soon as reasonably possible and provide photographs or videos showing the issue to help us assess the case.",
+      "ar": "نرجو من العميل التواصل معنا في أقرب وقت ممكن، وإرفاق صور أو فيديوهات توضح المشكلة لمساعدتنا في تقييم الحالة."
+     }
+    ]
+   },
+   {
+    "icon": "star",
+    "title": "CUSTOM-MADE PRODUCTS",
+    "title_ar": "المنتجات المصممة حسب الطلب",
+    "items": [
+     {
+      "en": "Custom-made products are items manufactured according to specific personal specifications requested and confirmed by the customer, such as personalized dimensions, unique modifications, or individually approved designs.",
+      "ar": "المنتجات المصممة حسب الطلب هي المنتجات التي يتم تصنيعها وفقًا لمواصفات شخصية محددة يطلبها العميل ويوافق عليها، مثل المقاسات الخاصة أو التعديلات الفريدة أو التصميمات المعتمدة بشكل فردي."
+     },
+     {
+      "en": "Such products are excluded from change-of-mind returns when they meet the customer's agreed specifications, in accordance with the applicable legal exception.",
+      "ar": "لا تخضع هذه المنتجات لحق الاسترجاع لمجرد تغيير الرأي إذا كانت مطابقة للمواصفات الخاصة التي حددها العميل، وذلك وفقًا للاستثناء القانوني المطبق."
+     },
+     {
+      "en": "However, this does not affect the customer's legal rights if the product is defective or does not conform to the agreed specifications.",
+      "ar": "ولا يؤثر ذلك على الحقوق القانونية للعميل في حالة وجود عيب بالمنتج أو عدم مطابقته للمواصفات المتفق عليها."
+     },
+     {
+      "en": "Please note that printing a standard catalogue product after an order is placed does not automatically make it a custom-made product.",
+      "ar": "يرجى العلم أن تصنيع منتج عادي من الكتالوج بعد تأكيد الطلب لا يجعله تلقائيًا منتجًا مخصصًا."
+     }
+    ]
+   },
+   {
+    "icon": "hand",
+    "title": "PRODUCT CONDITION & HANDLING",
+    "title_ar": "حالة المنتج والتعامل معه",
+    "items": [
+     {
+      "en": "For eligible change-of-mind returns, the product should be returned in its original condition, without damage caused by the customer.",
+      "ar": "بالنسبة لطلبات الاسترجاع المسموح بها بسبب تغيير الرأي، يجب إعادة المنتج بحالته الأصلية دون تلف ناتج عن العميل."
+     },
+     {
+      "en": "3D Ivory reserves the right to assess damage resulting from misuse, improper handling, unauthorized modifications, or alterations made after delivery.",
+      "ar": "تحتفظ 3D Ivory بحقها في فحص الأضرار الناتجة عن سوء الاستخدام أو التعامل غير السليم أو التعديلات غير المصرح بها أو أي تغييرات تم إجراؤها على المنتج بعد الاستلام."
+     },
+     {
+      "en": "Such damage may affect return eligibility to the extent permitted by applicable law.",
+      "ar": "قد تؤثر هذه الأضرار على أهلية المنتج للاسترجاع، في الحدود التي يسمح بها القانون."
+     }
+    ]
+   },
+   {
+    "icon": "cube",
+    "title": "3D PRINTING CHARACTERISTICS",
+    "title_ar": "طبيعة منتجات الطباعة ثلاثية الأبعاد",
+    "items": [
+     {
+      "en": "Our products are manufactured using 3D printing technology, and certain characteristics are inherent to this manufacturing process. These may include:",
+      "ar": "يتم تصنيع منتجاتنا باستخدام تقنية الطباعة ثلاثية الأبعاد، وقد تظهر بعض الخصائص الطبيعية المرتبطة بطريقة التصنيع، وقد تشمل:"
+     },
+     {
+      "en": "Minor visible layer lines.",
+      "ar": "ظهور خطوط طبقات الطباعة بدرجات بسيطة.",
+      "li": true
+     },
+     {
+      "en": "Slight variations in manual finishing.",
+      "ar": "اختلافات طفيفة في التشطيب اليدوي.",
+      "li": true
+     },
+     {
+      "en": "Minor color differences due to screen settings and lighting.",
+      "ar": "اختلافات بسيطة في الألوان نتيجة إعدادات الشاشة والإضاءة.",
+      "li": true
+     },
+     {
+      "en": "Small cosmetic variations that do not materially affect the product's appearance or agreed specifications.",
+      "ar": "تفاوتات شكلية بسيطة لا تؤثر بشكل جوهري على مظهر المنتج أو مواصفاته المتفق عليها.",
+      "li": true
+     },
+     {
+      "en": "These normal characteristics, when consistent with the product description and disclosed expectations, do not automatically constitute manufacturing defects.",
+      "ar": "هذه الخصائص الطبيعية، متى كانت متوافقة مع وصف المنتج والتوقعات الموضحة للعميل، لا تعتبر تلقائيًا عيوب تصنيع."
+     },
+     {
+      "en": "This section does not exclude genuine defects or material non-conformity.",
+      "ar": "ولا يستثني هذا البند العيوب الحقيقية أو حالات عدم المطابقة الجوهرية."
+     }
+    ]
+   },
+   {
+    "icon": "doc",
+    "title": "HOW TO REQUEST A RETURN",
+    "title_ar": "كيفية تقديم طلب الاسترجاع",
+    "items": [
+     {
+      "en": "To submit a return or exchange request, customers should contact 3D Ivory through our official communication channels and provide:",
+      "ar": "لتقديم طلب استرجاع أو استبدال، يرجى التواصل مع 3D Ivory من خلال قنوات التواصل الرسمية وتقديم البيانات التالية:"
+     },
+     {
+      "en": "Order number.",
+      "ar": "رقم الطلب.",
+      "li": true
+     },
+     {
+      "en": "Customer name and contact information.",
+      "ar": "اسم العميل وبيانات التواصل.",
+      "li": true
+     },
+     {
+      "en": "The product concerned.",
+      "ar": "اسم المنتج المطلوب استرجاعه أو استبداله.",
+      "li": true
+     },
+     {
+      "en": "Reason for the request, if applicable.",
+      "ar": "سبب الطلب، إن وجد.",
+      "li": true
+     },
+     {
+      "en": "Supporting photographs or videos, if the product is damaged or defective.",
+      "ar": "صور أو فيديوهات توضيحية في حالة وجود تلف أو عيب.",
+      "li": true
+     },
+     {
+      "en": "Our team will review the request and provide the appropriate return instructions.",
+      "ar": "سيقوم فريقنا بمراجعة الطلب وإبلاغ العميل بالإجراءات المناسبة لإتمام عملية الإرجاع."
+     }
+    ]
+   },
+   {
+    "icon": "coin",
+    "title": "REFUNDS",
+    "title_ar": "استرداد الأموال",
+    "items": [
+     {
+      "en": "Approved refunds will be processed in accordance with applicable Egyptian consumer protection laws.",
+      "ar": "يتم تنفيذ عمليات استرداد الأموال وفقًا لقانون حماية المستهلك المصري."
+     },
+     {
+      "en": "For eligible online purchase withdrawals, refunds will be made using the original payment method unless another method is agreed upon, within the legally applicable timeframe.",
+      "ar": "في حالات العدول عن الشراء عبر الإنترنت التي ينطبق عليها حق الاسترجاع، يتم رد المبلغ باستخدام وسيلة الدفع الأصلية، ما لم يتم الاتفاق على وسيلة أخرى، وخلال المدة القانونية المقررة."
+     },
+     {
+      "en": "For defective or non-conforming products, refunds or replacements will be completed without additional cost to the customer and within the applicable legal timeframe.",
+      "ar": "في حالة المنتجات المعيبة أو غير المطابقة، يتم الاسترجاع أو الاستبدال دون تحميل العميل أي تكاليف إضافية، وفي المدة القانونية المقررة."
+     },
+     {
+      "en": "For cash-on-delivery orders, our team will contact the customer to arrange an appropriate refund method.",
+      "ar": "بالنسبة للطلبات المدفوعة عند الاستلام، سيتواصل فريقنا مع العميل للاتفاق على وسيلة مناسبة لرد المبلغ."
+     }
+    ]
+   },
+   {
+    "icon": "shield",
+    "title": "LEGAL COMPLIANCE",
+    "title_ar": "الالتزام القانوني",
+    "items": [
+     {
+      "en": "Nothing in this policy is intended to limit or exclude any mandatory rights granted to consumers under Egyptian Consumer Protection Law No. 181 of 2018 and its Executive Regulations.",
+      "ar": "لا تهدف أي من أحكام هذه السياسة إلى الانتقاص من أي حقوق إلزامية مقررة للمستهلك بموجب قانون حماية المستهلك المصري رقم 181 لسنة 2018 ولائحته التنفيذية."
+     },
+     {
+      "en": "In case of any conflict between this policy and applicable consumer protection laws, the applicable legal provisions shall prevail.",
+      "ar": "في حالة وجود أي تعارض بين هذه السياسة وأحكام قوانين حماية المستهلك السارية، تكون الأولوية للأحكام القانونية واجبة التطبيق."
+     }
+    ]
+   },
+   {
+    "icon": "chat",
+    "title": "CONTACT US",
+    "title_ar": "تواصل معنا",
+    "items": [
+     {
+      "en": "For return, exchange, or refund inquiries, please contact us through our official customer support channels.",
+      "ar": "للاستفسارات المتعلقة بالاسترجاع أو الاستبدال أو استرداد الأموال، يرجى التواصل معنا عبر قنوات خدمة العملاء الرسمية."
+     },
+     {
+      "en": "Brand: 3D Ivory",
+      "ar": "العلامة التجارية: 3D Ivory",
+      "li": true
+     },
+     {
+      "en": "Phone / WhatsApp: +20 100 874 8402",
+      "ar": "الهاتف / واتساب: +20 100 874 8402",
+      "li": true,
+      "href": "https://wa.me/201008748402"
+     },
+     {
+      "en": "Website: 3divory.com",
+      "ar": "الموقع الإلكتروني: 3divory.com",
+      "li": true,
+      "href": "https://3divory.com"
+     }
+    ]
+   },
+   {
+    "icon": "truck",
+    "title": "SHIPPING & DELIVERY",
+    "title_ar": "الشحن والتوصيل",
+    "group": "SHIPPING, PAYMENT & PRIVACY",
+    "group_ar": "الشحن والدفع والخصوصية",
+    "items": [
+     {
+      "en": "Delivery usually takes 1 to 3 days after your order is confirmed.",
+      "ar": "يستغرق التوصيل عادةً من يوم إلى 3 أيام بعد تأكيد الطلب."
+     },
+     {
+      "en": "Shipping fee: EGP 60 for Cairo and Giza, and EGP 90 for all other governorates. The exact fee is shown at checkout before you confirm your order.",
+      "ar": "رسوم الشحن: 60 ج.م للقاهرة والجيزة، و90 ج.م لباقي المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده."
      }
     ]
    },
@@ -215,59 +469,24 @@ window.SITE_DEFAULT={
     "title_ar": "سياسة الدفع",
     "items": [
      {
-      "en": "Prices are in Egyptian pounds (EGP) and [include / do not include] VAT.",
-      "ar": "الأسعار بالجنيه المصري و[شاملة / غير شاملة] ضريبة القيمة المضافة."
+      "en": "All prices are in Egyptian pounds (EGP).",
+      "ar": "جميع الأسعار بالجنيه المصري."
      },
      {
-      "en": "We accept: [cash on delivery] · [InstaPay] · [Vodafone Cash and other mobile wallets] · [bank transfer] · [cards through a payment company, for example Paymob or Fawry].",
-      "ar": "طرق الدفع المتاحة: [الدفع عند الاستلام] · [إنستاباي] · [فودافون كاش وباقي المحافظ] · [تحويل بنكي] · [الكروت عن طريق شركة دفع، زي Paymob أو Fawry]."
+      "en": "Available payment methods: cash on delivery and InstaPay.",
+      "ar": "طرق الدفع المتاحة: الدفع عند الاستلام وإنستاباي."
      },
      {
-      "en": "Shipping fees are added to the total and shown to you before you confirm the order.",
-      "ar": "مصاريف الشحن بتتضاف على الإجمالي وبتظهرلك قبل ما تأكد الطلب."
+      "en": "Shipping fees are added to the order total and shown before you confirm the order.",
+      "ar": "تُضاف رسوم الشحن إلى إجمالي الطلب وتظهر قبل تأكيده."
      },
      {
-      "en": "Cash on delivery: pay the courier when you receive your order. [A cash on delivery fee of EGP XX may apply.]",
-      "ar": "الدفع عند الاستلام: بتدفع لمندوب الشحن لما الطلب يوصلك. [ممكن تتضاف رسوم XX ج.م على الدفع عند الاستلام.]"
-     },
-     {
-      "en": "InstaPay and wallets: send the total to [number or InstaPay address], then send us a screenshot on WhatsApp. We start your order after we confirm the payment.",
-      "ar": "إنستاباي والمحافظ: حوّل الإجمالي على [الرقم أو عنوان إنستاباي]، وابعتلنا صورة شوت على واتساب. بنبدأ في طلبك بعد ما نتأكد من الدفع."
-     },
-     {
-      "en": "Deposit: [for orders over EGP XXXX or special requests we ask for a deposit of XX% before printing. The deposit is not refundable after printing starts.]",
-      "ar": "العربون: [للطلبات فوق XXXX ج.م أو الطلبات الخاصة بنطلب عربون XX% قبل الطباعة. العربون مش بيترجع بعد ما الطباعة تبدأ.]"
-     },
-     {
-      "en": "Card payments are handled by [payment company] on their secure page. We never see or keep your card details.",
-      "ar": "الدفع بالكارت بيتم عن طريق [شركة الدفع] على صفحتهم الآمنة. إحنا مش بنشوف ولا بنحتفظ ببيانات الكارت بتاعك."
-     },
-     {
-      "en": "Refunds go back by the same payment method within [X] working days after we approve the return.",
-      "ar": "الفلوس بترجع بنفس طريقة الدفع خلال [X] أيام عمل بعد ما نوافق على الاسترجاع."
+      "en": "InstaPay orders are prepared once the transfer has been confirmed by our team.",
+      "ar": "يتم تجهيز طلبات إنستاباي بعد تأكيد فريقنا لاستلام التحويل."
      },
      {
       "en": "We will never ask for your card number, PIN or passwords on WhatsApp, by phone or by email.",
-      "ar": "عمرنا ما هنطلب منك رقم الكارت أو الرقم السري أو أي باسورد على واتساب أو بالتليفون أو بالإيميل."
-     }
-    ]
-   },
-   {
-    "icon": "cube",
-    "title": "ORDERS & PRINTING",
-    "title_ar": "الطلبات والطباعة",
-    "items": [
-     {
-      "en": "Figures are 3D printed. Printing takes about [X] days.",
-      "ar": "منتجاتنا مطبوعة 3D. الطباعة بتاخد حوالي [X] أيام."
-     },
-     {
-      "en": "Colours and finish can look a little different from the photos because of screen settings.",
-      "ar": "الألوان والتشطيب ممكن يبانوا مختلفين شوية عن الصور حسب إعدادات الشاشة."
-     },
-     {
-      "en": "Sizes: [add the size of each figure or the size options here].",
-      "ar": "المقاسات: [اكتب هنا مقاس كل منتج أو المقاسات المتاحة]."
+      "ar": "لن نطلب منك أبدًا رقم البطاقة أو الرقم السري أو أي كلمة مرور عبر واتساب أو الهاتف أو البريد الإلكتروني."
      }
     ]
    },
@@ -278,19 +497,21 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "We use your name, phone number and address only to process and deliver your order.",
-      "ar": "بنستخدم اسمك ورقم تليفونك وعنوانك بس عشان نجهز طلبك ونوصله."
+      "ar": "نستخدم اسمك ورقم هاتفك وعنوانك فقط لتجهيز طلبك وتوصيله."
      },
      {
       "en": "We do not share your details with anyone except the delivery company.",
-      "ar": "مش بنشارك بياناتك مع حد غير شركة الشحن."
+      "ar": "لا نشارك بياناتك مع أي جهة سوى شركة الشحن."
      },
      {
-      "en": "To ask us to delete your details, contact us at [email or phone].",
-      "ar": "لو عايز نمسح بياناتك، كلمنا على [الإيميل أو التليفون]."
+      "en": "To ask us to delete your details, contact us on WhatsApp at +20 100 874 8402.",
+      "ar": "لطلب حذف بياناتك، تواصل معنا عبر واتساب على الرقم +20 100 874 8402.",
+      "href": "https://wa.me/201008748402"
      }
     ]
    }
-  ]
+  ],
+  "updated_ar": "11 ديسمبر 2026"
  },
  "products": [
   {
