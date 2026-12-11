@@ -24,7 +24,7 @@
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
     condition: ['condition', 'original', 'packaging', '=box', '=used', 'opened', 'misuse', 'حالته', 'حالتها', 'العلبه', 'علبه', 'الكرتونه', 'استعملته', 'استخدمته', 'فتحته', 'التغليف'],
     printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان', 'painted', 'paint', 'paints', 'colored', 'coloured', '=colors', 'how are they made', 'how is it made', 'made of', 'what material', 'متلون', 'متلونه', 'ملون', 'ملونه', 'ملونين', 'بالالوان', 'بويه', 'دهان', 'مدهون', 'بتتعمل', 'بتتصنع', 'بتعملوها', 'بتصنعوها', 'مصنوعه', 'مصنوع', 'معموله', 'اتعملت'],
-    size: ['=size', '=سايز', '=السايز', 'سايزات', 'سايزاتكم', 'سايزكم', 'السايزات', 'مقاساتكم', 'مقاسكم', 'احجام', 'الاحجام', 'حجمه', 'حجمها', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
+    size: ['=size', '=سايز', '=السايز', 'مقاساتها', 'مقاساته', 'مقاسها', 'مقاسه', 'قياس', 'قياسات', 'قياساتها', 'قياساته', 'قياسها', 'قياسه', 'القياسات', 'measurements', 'measure', 'سايزات', 'سايزاتكم', 'سايزكم', 'السايزات', 'مقاساتكم', 'مقاسكم', 'احجام', 'الاحجام', 'حجمه', 'حجمها', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
     privacy: ['privacy', 'private', '=personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
     payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3', 'انستا باي', 'انستاباى', 'insta pay'],
@@ -63,7 +63,7 @@
   const products = () => (SITE.products || []).filter(p => !p.hidden);
   const findProducts = (text, toks) => {
     const sc = products().map(p => {
-      if ((ALIAS[p.id] || []).some(a => text.includes(' ' + norm(a)))) return { p, s: 1 };
+      if ((ALIAS[p.id] || []).some(a => text.includes(' ' + norm(a)) || text.includes(' و' + norm(a)))) return { p, s: 1 };   // "وباتمان" too
       const nt = norm(p.name).split(' ').filter(t => t.length > 2 && !['set', 'the', 'model', 'hello'].includes(t));
       const h = nt.filter(t => text.includes(' ' + t) || toks.some(x => x.length >= 5 && lev(x, t) <= 1)).length;
       return { p, s: nt.length ? h / nt.length : 0 };
@@ -383,7 +383,7 @@
 
   // The AI: small talk in its own words; any question about the shop only gets a topic from it, answered from the policies.
   const USE_AI = true;
-  let busy = false, lastLang = '';
+  let busy = false, lastLang = '', last = { topic: '', prods: [] };
   const ask = async (q, topic) => {
     if (busy) return; busy = true;
     const lang = lastLang = isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (lastLang || (UI_AR ? 'ar' : 'en'));
@@ -399,9 +399,18 @@
     else {
       // a question we understand gets its fixed written answer; anything else goes to the AI, which either chats (small talk)
       // or names the shop topic, and then the written answer from the policies is shown
-      let got = topic || topics(q).list.length ? null : USE_AI ? await askAI(q, lang) : false;
+      // the conversation so far: "what size?" -> "Batman" gives Batman's size; "Batman" -> "how tall is it?" too
+      const x = topic ? null : topics(q);
+      let follow = null;
+      if (x) {
+        const only = !x.list.length || (x.list.length === 1 && x.list[0] === 'product');
+        if (x.prods.length && only && ['size', 'prices', 'product'].includes(last.topic)) follow = { topic: last.topic === 'size' ? 'size' : 'product', prods: x.prods };
+        else if (!x.prods.length && last.prods.length && ['size', 'prices'].includes(x.list[0]) && x.list.length === 1) follow = { topic: x.list[0] === 'size' ? 'size' : 'product', prods: last.prods };
+      }
+      let got = follow || (topic || x.list.length ? null : USE_AI ? await askAI(q, lang) : false);
       if (got === true) { busy = false; return }
       const a = got && got.topic ? answer(q, got.topic, lang, got.prods) : answer(q, topic);
+      last = { topic: (got && got.topic) || topic || (x && x.list[0]) || '', prods: (got && got.prods && got.prods.length ? got.prods : x && x.prods.length ? x.prods : last.prods).slice(0, 3) };
       for (const part of a.parts) {                      // like a person texting: one short message at a time, typing first
         const dots = add('<i></i><i></i><i></i>', 'bot typing');
         await new Promise(r => setTimeout(r, Math.min(1500, 450 + part.replace(/<[^>]+>/g, '').length * 6))); dots.remove(); add(part, 'bot', a.lang);
