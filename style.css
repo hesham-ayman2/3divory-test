@@ -1107,3 +1107,10 @@ html[dir=rtl] .ad-dots{right:auto;left:12px}
 @media (prefers-reduced-motion:reduce){.adbar::after,.ad-run,.ad-fig,.adbar svg,.m-bat::before,.m-ring i{animation:none}.m-heart svg{opacity:.7;animation:none;transform:translateX(var(--x))}}
 @media (max-width:600px){.home .title{padding-top:clamp(96px,14.5vh,190px)}.home .cta{gap:min(20px,2.2vh)}.home .cta .btn{padding:min(18px,2.2vh) 16px}}
 @media (min-width:601px){.home .title{padding-top:clamp(100px,min(18vw,15vh),240px)}.home .arena{min-height:120px}}
+/* card tags (NEW, BEST SELLER, -%): small, tucked in the top corners so the figure stays in view */
+.card .badge,.pd-pic .badge{top:6px;left:6px;padding:4px 5px;font-size:7px;line-height:1.2;box-shadow:2px 2px 0 var(--bg);border-width:2px;white-space:nowrap}
+.card .badge.off,.pd-pic .badge.off{left:auto;right:6px;box-shadow:2px 2px 0 var(--bg)!important}
+.card.themed .badge{box-shadow:2px 2px 0 var(--s1)}
+html[lang=ar] .card .badge,html[lang=ar] .pd-pic .badge{font-size:9px;padding:3px 5px}
+@media (min-width:900px){.card .badge,.pd-pic .badge{font-size:8px;padding:5px 6px}html[lang=ar] .card .badge,html[lang=ar] .pd-pic .badge{font-size:10px}}
+.badge.off,.pd-off{direction:ltr;unicode-bidi:isolate}
