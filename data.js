@@ -213,15 +213,18 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "Customers purchasing standard products through our online store have the right to return the product within 14 days from the date of receipt, in accordance with applicable Egyptian consumer protection laws and their applicable exceptions.",
-      "ar": "يحق للعميل الذي قام بالشراء من خلال متجرنا الإلكتروني طلب استرجاع المنتجات العادية خلال 14 يومًا من تاريخ الاستلام، وفقًا لقانون حماية المستهلك المصري والاستثناءات المنصوص عليها فيه."
+      "ar": "يحق للعميل الذي قام بالشراء من خلال متجرنا الإلكتروني طلب استرجاع المنتجات العادية خلال 14 يومًا من تاريخ الاستلام، وفقًا لقانون حماية المستهلك المصري والاستثناءات المنصوص عليها فيه.",
+      "li": true
      },
      {
       "en": "The customer is responsible for the return shipping costs in cases of change of mind, in accordance with the applicable rules for distance selling.",
-      "ar": "يتحمل العميل تكلفة شحن المنتج المرتجع في حالات العدول عن الشراء أو تغيير الرأي، وفقًا للقواعد القانونية المنظمة للبيع عن بُعد."
+      "ar": "يتحمل العميل تكلفة شحن المنتج المرتجع في حالات العدول عن الشراء أو تغيير الرأي، وفقًا للقواعد القانونية المنظمة للبيع عن بُعد.",
+      "li": true
      },
      {
       "en": "The customer is encouraged to provide the reason for the return to help us improve our products and services. However, providing a reason is not a condition for exercising the statutory right of withdrawal.",
-      "ar": "نرحب بتوضيح سبب الاسترجاع لمساعدتنا على تحسين منتجاتنا وخدماتنا، ولكن ذكر السبب ليس شرطًا لممارسة حق العدول القانوني."
+      "ar": "نرحب بتوضيح سبب الاسترجاع لمساعدتنا على تحسين منتجاتنا وخدماتنا، ولكن ذكر السبب ليس شرطًا لممارسة حق العدول القانوني.",
+      "li": true
      }
     ]
    },
@@ -270,15 +273,18 @@ window.SITE_DEFAULT={
      },
      {
       "en": "Such products are excluded from change-of-mind returns when they meet the customer's agreed specifications, in accordance with the applicable legal exception.",
-      "ar": "لا تخضع هذه المنتجات لحق الاسترجاع لمجرد تغيير الرأي إذا كانت مطابقة للمواصفات الخاصة التي حددها العميل، وذلك وفقًا للاستثناء القانوني المطبق."
+      "ar": "لا تخضع هذه المنتجات لحق الاسترجاع لمجرد تغيير الرأي إذا كانت مطابقة للمواصفات الخاصة التي حددها العميل، وذلك وفقًا للاستثناء القانوني المطبق.",
+      "li": true
      },
      {
       "en": "However, this does not affect the customer's legal rights if the product is defective or does not conform to the agreed specifications.",
-      "ar": "ولا يؤثر ذلك على الحقوق القانونية للعميل في حالة وجود عيب بالمنتج أو عدم مطابقته للمواصفات المتفق عليها."
+      "ar": "ولا يؤثر ذلك على الحقوق القانونية للعميل في حالة وجود عيب بالمنتج أو عدم مطابقته للمواصفات المتفق عليها.",
+      "li": true
      },
      {
       "en": "Please note that printing a standard catalogue product after an order is placed does not automatically make it a custom-made product.",
-      "ar": "يرجى العلم أن تصنيع منتج عادي من الكتالوج بعد تأكيد الطلب لا يجعله تلقائيًا منتجًا مخصصًا."
+      "ar": "يرجى العلم أن تصنيع منتج عادي من الكتالوج بعد تأكيد الطلب لا يجعله تلقائيًا منتجًا مخصصًا.",
+      "li": true
      }
     ]
    },
@@ -289,15 +295,18 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "For eligible change-of-mind returns, the product should be returned in its original condition, without damage caused by the customer.",
-      "ar": "بالنسبة لطلبات الاسترجاع المسموح بها بسبب تغيير الرأي، يجب إعادة المنتج بحالته الأصلية دون تلف ناتج عن العميل."
+      "ar": "بالنسبة لطلبات الاسترجاع المسموح بها بسبب تغيير الرأي، يجب إعادة المنتج بحالته الأصلية دون تلف ناتج عن العميل.",
+      "li": true
      },
      {
       "en": "3D Ivory reserves the right to assess damage resulting from misuse, improper handling, unauthorized modifications, or alterations made after delivery.",
-      "ar": "تحتفظ 3D Ivory بحقها في فحص الأضرار الناتجة عن سوء الاستخدام أو التعامل غير السليم أو التعديلات غير المصرح بها أو أي تغييرات تم إجراؤها على المنتج بعد الاستلام."
+      "ar": "تحتفظ 3D Ivory بحقها في فحص الأضرار الناتجة عن سوء الاستخدام أو التعامل غير السليم أو التعديلات غير المصرح بها أو أي تغييرات تم إجراؤها على المنتج بعد الاستلام.",
+      "li": true
      },
      {
       "en": "Such damage may affect return eligibility to the extent permitted by applicable law.",
-      "ar": "قد تؤثر هذه الأضرار على أهلية المنتج للاسترجاع، في الحدود التي يسمح بها القانون."
+      "ar": "قد تؤثر هذه الأضرار على أهلية المنتج للاسترجاع، في الحدود التي يسمح بها القانون.",
+      "li": true
      }
     ]
    },
@@ -352,27 +361,27 @@ window.SITE_DEFAULT={
      {
       "en": "Order number.",
       "ar": "رقم الطلب.",
-      "li": true
+      "ol": true
      },
      {
       "en": "Customer name and contact information.",
       "ar": "اسم العميل وبيانات التواصل.",
-      "li": true
+      "ol": true
      },
      {
       "en": "The product concerned.",
       "ar": "اسم المنتج المطلوب استرجاعه أو استبداله.",
-      "li": true
+      "ol": true
      },
      {
       "en": "Reason for the request, if applicable.",
       "ar": "سبب الطلب، إن وجد.",
-      "li": true
+      "ol": true
      },
      {
       "en": "Supporting photographs or videos, if the product is damaged or defective.",
       "ar": "صور أو فيديوهات توضيحية في حالة وجود تلف أو عيب.",
-      "li": true
+      "ol": true
      },
      {
       "en": "Our team will review the request and provide the appropriate return instructions.",
@@ -387,19 +396,23 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "Approved refunds will be processed in accordance with applicable Egyptian consumer protection laws.",
-      "ar": "يتم تنفيذ عمليات استرداد الأموال وفقًا لقانون حماية المستهلك المصري."
+      "ar": "يتم تنفيذ عمليات استرداد الأموال وفقًا لقانون حماية المستهلك المصري.",
+      "li": true
      },
      {
       "en": "For eligible online purchase withdrawals, refunds will be made using the original payment method unless another method is agreed upon, within the legally applicable timeframe.",
-      "ar": "في حالات العدول عن الشراء عبر الإنترنت التي ينطبق عليها حق الاسترجاع، يتم رد المبلغ باستخدام وسيلة الدفع الأصلية، ما لم يتم الاتفاق على وسيلة أخرى، وخلال المدة القانونية المقررة."
+      "ar": "في حالات العدول عن الشراء عبر الإنترنت التي ينطبق عليها حق الاسترجاع، يتم رد المبلغ باستخدام وسيلة الدفع الأصلية، ما لم يتم الاتفاق على وسيلة أخرى، وخلال المدة القانونية المقررة.",
+      "li": true
      },
      {
       "en": "For defective or non-conforming products, refunds or replacements will be completed without additional cost to the customer and within the applicable legal timeframe.",
-      "ar": "في حالة المنتجات المعيبة أو غير المطابقة، يتم الاسترجاع أو الاستبدال دون تحميل العميل أي تكاليف إضافية، وفي المدة القانونية المقررة."
+      "ar": "في حالة المنتجات المعيبة أو غير المطابقة، يتم الاسترجاع أو الاستبدال دون تحميل العميل أي تكاليف إضافية، وفي المدة القانونية المقررة.",
+      "li": true
      },
      {
       "en": "For cash-on-delivery orders, our team will contact the customer to arrange an appropriate refund method.",
-      "ar": "بالنسبة للطلبات المدفوعة عند الاستلام، سيتواصل فريقنا مع العميل للاتفاق على وسيلة مناسبة لرد المبلغ."
+      "ar": "بالنسبة للطلبات المدفوعة عند الاستلام، سيتواصل فريقنا مع العميل للاتفاق على وسيلة مناسبة لرد المبلغ.",
+      "li": true
      }
     ]
    },
@@ -410,11 +423,13 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "Nothing in this policy is intended to limit or exclude any mandatory rights granted to consumers under Egyptian Consumer Protection Law No. 181 of 2018 and its Executive Regulations.",
-      "ar": "لا تهدف أي من أحكام هذه السياسة إلى الانتقاص من أي حقوق إلزامية مقررة للمستهلك بموجب قانون حماية المستهلك المصري رقم 181 لسنة 2018 ولائحته التنفيذية."
+      "ar": "لا تهدف أي من أحكام هذه السياسة إلى الانتقاص من أي حقوق إلزامية مقررة للمستهلك بموجب قانون حماية المستهلك المصري رقم 181 لسنة 2018 ولائحته التنفيذية.",
+      "li": true
      },
      {
       "en": "In case of any conflict between this policy and applicable consumer protection laws, the applicable legal provisions shall prevail.",
-      "ar": "في حالة وجود أي تعارض بين هذه السياسة وأحكام قوانين حماية المستهلك السارية، تكون الأولوية للأحكام القانونية واجبة التطبيق."
+      "ar": "في حالة وجود أي تعارض بين هذه السياسة وأحكام قوانين حماية المستهلك السارية، تكون الأولوية للأحكام القانونية واجبة التطبيق.",
+      "li": true
      }
     ]
    },
@@ -455,11 +470,13 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "Delivery usually takes 1 to 3 days after your order is confirmed.",
-      "ar": "يستغرق التوصيل عادةً من يوم إلى 3 أيام بعد تأكيد الطلب."
+      "ar": "يستغرق التوصيل عادةً من يوم إلى 3 أيام بعد تأكيد الطلب.",
+      "li": true
      },
      {
       "en": "Shipping fee: EGP 60 for Cairo and Giza, and EGP 90 for all other governorates. The exact fee is shown at checkout before you confirm your order.",
-      "ar": "رسوم الشحن: 60 ج.م للقاهرة والجيزة، و90 ج.م لباقي المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده."
+      "ar": "رسوم الشحن: 60 ج.م للقاهرة والجيزة، و90 ج.م لباقي المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
+      "li": true
      }
     ]
    },
@@ -470,23 +487,28 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "All prices are in Egyptian pounds (EGP).",
-      "ar": "جميع الأسعار بالجنيه المصري."
+      "ar": "جميع الأسعار بالجنيه المصري.",
+      "li": true
      },
      {
       "en": "Available payment methods: cash on delivery and InstaPay.",
-      "ar": "طرق الدفع المتاحة: الدفع عند الاستلام وإنستاباي."
+      "ar": "طرق الدفع المتاحة: الدفع عند الاستلام وإنستاباي.",
+      "li": true
      },
      {
       "en": "Shipping fees are added to the order total and shown before you confirm the order.",
-      "ar": "تُضاف رسوم الشحن إلى إجمالي الطلب وتظهر قبل تأكيده."
+      "ar": "تُضاف رسوم الشحن إلى إجمالي الطلب وتظهر قبل تأكيده.",
+      "li": true
      },
      {
       "en": "InstaPay orders are prepared once the transfer has been confirmed by our team.",
-      "ar": "يتم تجهيز طلبات إنستاباي بعد تأكيد فريقنا لاستلام التحويل."
+      "ar": "يتم تجهيز طلبات إنستاباي بعد تأكيد فريقنا لاستلام التحويل.",
+      "li": true
      },
      {
       "en": "We will never ask for your card number, PIN or passwords on WhatsApp, by phone or by email.",
-      "ar": "لن نطلب منك أبدًا رقم البطاقة أو الرقم السري أو أي كلمة مرور عبر واتساب أو الهاتف أو البريد الإلكتروني."
+      "ar": "لن نطلب منك أبدًا رقم البطاقة أو الرقم السري أو أي كلمة مرور عبر واتساب أو الهاتف أو البريد الإلكتروني.",
+      "li": true
      }
     ]
    },
@@ -497,16 +519,19 @@ window.SITE_DEFAULT={
     "items": [
      {
       "en": "We use your name, phone number and address only to process and deliver your order.",
-      "ar": "نستخدم اسمك ورقم هاتفك وعنوانك فقط لتجهيز طلبك وتوصيله."
+      "ar": "نستخدم اسمك ورقم هاتفك وعنوانك فقط لتجهيز طلبك وتوصيله.",
+      "li": true
      },
      {
       "en": "We do not share your details with anyone except the delivery company.",
-      "ar": "لا نشارك بياناتك مع أي جهة سوى شركة الشحن."
+      "ar": "لا نشارك بياناتك مع أي جهة سوى شركة الشحن.",
+      "li": true
      },
      {
       "en": "To ask us to delete your details, contact us on WhatsApp at +20 100 874 8402.",
       "ar": "لطلب حذف بياناتك، تواصل معنا عبر واتساب على الرقم +20 100 874 8402.",
-      "href": "https://wa.me/201008748402"
+      "href": "https://wa.me/201008748402",
+      "li": true
      }
     ]
    }

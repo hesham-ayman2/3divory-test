@@ -89,8 +89,8 @@
     const upd=document.querySelector('.updated');if(upd)upd.textContent=(AR?'تاريخ السريان: ':'EFFECTIVE DATE: ')+(AR&&P.updated_ar?P.updated_ar:P.updated||'');
     const tx=it=>AR&&it.ar?it.ar:it.en, ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>'), line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
     // paragraphs, and the lines marked "li" grouped into a list
-    const body=items=>{let h='',ul=[];const flush=()=>{if(ul.length)h+=`<ul>${ul.join('')}</ul>`;ul=[]};
-      for(const it of items||[]){if(it.li)ul.push(`<li>${line(it)}</li>`);else{flush();h+=`<p>${line(it)}</p>`}}flush();return h};
+    const body=items=>{let h='',ul=[],tag='';const flush=()=>{if(ul.length)h+=`<${tag}>${ul.join('')}</${tag}>`;ul=[]};
+      for(const it of items||[]){const t=it.ol?'ol':it.li?'ul':'';if(t!==tag)flush();tag=t;if(t)ul.push(`<li>${line(it)}</li>`);else h+=`<p>${line(it)}</p>`}flush();return h};
     let n=0;pols.innerHTML=(P.sections||[]).map((sec,i)=>(sec.group&&(n=0),n++,sec.group?`<div class="pol-group"><h2 class="x3s">${esc(AR&&sec.group_ar?sec.group_ar:sec.group)}</h2>${sec.intro?`<p>${esc(AR&&sec.intro_ar?sec.intro_ar:sec.intro)}</p>`:''}</div>`:'')
       +`<details class="pol"${i?'':' open'}><summary><span class="pi">${ic(sec.icon)}</span><span class="pt">${esc(L(sec,'title'))}</span><span class="pn">${String(n).padStart(2,'0')}</span></summary>
       <div class="pol-b">${body(sec.items)}</div></details>`).join('');
