@@ -33,9 +33,8 @@
     whats: ['whatsapp', '=whats', '=wa', 'واتس', 'واتساب', 'وتس'],
     email: ['email', 'e mail', '=mail', 'gmail', 'ايميل', 'الايميل', 'ميل', 'جيميل'],
     social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت'],
-    web: ['website', '=site', '=web', '=link', 'url', 'الموقع', 'موقع', 'موقعكم', 'ويب سايت', 'ويبسايت', 'سايت', 'لينك'],
     hours: ['=hours', 'open', 'opening', 'working hours', 'available', 'مواعيد', 'مواعيدكم', 'بتفتحوا', 'شغالين', 'فاتحين', 'متاحين', 'بتردوا'],
-    where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي'],
+    where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'موقعكم', 'مقركم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي'],
     contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', 'تواصل', 'اتواصل', 'التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone'],
     about: ['what do you sell', 'what is 3divory', 'about you', 'about 3divory', 'who are you guys', 'بتبيعوا ايه', 'بتعملوا ايه', 'انتو مين', 'انتوا مين', 'مين انتم', 'عندكم ايه', 'شغلكم ايه'],
     hello: ['hi', 'hello', 'hey', 'hii', 'salam', 'good morning', 'good evening', 'اهلا', 'السلام', 'سلام عليكم', 'هاي', 'هالو', 'مرحبا', 'صباح', 'مساء', 'ahlan'],
@@ -96,7 +95,7 @@
     if (n.printing && n.damaged && !broken) out.push('printing');   // "are layer lines a defect?": the printing answer already covers real defects
     else if (n.damaged && !out.includes('customret')) out.push('damaged');
     if (n.cancel) out.push('cancel');
-    if (n.howto && (n.returns || n.damaged || n.refund)) out.push('request');
+    if (n.howto && (n.returns || n.refund) && !n.damaged) out.push('request');   // the damaged answer already says what to send
     if (n.refund && !out.includes('customret')) out.push('refunds');
     if (n.returns && !n.damaged && !out.includes('customret')) out.push(n.condition ? 'condition' : 'returns');
     if (n.legal) out.push('legal');
@@ -106,7 +105,7 @@
     if (n.printing) out.push('printing');
     if (n.privacy) out.push('privacy');
     // reaching us: the number alone, or everything when they ask how to contact us
-    const reach = ['phone', 'whats', 'email', 'social', 'web', 'hours', 'where'].filter(k => n[k] && !(k === 'phone' && (n.order || n.payment)));
+    const reach = ['phone', 'whats', 'email', 'social', 'hours', 'where'].filter(k => n[k] && !(k === 'phone' && (n.order || n.payment)));
     if (n.contact || reach.length > 2) out.push('contact');
     else out.push(...reach.map(k => k === 'whats' ? 'phone' : k));
     if (n.about) out.unshift('about');
@@ -144,78 +143,79 @@
   const K = SITE.checkout || {};
   const fill = s => String(s || '').replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
   const brief = (key, lang) => { const s = POL.find(x => x.key === key); return s && s.chat ? fill(T(s.chat, lang)) : '' };
-  const acts = (...b) => `<div class="ch-acts">${b.filter(Boolean).join('')}</div>`;
-  const tel = lang => C.phone ? btn('tel:' + C.phone.replace(/[^\d+]/g, ''), L('اتصل بينا', 'Call us', lang), 'ghost') : '';
+  const acts = (...b) => { b = b.filter(Boolean); return b.length ? `<div class="ch-acts">${b.join('')}</div>` : '' };
   const num = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
   const hoursTxt = lang => [lang === 'ar' && C.hours_ar ? C.hours_ar : C.hours, lang === 'ar' && C.hours2_ar ? C.hours2_ar : C.hours2].filter(Boolean).join(lang === 'ar' ? '، ' : ', ');
-  const socials = () => (C.socials || []).filter(s => s.show !== false && /^https?:/.test(s.url || '') && s.k !== 'wa').map(s => btn(s.url, SOCIAL[s.k] || s.name, 'ghost'));
+  const SOC = (C.socials || []).filter(s => s.show !== false && /^https?:/.test(s.url || '') && s.k !== 'wa');
+  const socLinks = lang => SOC.map(s => `<a class="ch-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(lang === 'ar' ? { ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك', xx: 'X', yt: 'يوتيوب' }[s.k] || SOCIAL[s.k] || s.name : SOCIAL[s.k] || s.name)}</a>`).reduce((o, a, i, all) => o + (i ? (i === all.length - 1 ? L(' و', ' and ', lang) : L('، ', ', ', lang)) : '') + a, '');
   const handle = () => ((C.socials || []).find(s => s.k === 'ig' && s.handle) || {}).handle || '';
-  const fromPol = (key, lang, more2 = true, wa2 = false) => { const b = brief(key, lang);
-    return b ? p(b) + acts(wa2 && waBtn(lang), more2 && more(lang)) : askTeam(lang) };
-  const askTeam = lang => p(L('التفاصيل دي هتلاقيها في صفحة السياسات، ولو محتاج مساعدة فريقنا موجود على واتساب.', 'You can find this on our policies page, and our team is on WhatsApp if you need help.', lang)) + acts(waBtn(lang), more(lang));
+  const fromPol = (key, lang, wa2 = false) => { const b = brief(key, lang); return b ? p(b) + acts(wa2 && waBtn(lang)) : askTeam(lang) };
+  const askTeam = lang => p(L('دي محتاجة حد من الفريق يشوفها معاك، كلمنا واتساب 👍', 'Someone from the team should check this with you, message us on WhatsApp 👍', lang)) + acts(waBtn(lang));
   const CAIRO = /cairo|giza|قاهره|جيزه|اكتوبر|october|التجمع|مدينه نصر|المعادي|الهرم|فيصل|حلوان|شبرا/;
+  const shopBtn = lang => btn('shop.html', L('شوف المنتجات', 'See the figures', lang), 'ghost');
   const build = {
-    delivery: lang => { const b = brief('shipping', lang).split(/(?<=[.!])\s/)[0];
-      return b ? p(b) + acts(more(lang)) : askTeam(lang) },
+    delivery: lang => { const b = brief('shipping', lang).split(/(?<=[.!])\s/)[0]; return b ? p(b) : askTeam(lang) },
     fees: (lang, x) => { if (K.shipCairo == null) return askTeam(lang);
       const t = (x && x.text) || '', placed = (x && x.place) || '';
-      if (placed && CAIRO.test(t)) return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م، وهتشوفه بالظبط قبل ما تأكد الطلب.`, `Shipping to Cairo and Giza is EGP ${K.shipCairo}, and you see it at checkout before you confirm.`, lang));
-      if (placed) return p(L(`الشحن لمحافظتك ${K.shipOther} ج.م (القاهرة والجيزة ${K.shipCairo} ج.م)، وهتشوفه بالظبط قبل ما تأكد الطلب.`, `Shipping there is EGP ${K.shipOther} (Cairo and Giza are EGP ${K.shipCairo}), and you see it at checkout before you confirm.`, lang));
-      return p(L(`الشحن ${K.shipCairo} ج.م للقاهرة والجيزة، و${K.shipOther} ج.م لباقي المحافظات. وهتشوف المصاريف بالظبط قبل ما تأكد الطلب.`, `Shipping is EGP ${K.shipCairo} for Cairo and Giza and EGP ${K.shipOther} for all other governorates. You see the exact fee at checkout before you confirm.`, lang)) },
+      if (placed && CAIRO.test(t)) return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م 🚚`, `Shipping to Cairo and Giza is EGP ${K.shipCairo} 🚚`, lang));
+      if (placed) return p(L(`الشحن لمحافظتك ${K.shipOther} ج.م 🚚`, `Shipping there is EGP ${K.shipOther} 🚚`, lang));
+      return p(L(`الشحن ${K.shipCairo} ج.م للقاهرة والجيزة، و${K.shipOther} ج.م لباقي المحافظات.`, `Shipping is EGP ${K.shipCairo} for Cairo and Giza, and EGP ${K.shipOther} everywhere else.`, lang)) },
     order: lang => p(T(CH.order, lang)),
-    returns: lang => fromPol('returns', lang, true, true),
-    condition: lang => fromPol('condition', lang, true, true),
+    returns: lang => fromPol('returns', lang, true),
+    condition: lang => fromPol('condition', lang, true),
     damaged: (lang, x) => { const b = brief('damaged', lang); if (!b) return askTeam(lang);
-      return p((x && x.sorry ? L('متأسفين جدًا على كده 🙏 ', 'So sorry about that 🙏 ', lang) : '') + b) + acts(waBtn(lang), more(lang)) },
-    customret: lang => fromPol('custom', lang, true, true),
-    request: lang => fromPol('request', lang, false, true),
-    refunds: lang => fromPol('refunds', lang, true, true),
+      return p(x && x.sorry ? L('متأسفين جدًا 🙏 ', 'So sorry about that 🙏 ', lang) + b.replace(/^.*?(ordered, |طلبته، )/, '').replace(/^you/, 'You') : b) + acts(waBtn(lang)) },   // they already said what happened
+    customret: lang => fromPol('custom', lang, true),
+    request: lang => fromPol('request', lang, true),
+    refunds: lang => fromPol('refunds', lang, true),
     legal: lang => fromPol('legal', lang),
-    printing: lang => fromPol('printing', lang, true, true),
-    privacy: lang => fromPol('privacy', lang, true, true),
+    printing: lang => fromPol('printing', lang),
+    privacy: lang => fromPol('privacy', lang),
     payment: lang => fromPol('payment', lang),
-    cancel: lang => p(L('لو عايز تلغي طلب أو تغيّر فيه، ابعتلنا رقم الطلب على واتساب وفريقنا هيظبطهولك على طول.', 'To cancel or change an order, send us your order number on WhatsApp and our team will sort it out right away.', lang)) + acts(waBtn(lang)),
+    cancel: lang => p(L('ابعتلنا رقم الطلب على واتساب وهنلغيه أو نعدّله على طول 👍', "Send us your order number on WhatsApp and we'll cancel or change it right away 👍", lang)) + acts(waBtn(lang)),
     // reaching us
-    phone: lang => C.phone ? ph(esc(L('رقمنا ', 'Our number is ', lang)) + num(C.phone) + esc(L('، تقدر تتصل بينا أو تكلمنا واتساب على نفس الرقم.', '. You can call us or message us on WhatsApp on the same number.', lang))) + acts(waBtn(lang), tel(lang)) : build.contact(lang),
-    email: lang => C.email ? ph(esc(L('إيميلنا ', 'Our email is ', lang)) + num(C.email) + esc(L('. ولو مستعجل، واتساب أسرع.', '. For a faster reply, WhatsApp is best.', lang))) + acts(btn('mailto:' + C.email, C.email, 'ghost'), waBtn(lang))
-      : ph(esc(L('مش بنستخدم الإيميل حاليًا، أسرع طريقة توصلنا بيها واتساب على ', 'We are not using email for now. The fastest way to reach us is WhatsApp at ', lang)) + num(C.phone || '') + '.') + acts(waBtn(lang)),
-    social: lang => ph(esc(L('تابعنا ', 'Follow us ', lang)) + (handle() ? num(handle()) + ' ' : '') + esc(L('على:', 'on:', lang))) + acts(...socials()),
-    web: lang => ph(esc(L('موقعنا ', 'Our website is ', lang)) + num('3divory.com') + esc(L('، وإنت عليه دلوقتي 😊 من هنا تقدر تشوف كل المنتجات وتطلب على طول.', ", and you're on it right now 😊 You can browse every figure and order right here.", lang))) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')),
-    hours: lang => { const h = hoursTxt(lang); return h ? p(L('مواعيدنا ', "We're available ", lang) + h + L('. وتقدر تبعتلنا في أي وقت وهنرد عليك أول ما نفتح.', ". You can message us any time and we'll reply as soon as we're back.", lang)) + acts(waBtn(lang)) : build.contact(lang) },
-    where: lang => p(L(`إحنا متجر أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}، وبنوصّل لكل محافظات مصر في خلال يوم لـ 3 أيام.`, `We're an online shop based in ${(C.location || 'Cairo').split(',')[0]}, and we deliver to every governorate in Egypt in 1 to 3 days.`, lang)) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')),
+    phone: lang => C.phone ? ph(esc(L('رقمنا ', 'Our number is ', lang)) + num(C.phone) + esc(L('، اتصل أو ابعت واتساب 👍', ', call or WhatsApp 👍', lang))) + acts(waBtn(lang)) : build.contact(lang),
+    email: lang => C.email ? ph(esc(L('إيميلنا ', 'Our email is ', lang)) + num(C.email) + esc(L('، بس واتساب أسرع 👍', ', but WhatsApp is faster 👍', lang)))
+      : ph(esc(L('مش بنستخدم الإيميل حاليًا، أسرع حاجة واتساب على ', "We don't use email for now, WhatsApp is quickest: ", lang)) + num(C.phone || '')) + acts(waBtn(lang)),
+    social: lang => ph(esc(L('تلاقينا باسم ', "We're ", lang)) + num(handle() || '3DIVORY') + esc(L(' على ', ' on ', lang)) + socLinks(lang) + ' 💜'),
+    hours: lang => { const h = hoursTxt(lang); return h ? p(L(`متاحين ${h}. وابعت في أي وقت، وهنرد أول ما نفتح.`, `We're around ${h}. Message any time and we'll reply when we're back.`, lang)) : build.contact(lang) },
+    where: lang => p(L(`إحنا أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}، وبنوصّل لكل المحافظات 🚚`, `We're online, based in ${(C.location || 'Cairo').split(',')[0]}, and we deliver all over Egypt 🚚`, lang)),
     contact: lang => {
-      const rows = [C.phone && ['📞', L('تليفون وواتساب', 'Phone & WhatsApp', lang), num(C.phone)], C.email && ['✉️', L('إيميل', 'Email', lang), num(C.email)],
-        ['🌐', L('الموقع', 'Website', lang), num('3divory.com')], handle() && ['📱', L('السوشيال ميديا', 'Social media', lang), num(handle())],
-        hoursTxt(lang) && ['🕑', L('مواعيدنا', 'Hours', lang), esc(hoursTxt(lang))]].filter(Boolean);
-      return p(T(CH.contact, lang)) + `<ul class="ch-info">${rows.map(r => `<li><span aria-hidden="true">${r[0]}</span><span><b>${esc(r[1])}:</b> ${r[2]}</span></li>`).join('')}</ul>` + acts(waBtn(lang), tel(lang), ...socials());
+      const h = hoursTxt(lang);
+      return (C.phone ? ph(esc(L('كلمنا تليفون أو واتساب على ', 'Call or WhatsApp us on ', lang)) + num(C.phone) + ' 📞') : '')
+        + (C.email ? ph(esc(L('أو ابعت إيميل على ', 'Or email ', lang)) + num(C.email)) : '')
+        + (h ? p(L(`متاحين ${h}.`, `We're around ${h}.`, lang)) : '')
+        + (SOC.length ? ph(esc(L('وتلاقينا على ', 'And find us on ', lang)) + socLinks(lang) + (handle() ? ' ' + num(handle()) : '')) : '')
+        + acts(waBtn(lang));
     },
-    about: lang => p(L('3DIVORY بنعمل منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، من القاهرة وبنوصّل لكل مصر.', '3DIVORY makes 3D printed figures of heroes and game characters, from Cairo to anywhere in Egypt.', lang)
-      + (SITE.customOn === false ? '' : L(' وكمان تقدر تطلب تصميمك الخاص.', ' You can also order your own custom design.', lang))) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost'), SITE.customOn !== false && btn('custom.html', L('تصميمك الخاص', 'Make Your Own', lang), 'ghost')),
+    about: lang => p(L('بنعمل منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
+      + (SITE.customOn === false ? '' : L(' وكمان تقدر تطلب تصميمك الخاص 🎨', ' You can also order your own design 🎨', lang))) + acts(shopBtn(lang)),
     product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('شوفه', 'View', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
-      if (!ps.length) return p(L('مقاس كل منتج مكتوب في صفحته. قولي اسم الشخصية وأنا أقولك مقاسها.', "Each figure's size is listed on its page. Tell me the character and I'll tell you its size.", lang)) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost'));
-      return ps.map(y => p(L(`${y.name}: طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(`، وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },
+      if (!ps.length) return p(L('قولي اسم الشخصية وأنا أقولك مقاسها 👍', "Tell me the character and I'll tell you its size 👍", lang));
+      return ps.map(y => p(L(`${y.name} طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(` وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
-      return p(L(`أسعار المنتجات تبدأ من ${money(min, 'ar')}. اكتبلي اسم الشخصية وأقولك سعره.`, `Our figures start from ${money(min, 'en')}. Tell me a figure's name and I will give you its price.`, lang)) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')) },
-    hello: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام ورحمة الله 👋 أهلًا بيك في 3DIVORY، أقدر أساعدك في إيه؟' : T(CH.hello, lang)),
-    custom: lang => SITE.customOn === false ? p(L('حاليًا مش بنستقبل طلبات تصميم خاص، بس تقدر تختار من منتجاتنا الجاهزة، ولو عندك سؤال كلمنا على واتساب.', 'We are not taking custom design requests right now. You can pick from our ready-made figures, or message us on WhatsApp with any question.', lang)) + acts(btn('shop.html', L('تصفح المنتجات', 'Browse the shop', lang)), waBtn(lang)) : p(L('أكيد! من صفحة "تصميمك الخاص" ارفع صورة الشخصية وضيفها للعربة، وهنبعتلك السعر على واتساب خلال 24 ساعة.', 'Yes, we make custom figures! On the Make Your Own page, upload a photo and add it to your cart, on its own or with figures from the shop. Within 24 hours we tell you on WhatsApp if we can make it, and its price.', lang)) + acts(btn('custom.html', L('اطلب تصميمك الخاص', 'Request a custom figure', lang)), waBtn(lang)),
-    hi: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋' : L('أهلًا بيك! 👋', 'Hi there! 👋', lang)),
+      return p(L(`الأسعار بتبدأ من ${money(min, 'ar')}. قولي الشخصية اللي عاجباك وأقولك سعرها.`, `Prices start from ${money(min, 'en')}. Tell me which character you like and I'll give you its price.`, lang)) + acts(shopBtn(lang)) },
+    hello: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋 أقدر أساعدك في إيه؟' : T(CH.hello, lang)),
+    custom: lang => SITE.customOn === false ? p(L('التصميم الخاص متوقف حاليًا، بس تقدر تختار من المنتجات الجاهزة 👍', "We're not taking custom designs right now, but you can pick from our ready-made figures 👍", lang)) + acts(shopBtn(lang)) : p(L('أكيد 🎨 ارفع صورة الشخصية من صفحة "تصميمك الخاص" وضيفها للعربة، وهنرد عليك بالسعر على واتساب خلال 24 ساعة.', "Sure 🎨 Upload a photo on the Make Your Own page and add it to your cart. We'll send you the price on WhatsApp within 24 hours.", lang)) + acts(btn('custom.html', L('تصميمك الخاص', 'Make Your Own', lang), 'ghost')),
+    hi: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋' : L('أهلًا 👋', 'Hi 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
     howareyou: lang => p(T(CH.howareyou, lang)),
-    praise: lang => p(T(CH.praise, lang)) + acts(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost')),
+    praise: lang => p(T(CH.praise, lang)),
     complain: lang => p(T(CH.complain, lang)) + acts(waBtn(lang)),
     bye: lang => p(T(CH.bye, lang)),
     who: lang => p(T(CH.who, lang)),
     ok: lang => p(T(CH.ok, lang)),
     laugh: lang => p(T(CH.laugh, lang)),
-    unsure: lang => p(T(CH.unsure, lang)) + acts(waBtn(lang))
+    unsure: lang => p(T(CH.unsure, lang))
   };
   function answer(q, forced) {
     const lang = forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en'));
     const x = forced ? { list: [forced], prods: [] } : topics(q);
     const btns = [], parts = (x.list.length ? x.list : ['unsure']).map(k => build[k](lang, x)
       .replace(/<div class="ch-acts">(.*?)<\/div>/g, (m, b) => { for (const a of b.match(/<a .*?<\/a>/g) || []) if (!btns.includes(a)) btns.push(a); return '' }));
-    return { html: parts.join('<hr>') + (btns.length ? acts(...btns) : ''), unsure: !x.list.length, lang };
+    if (btns.length) parts[parts.length - 1] += acts(...btns);   // the buttons go once, under the last message
+    return { parts, html: parts.join('<hr>'), unsure: !x.list.length, lang };
   }
 
   // ---------- the chat box ----------
@@ -349,8 +349,11 @@
       await new Promise(r => setTimeout(r, 450)); dots.remove(); add(build.order(topic ? (UI_AR ? 'ar' : 'en') : lang), 'bot', lang);
     }
     else if (topic || !(await askAI(q, lang))) {        // quick buttons, or no AI: the written answers
-      const dots = add('<i></i><i></i><i></i>', 'bot typing');
-      await new Promise(r => setTimeout(r, 550)); dots.remove(); const a = answer(q, topic); add(a.html, 'bot', a.lang);
+      const a = answer(q, topic);
+      for (const part of a.parts) {                      // like a person texting: one short message at a time, typing first
+        const dots = add('<i></i><i></i><i></i>', 'bot typing');
+        await new Promise(r => setTimeout(r, Math.min(1500, 450 + part.replace(/<[^>]+>/g, '').length * 6))); dots.remove(); add(part, 'bot', a.lang);
+      }
     }
     busy = false;
   };

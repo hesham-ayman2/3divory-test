@@ -613,34 +613,35 @@ html[dir=rtl] .chat{right:auto;left:16px}
 .ch-fab svg{width:22px;height:auto}
 .ch-fab:hover{transform:translate(-2px,-2px)}.ch-fab:focus-visible{outline:3px dashed #fff;outline-offset:5px}
 .chat.open .ch-fab{display:none}
-.ch-panel{display:flex;flex-direction:column;width:min(380px,calc(100vw - 32px));height:min(620px,calc(100dvh - 40px));background:#f7f4ff;color:#1e1638;border:4px solid var(--bg);box-shadow:6px 6px 0 var(--p),12px 12px 0 var(--v);font:16px/1.65 var(--cf)}
+.ch-panel{display:flex;flex-direction:column;width:min(350px,calc(100vw - 32px));height:min(540px,calc(100dvh - 40px));background:#f7f4ff;color:#1e1638;border:4px solid var(--bg);box-shadow:6px 6px 0 var(--p),12px 12px 0 var(--v);font:16px/1.65 var(--cf)}
 .ch-panel[hidden]{display:none}
-.ch-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);color:#fff}
-.ch-av{flex:none;display:grid;place-items:center;width:40px;height:40px;background:var(--c);color:var(--bg);border:2px solid #fff}
+.ch-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);color:#fff}
+.ch-av{flex:none;display:grid;place-items:center;width:34px;height:34px;background:var(--c);color:var(--bg);border:2px solid #fff}
 .ch-av svg{width:22px;height:auto}
 .ch-ttl{flex:1;display:flex;flex-direction:column;line-height:1.3}
 .ch-ttl b{font:12px/1.4 "Press Start 2P",monospace;color:var(--y)}
 .ch-ttl small{font-size:13px;color:#c9b8f0}
-.ch-x{flex:none;width:44px;height:44px;font-size:18px;color:#fff;background:transparent;border:2px solid #fff3;cursor:pointer}
+.ch-x{flex:none;width:40px;height:40px;font-size:18px;color:#fff;background:transparent;border:2px solid #fff3;cursor:pointer}
 .ch-x:hover,.ch-x:focus-visible{outline:none;border-color:var(--y);color:var(--y)}
-.ch-log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
-.ch-msg{max-width:86%;padding:10px 14px;font-size:15px;line-height:1.65;overflow-wrap:anywhere;border-radius:14px}
-.ch-msg p{margin:0}.ch-msg p+p,.ch-msg p+.ch-acts,.ch-msg table+p{margin-top:8px}
+.ch-log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.ch-msg{max-width:82%;padding:8px 12px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;border-radius:14px}
+.ch-msg p{margin:0}.ch-msg p+p,.ch-msg table+p{margin-top:4px}.ch-msg p+.ch-acts,.ch-msg div+.ch-acts{margin-top:8px}.ch-msg.me+.ch-msg.bot,.ch-msg.bot+.ch-msg.me{margin-top:6px}
 .ch-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e3dcf7;border-end-start-radius:4px;box-shadow:0 1px 2px rgba(27,12,58,.08)}
 .ch-msg.me{align-self:flex-end;background:var(--v);color:#fff;border-end-end-radius:4px}
 .ch-msg[dir=rtl]{text-align:right}
 .ch-msg hr{border:0;border-top:1px solid #ece6fb;margin:10px 0}
 .ch-t{font-weight:700}
-.ch-hi{font-weight:700;font-size:17px;color:#6c2bd9}
+.ch-hi{font-weight:700;font-size:15.5px;color:#6c2bd9}
 .ch-fees{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
 .ch-fees td{padding:6px 0;border-top:1px solid #f0ebfc}
 .ch-fees td+td{text-align:end;font-weight:700;color:var(--v);white-space:nowrap;padding-inline-start:12px}
-.ch-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.ch-btn{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;font-size:14px;font-weight:600;border-radius:999px;text-decoration:none;color:var(--v);background:#f1ecff;border:1px solid #ddd2fb}
+.ch-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch-btn{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;font-size:13px;font-weight:600;border-radius:999px;text-decoration:none;color:var(--v);background:#f1ecff;border:1px solid #ddd2fb}
 .ch-btn:hover{background:#e6ddff}
 .ch-btn.wa{color:#fff;background:#25a35a;border-color:#25a35a}.ch-btn.wa:hover{background:#1e8a4b}
 .ch-sub{font-size:13px;color:#6b6290}
 .ch-msg bdi{white-space:nowrap}
+.ch-link{color:var(--v);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .ch-info{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.ch-info li{display:flex;gap:8px;align-items:baseline;line-height:1.5}.ch-info b{font-weight:700;color:#3b2a6b}.ch-msg p+.ch-info+.ch-acts{margin-top:10px}
 .ch-prod{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
 .ch-prod+.ch-prod{margin-top:8px;padding-top:8px;border-top:1px solid #f0ebfc}
@@ -651,15 +652,15 @@ html[dir=rtl] .chat{right:auto;left:16px}
 .ch-msg.typing i{width:7px;height:7px;border-radius:50%;background:#b4a6e0;animation:chdot 1s infinite}
 .ch-msg.typing i:nth-child(2){animation-delay:.15s}.ch-msg.typing i:nth-child(3){animation-delay:.3s}
 @keyframes chdot{50%{transform:translateY(-4px);opacity:.5}}
-.ch-chips{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;border-top:1px solid #e3dcf7;background:#fff}
+.ch-chips{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;border-top:1px solid #e3dcf7;background:#fff}
 .ch-chips::-webkit-scrollbar{display:none}
-.ch-chips button{flex:none;min-height:36px;padding:6px 12px;font:600 14px/1 var(--cf);color:var(--v);background:#f1ecff;border:1px solid #ddd2fb;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ch-chips button{flex:none;min-height:32px;padding:5px 11px;font:600 13px/1 var(--cf);color:var(--v);background:#f1ecff;border:1px solid #ddd2fb;border-radius:999px;cursor:pointer;white-space:nowrap}
 .ch-chips button:hover,.ch-chips button:focus-visible{outline:none;background:var(--v);color:#fff}
-.ch-form{display:flex;gap:8px;padding:10px 14px 14px;background:#fff}
-.ch-form input{flex:1;min-height:46px;padding:10px 16px;font:16px/1.4 var(--cf);color:#1e1638;background:#f4f1fb;border:1px solid #ddd2fb;border-radius:999px}
+.ch-form{display:flex;gap:8px;padding:8px 12px 12px;background:#fff}
+.ch-form input{flex:1;min-height:42px;padding:10px 16px;font:16px/1.4 var(--cf);color:#1e1638;background:#f4f1fb;border:1px solid #ddd2fb;border-radius:999px}
 .ch-form input::placeholder{color:#8a80ad}
 .ch-form input:focus{outline:none;border-color:var(--v);background:#fff}
-.ch-form button{flex:none;display:grid;place-items:center;width:46px;height:46px;color:#fff;background:var(--v);border:0;border-radius:50%;cursor:pointer}
+.ch-form button{flex:none;display:grid;place-items:center;width:42px;height:42px;color:#fff;background:var(--v);border:0;border-radius:50%;cursor:pointer}
 .ch-form button svg{width:20px;height:20px}
 html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 .ch-form button:focus-visible,.ch-btn:focus-visible{outline:2px solid var(--p);outline-offset:2px}
