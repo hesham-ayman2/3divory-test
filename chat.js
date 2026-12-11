@@ -180,13 +180,19 @@
     social: lang => ph(esc(L('تلاقينا باسم ', "We're ", lang)) + num(handle() || '3DIVORY') + esc(L(' على ', ' on ', lang)) + socLinks(lang) + ' 💜'),
     hours: lang => { const h = hoursTxt(lang); return h ? p(L(`متاحين ${h}. وابعت في أي وقت، وهنرد أول ما نفتح.`, `We're around ${h}. Message any time and we'll reply when we're back.`, lang)) : build.contact(lang) },
     where: lang => p(L(`إحنا أونلاين من ${(C.location_ar || 'القاهرة').split('،')[0]}، وبنوصّل لكل المحافظات 🚚`, `We're online, based in ${(C.location || 'Cairo').split(',')[0]}, and we deliver all over Egypt 🚚`, lang)),
+    // every way to reach us: the ones not set up yet still show, marked "soon"
     contact: lang => {
-      const h = hoursTxt(lang);
-      return (C.phone ? ph(esc(L('كلمنا تليفون أو واتساب على ', 'Call or WhatsApp us on ', lang)) + num(C.phone) + ' 📞') : '')
-        + (C.email ? ph(esc(L('أو ابعت إيميل على ', 'Or email ', lang)) + num(C.email)) : '')
+      const h = hoursTxt(lang), AR = { wa: 'واتساب', tel: 'اتصال', mail: 'إيميل', ig: 'إنستجرام', tt: 'تيك توك', fb: 'فيسبوك', xx: 'X', sc: 'سناب شات', yt: 'يوتيوب' },
+        EN = { wa: 'WhatsApp', tel: 'Call', mail: 'Email', ig: 'Instagram', tt: 'TikTok', fb: 'Facebook', xx: 'X', sc: 'Snapchat', yt: 'YouTube' };
+      const all = [['wa', wa], ['tel', C.phone && 'tel:' + C.phone.replace(/[^\d+]/g, '')], ['mail', C.email && 'mailto:' + C.email],
+        ...['ig', 'tt', 'fb', 'xx', 'sc', 'yt'].map(k => { const s = (C.socials || []).find(x => x.k === k && x.show !== false); return [k, s && /^https?:/.test(s.url || '') ? s.url : ''] }),
+        ...(C.socials || []).filter(x => x.show !== false && !['wa', 'ig', 'tt', 'fb', 'xx', 'sc', 'yt'].includes(x.k) && /^https?:/.test(x.url || '')).map(x => [x.k, x.url, x.name])];
+      const chip = ([k, href, name]) => { const t = name || (lang === 'ar' ? AR : EN)[k] || k;
+        return href ? `<a class="ch-ch ${k}" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(t)}</a>`
+          : `<span class="ch-ch off" aria-disabled="true">${esc(t)}<small>${esc(L('قريبًا', 'soon', lang))}</small></span>` };
+      return (C.phone ? ph(esc(L('رقمنا ', 'Our number is ', lang)) + num(C.phone) + esc(L(' (اتصال وواتساب)', ' (calls & WhatsApp)', lang))) : '')
         + (h ? p(L(`متاحين ${h}.`, `We're around ${h}.`, lang)) : '')
-        + (SOC.length ? ph(esc(L('وتلاقينا على ', 'And find us on ', lang)) + socLinks(lang) + (handle() ? ' ' + num(handle()) : '')) : '')
-        + acts(waBtn(lang));
+        + `<div class="ch-chan">${all.map(chip).join('')}</div>`;
     },
     about: lang => p(L('بنعمل منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
       + (SITE.customOn === false ? '' : L(' وكمان تقدر تطلب تصميمك الخاص 🎨', ' You can also order your own design 🎨', lang))) + acts(shopBtn(lang)),

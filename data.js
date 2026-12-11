@@ -194,6 +194,20 @@ window.SITE_DEFAULT={
     "handle": "+20 100 874 8402",
     "url": "https://wa.me/201008748402",
     "show": true
+   },
+   {
+    "k": "sc",
+    "name": "SNAPCHAT",
+    "handle": "@3divory",
+    "url": "",
+    "show": true
+   },
+   {
+    "k": "yt",
+    "name": "YOUTUBE",
+    "handle": "@3divory",
+    "url": "",
+    "show": true
    }
   ]
  },
