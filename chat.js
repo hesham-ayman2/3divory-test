@@ -20,14 +20,14 @@
     returns: ['return', 'returns', 'returning', 'returnable', 'يترجع', 'يرجع', 'ترجيع', 'رجوع', 'exchange', 'replace', 'replacement', 'send back', 'send it back', 'changed my mind', 'change my mind', 'استرجاع', 'ارجاع', 'ارجع', 'ارجعه', 'ارجعها', 'رجع', 'مرتجع', 'استبدال', 'ابدل', 'ابدله', 'ابدلها', 'تبديل', 'اغيره', 'غيرت رايي', 'raga3', 'rag3', 'can i return', 'return policy', 'exchange policy', 'can i exchange', 'swap', 'ينفع ارجع', 'ينفع ارجعه', 'ينفع ابدل', 'عايز ارجع', 'عايز ابدل', 'عايزه ارجع', 'عايزه ابدل', 'ارجاعه', 'ارجاعها', 'تبدلوه', 'تبدلوهولي', 'تغيير', 'اغير', 'مش عاجبني عايز ارجعه', 'سياسه الاسترجاع', 'سياسه الاستبدال', 'badel', 'estebdal', 'esterga3', 'ragga3'],
     refund: ['refund', 'refunds', 'money back', 'my money', 'استرداد', 'استرد', 'فلوسي', 'ترجعولي', 'رجعولي', 'ارجعلي', 'ترجعلي', 'بترجع', 'هترجع', 'الفلوس ترجع', 'refund policy', 'get my money', 'money returned', 'هتردوا', 'تردولي', 'ترجعوا الفلوس', 'فلوسي هترجع', 'استرجاع الفلوس', 'استرداد الفلوس', 'استرد فلوسي', 'flosy', 'felosy'],
     cancel: ['cancel', 'cancellation', 'الغي', 'الغاء', 'الغيه', 'كنسل', 'اكنسل'],
-    damaged: ['damaged', 'damage', 'broken', 'broke', 'cracked', 'defect', 'defective', 'faulty', 'wrong item', 'wrong figure', 'missing', 'scratched', 'warranty', 'guarantee', 'مكسور', 'مكسوره', 'اتكسر', 'اتكسرت', 'كسر', 'بايظ', 'بايظه', 'تالف', 'عيب', 'معيوب', 'مضروب', 'مخدوش', 'غلط', 'ناقص', 'ناقصه', '=ضمان'],
+    damaged: ['damaged', 'damage', 'broken', 'broke', 'cracked', 'defect', 'defective', 'faulty', 'wrong item', 'wrong figure', 'missing', 'scratched', 'warranty', 'guarantee', 'مكسور', 'مكسوره', 'اتكسر', 'اتكسرت', 'كسر', 'بايظ', 'بايظه', 'تالف', 'عيب', 'معيوب', 'مضروب', 'مخدوش', 'غلط', 'ناقص', 'ناقصه', '=ضمان', 'داميدج', 'دامدج', 'دميدج', 'دامجد', 'داميجد'],
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
     condition: ['condition', 'original', 'packaging', '=box', '=used', 'opened', 'misuse', 'حالته', 'حالتها', 'العلبه', 'علبه', 'الكرتونه', 'استعملته', 'استخدمته', 'فتحته', 'التغليف'],
     printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان'],
-    size: ['=size', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
+    size: ['=size', '=سايز', '=السايز', '=سايزات', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
-    payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3'],
+    payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3', 'انستا باي', 'انستاباى', 'insta pay'],
     // reaching us: the number, WhatsApp, email, social pages, the website, hours, where we are
     phone: ['phone', 'number', 'call', 'mobile', 'phone number', 'رقم', 'رقمكم', 'رقمك', 'نمره', 'نمرتكم', 'تليفون', 'تلفون', 'موبايل', 'اتصل', 'اكلمكم', 'نكلمكم', 'rakam', 'raqam', 'your number', 'whatsapp number', 'call you', 'النمره', 'النمبر', 'نمبر', 'رقمكم ايه', 'رقم التليفون', 'رقم الواتس', 'الموبايل', 'rakamkom', 'nemra'],
     whats: ['whatsapp', '=whats', '=wa', 'واتس', 'واتساب', 'وتس'],
@@ -48,7 +48,7 @@
     ok: ['ok', 'okay', '=k', 'alright', 'fine', 'sure', 'yes', 'no', 'تمام', 'ماشي', 'اوكي', 'اوك', 'طيب', 'حاضر', 'اه', 'ايوه', 'لا', 'خلاص', 'tamam', 'mashy'],
     laugh: ['haha', 'hahaha', 'lol', 'lmao', 'ههه', 'هههه', 'ههههه', 'هههههه', 'خخخ', '😂', 'hhh'],
     thanks: ['thanks', 'thank you', '=thx', 'شكرا', 'متشكر', 'متشكرين', 'تسلم', 'تسلموا', 'ميرسي', 'مرسي'],
-    prices: ['prices', 'price list', 'catalog', 'figure', 'figures', 'products', 'buy', 'اسعار', 'منتجات', 'مجسم', 'مجسمات', 'فيجر', 'فيجرز', 'كاركتر', 'كاركترز', 'اشتري', 'تماثيل']
+    prices: ['prices', 'price list', 'catalog', 'figure', 'figures', 'products', 'buy', 'اسعار', 'منتجات', 'مجسم', 'مجسمات', 'فيجر', 'فيجرز', 'كاركتر', 'كاركترز', 'اشتري', 'تماثيل', 'discount', 'discounts', 'offer', 'offers', '=sale', 'خصم', 'خصومات', 'عروض', 'عرض', 'اوفر', 'اوفرات', 'ديسكاونت']
   };
   // close spelling counts too: one letter off for short words, two for long ones
   const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()];
@@ -71,10 +71,33 @@
     return sc.length ? sc.filter(x => x.s >= sc[0].s * 0.7).slice(0, 3).map(x => x.p) : [];
   };
 
+  // ---------- English words written in Arabic letters ("ريفاند" = refund, "شيبينج" = shipping, "كانسل" = cancel) ----------
+  // Both are turned into the same rough sound: consonants only (r-f-n-d), with p=b, v=f, g=j, x=ks, ch/sh=S, c=k or s.
+  // An Arabic word whose sound matches an English word we know is read as that English word.
+  const AR2 = { 'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'j', 'ح': 'h', 'خ': 'k', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'S', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'غ': 'j', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ڤ': 'f', 'پ': 'b', 'چ': 'j', 'گ': 'j' };
+  const skelAr = w => [...w].map(c => AR2[c] || '').join('').replace(/(.)\1+/g, '$1');
+  const skelEn = w => w.toLowerCase().replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/(ch|sh|tion|sion)/g, m => m[0] === 'c' || m[0] === 's' && m[1] === 'h' ? 'S' : 'Sn')
+    .replace(/th/g, 't').replace(/ck/g, 'k').replace(/qu/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks').replace(/q/g, 'k')
+    .replace(/p/g, 'b').replace(/v/g, 'f').replace(/g/g, 'j').replace(/^h|h$|(?<=[^S])h(?=[^aeiou])/g, '').replace(/[aeiouyw]/g, '').replace(/(.)\1+/g, '$1');
+  const EXTRA = ['damage', 'location', 'policy', 'policies', 'broken', 'damaged', 'cancel', 'tracking', 'track', 'delivery', 'shipping', 'refund', 'return', 'exchange', 'payment', 'price', 'prices', 'discount', 'offer', 'offers', 'sale', 'size', 'custom', 'design', 'quality', 'contact', 'number', 'phone', 'mobile', 'whatsapp', 'instagram', 'facebook', 'tiktok', 'email', 'order', 'orders', 'cash', 'visa', 'instapay', 'wallet', 'thanks', 'sorry', 'please', 'online', 'location', 'address', 'branch', 'store', 'shop', 'support', 'service', 'problem', 'issue', 'figure', 'figures', 'material', 'printing', 'print', 'privacy', 'data', 'available', 'stock', 'perfect', 'nice', 'amazing', 'great', 'super', 'cool'];
+  // the main English words (EXTRA) match by sound even one sound off; the other English words of the topics only exactly, and only when long enough
+  const SOUND = new Map(), CLOSE = new Map();
+  for (const w of EXTRA) { const sk = skelEn(w); if (sk.length >= 3) { if (!SOUND.has(sk)) SOUND.set(sk, w); if (sk.length >= 4 && !CLOSE.has(sk)) CLOSE.set(sk, w) } }
+  for (const w of Object.values(W).flat()) { const k = w.replace(/^=/, ''); if (!/^[a-z]+$/.test(k) || k.length < 5) continue; const sk = skelEn(k); if (sk.length >= 4 && !SOUND.has(sk)) SOUND.set(sk, k) }
+  const fromSound = t => { if (!/^[ء-ي]{3,}$/.test(t)) return ''; const sk = skelAr(t); if (sk.length < 3) return '';
+    if (SOUND.has(sk)) return SOUND.get(sk);
+    if (sk.length >= 4) for (const [k, w] of CLOSE) if (Math.abs(k.length - sk.length) <= 1 && lev(k, sk) <= 1) return w;
+    return '' };
+  // Arabic words the shop already knows are never re-read as English
+  const KNOWN_AR = new Set(Object.values(W).flat().map(w => norm(w.replace(/^=/, ''))).filter(w => /^[ء-ي ]+$/.test(w)).flatMap(w => w.split(' ')));
+
   // which answers fit this message, best first (at most two)
   function topics(q) {
     // "how many days" is about time, not money; Arabic words also count without ال / وال / بال in front
-    const base = norm(q).replace(/(^| )كام (يوم|ايام|ساعه)( |$)/g, '$1مده$3').split(' ');
+    const base0 = norm(q).replace(/(.)\1{2,}/g, '$1').replace(/(^| )كام (يوم|ايام|ساعه)( |$)/g, '$1مده$3').split(' ');   // "ريفااااند" -> "ريفاند"
+    // an English word written in Arabic letters is added in English too, right after it
+    const base = base0.flatMap(t => { const b = t.replace(/^(وال|بال|فال|كال|لل|ال)(?=...)/, ''); if (KNOWN_AR.has(t) || KNOWN_AR.has(b)) return [t];
+      const en = fromSound(b); return en ? [t, en] : [t] });
     const toks = [...new Set(base.flatMap(t => [t, t.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/, '')]))];
     const bare = base.map(t => t.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/, ''));
     const text = ' ' + base.join(' ') + ' ' + bare.join(' ') + ' ';   // both spellings, in order, so two-word phrases still match
@@ -89,7 +112,7 @@
     if (n.order && n.phone && !after && !n.whats) out.push('order');      // "my order number"
     if (ship && (n.money || n.place)) out.push('fees');
     if (ship && n.time && !out.includes('order')) out.push('delivery');
-    if (ship && !n.money && !n.time && !n.place && !n.order) out.push('delivery', 'fees');
+    if (ship && !n.money && !n.time && !n.place && !n.order && !after) out.push('delivery', 'fees');   // "the shipment came damaged" is about the damage, not delivery
     // returns, exchanges, refunds, damaged figures: each answered from its own policy section
     if (n.custom && (n.returns || n.refund || n.damaged)) out.push('customret');
     else if (n.custom) out.push('custom');
@@ -107,7 +130,7 @@
     if (n.printing) out.push('printing');
     if (n.privacy) out.push('privacy');
     // reaching us: the number alone, or everything when they ask how to contact us
-    const reach = ['phone', 'whats', 'email', 'social', 'hours', 'where'].filter(k => n[k] && !(k === 'phone' && (n.order || n.payment)));
+    const reach = ['phone', 'whats', 'email', 'social', 'hours', 'where'].filter(k => n[k] && !((k === 'phone' || k === 'social') && (n.order || n.payment)));
     if (n.contact || reach.length) out.push('contact');   // the number, WhatsApp, email, pages, hours, where we are: always the one contact answer
     if (n.about) out.unshift('about');
     if (!out.length && n.time && !n.money) out.push('delivery');
@@ -385,5 +408,5 @@
   fab.addEventListener('click', () => requestAnimationFrame(arrows));
   form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = ''; ask(q) });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') open(false) });
-  window.TDXChat = { answer, topics };
+  window.TDXChat = { answer, topics, _en: t => KNOWN_AR.has(t) ? '' : fromSound(t.replace(/^(وال|بال|فال|كال|لل|ال)(?=...)/, '')) };
 }
