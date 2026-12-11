@@ -1041,18 +1041,12 @@ body.home{height:auto;min-height:100vh;min-height:100dvh;overflow-x:hidden;overf
 html[dir=rtl] .ad-run{animation-name:adtickr}
 @keyframes adtick{to{transform:translateX(-50%)}}@keyframes adtickr{to{transform:translateX(50%)}}
 .ad-track{display:grid;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.ad-slide{--ac:var(--y);grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;padding:6px 16px 6px 8px;min-height:160px;color:#fff;text-decoration:none;position:relative;overflow:hidden;
+.ad-slide{--ac:var(--y);grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;padding:6px 16px 6px 8px;min-height:160px;color:#fff;text-decoration:none;position:relative;overflow:hidden;
   background:radial-gradient(ellipse 60% 120% at 15% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),#120729}
 html[dir=rtl] .ad-slide{background:radial-gradient(ellipse 60% 120% at 85% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),#120729}
 .ad-slide.k1{--ac:var(--c)}.ad-slide.k2{--ac:var(--p)}.ad-slide.k3{--ac:#ff8a1f}
-.ad-slide.cur{opacity:1;visibility:visible;transition:opacity .5s}
+.ad-slide.cur{opacity:1;visibility:visible;transition:opacity .35s}
 .ad-slide img{-webkit-user-drag:none;pointer-events:none}
-/* when a slide comes in: the figure rises and the motif spins in, the words follow one by one */
-.ad-slide.cur .ad-stage{animation:adin .7s cubic-bezier(.2,1.4,.4,1) both}
-.ad-slide.cur .ad-txt>*{animation:adup .5s ease-out both}
-.ad-slide.cur .ad-txt>:nth-child(2){animation-delay:.08s}.ad-slide.cur .ad-txt>:nth-child(3){animation-delay:.16s}.ad-slide.cur .ad-txt>:nth-child(4){animation-delay:.24s}
-@keyframes adin{from{opacity:0;transform:translateY(18px) scale(.8)}}
-@keyframes adup{from{opacity:0;transform:translateY(10px)}}
 /* a thin bar that fills up until the next figure, and a soft glow around the frame in the figure's colour */
 .adbar::after{content:"";position:absolute;left:0;top:calc(100% - 3px);height:3px;width:100%;background:var(--ac,var(--y));transform:scaleX(0);transform-origin:left;z-index:4}
 html[dir=rtl] .adbar::after{transform-origin:right}
@@ -1066,8 +1060,8 @@ html[dir=rtl] .adbar::after{transform-origin:right}
 .ad-stage{position:relative;height:150px;perspective:600px}
 .ad-mot{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-72px 0 0 -65px;transform-style:preserve-3d}
 .ad-mot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ad-fig{position:absolute;left:50%;bottom:10px;max-width:88%;max-height:132px;transform:translateX(-50%);filter:drop-shadow(0 6px 5px rgba(0,0,0,.5));animation:adfloat 3.2s ease-in-out infinite;z-index:2}
-@keyframes adfloat{50%{translate:0 -6px}}
+.ad-fig{position:absolute;left:0;right:0;margin:0 auto;bottom:10px;width:auto;height:auto;max-width:88%;max-height:132px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.5));animation:adfloat 3.2s ease-in-out infinite;z-index:2}
+@keyframes adfloat{50%{transform:translateY(-6px)}}
 .ad-pod{position:absolute;left:50%;bottom:4px;width:104px;height:16px;margin-left:-52px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 70%,transparent),transparent);z-index:1}
 .ad-stage.photo .ad-fig{max-width:70%;max-height:112px;border:2px solid #fff;box-shadow:4px 4px 0 var(--p);filter:none;bottom:16px}
 
@@ -1110,6 +1104,6 @@ html[dir=rtl] .ad-dots{right:auto;left:12px}
   .ad-stage{height:132px}.ad-fig{max-height:116px}.ad-mot{width:112px;height:112px;margin:-62px 0 0 -56px}.ad-name{font-size:11px}.ad-price{font-size:10px}}
 @media (min-width:900px){.ad-slide{grid-template-columns:200px minmax(0,1fr);gap:24px;padding:6px 30px 6px 20px;min-height:184px}
   .ad-stage{height:176px}.ad-fig{max-height:156px}.ad-mot{width:150px;height:150px;margin:-84px 0 0 -75px}}
-@media (prefers-reduced-motion:reduce){.adbar::after,.ad-slide.cur .ad-stage,.ad-slide.cur .ad-txt>*,.ad-run,.ad-fig,.adbar svg,.m-bat::before,.m-ring i{animation:none}.m-heart svg{opacity:.7;animation:none;transform:translateX(var(--x))}}
+@media (prefers-reduced-motion:reduce){.adbar::after,.ad-run,.ad-fig,.adbar svg,.m-bat::before,.m-ring i{animation:none}.m-heart svg{opacity:.7;animation:none;transform:translateX(var(--x))}}
 @media (max-width:600px){.home .title{padding-top:clamp(96px,14.5vh,190px)}.home .cta{gap:min(20px,2.2vh)}.home .cta .btn{padding:min(18px,2.2vh) 16px}}
 @media (min-width:601px){.home .title{padding-top:clamp(100px,min(18vw,15vh),240px)}.home .arena{min-height:120px}}
