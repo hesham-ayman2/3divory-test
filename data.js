@@ -61,8 +61,8 @@ window.SITE_DEFAULT={
    "ar": "بنستخدم اسمك وتليفونك وعنوانك بس عشان نوصلك الطلب، ومش بنديهم لحد غير شركة الشحن."
   },
   "contact": {
-   "en": "We are here for you. Reach us on:",
-   "ar": "إحنا موجودين عشانك. تقدر تكلمنا على:"
+   "en": "Here's how to reach us:",
+   "ar": "تقدر توصلنا بالطرق دي:"
   },
   "welcome": {
    "title": {
@@ -119,8 +119,8 @@ window.SITE_DEFAULT={
    "ar": "الحمد لله تمام، شكرًا إنك سألت! 😄 أقدر أساعدك في إيه؟"
   },
   "praise": {
-   "en": "Thank you so much, that means a lot to us! 💜 Want to see all our figures?",
-   "ar": "شكرًا جدًا، كلامك ده بيفرق معانا! 💜 تحب تشوف كل المنتجات؟"
+   "en": "Thank you, that really means a lot to us 💜 Every figure is made with care, so we're happy you like it.",
+   "ar": "ميرسي جدًا، كلامك ده بيفرق معانا 💜 كل قطعة بنعملها بحب، ومبسوطين إنها عجبتك."
   },
   "complain": {
    "en": "We're really sorry your experience wasn't what you expected 🙏 Your feedback matters to us and we want to make it right. Please contact us on WhatsApp and our team will follow up with you personally.",
@@ -191,7 +191,7 @@ window.SITE_DEFAULT={
    {
     "k": "wa",
     "name": "WHATSAPP",
-    "handle": "+20 100 000 0000",
+    "handle": "+20 100 874 8402",
     "url": "https://wa.me/201008748402",
     "show": true
    }
@@ -226,7 +226,12 @@ window.SITE_DEFAULT={
       "ar": "نرحب بتوضيح سبب الاسترجاع لمساعدتنا على تحسين منتجاتنا وخدماتنا، ولكن ذكر السبب ليس شرطًا لممارسة حق العدول القانوني.",
       "li": true
      }
-    ]
+    ],
+    "key": "returns",
+    "chat": {
+     "en": "You can return any ready-made figure within 14 days of receiving it. You don't have to give a reason, but telling us helps us improve. If you're returning it because you changed your mind, the return shipping is on you.",
+     "ar": "تقدر ترجّع أي منتج جاهز خلال 14 يوم من استلامه. مش لازم تقول السبب، بس لو قلته بيساعدنا نتحسن. ولو بترجّعه عشان غيرت رأيك، مصاريف شحن الرجوع بتبقى عليك."
+    }
    },
    {
     "icon": "warn",
@@ -260,7 +265,12 @@ window.SITE_DEFAULT={
       "en": "Customers are encouraged to contact us as soon as reasonably possible and provide photographs or videos showing the issue to help us assess the case.",
       "ar": "نرجو من العميل التواصل معنا في أقرب وقت ممكن، وإرفاق صور أو فيديوهات توضح المشكلة لمساعدتنا في تقييم الحالة."
      }
-    ]
+    ],
+    "key": "damaged",
+    "chat": {
+     "en": "If your figure arrives broken, faulty or not what you ordered, you can get a replacement, a return or your money back. We pay the return shipping and you pay nothing extra. Just message us as soon as you can with a photo or video of the problem.",
+     "ar": "لو المنتج وصلك مكسور أو فيه عيب أو مش زي اللي طلبته، من حقك تبدّله أو ترجّعه أو تسترد فلوسك. إحنا بنتحمل مصاريف شحن الرجوع ومش هتدفع أي حاجة زيادة. بس كلمنا في أقرب وقت وابعت صورة أو فيديو للمشكلة."
+    }
    },
    {
     "icon": "star",
@@ -286,7 +296,12 @@ window.SITE_DEFAULT={
       "ar": "يرجى العلم أن تصنيع منتج عادي من الكتالوج بعد تأكيد الطلب لا يجعله تلقائيًا منتجًا مخصصًا.",
       "li": true
      }
-    ]
+    ],
+    "key": "custom",
+    "chat": {
+     "en": "Custom figures are made just for you, so they can't be returned for a change of mind as long as they match what you approved. If one arrives faulty or different from what we agreed, you're still fully covered. A regular shop figure printed after you order doesn't count as custom.",
+     "ar": "التصميم الخاص بيتعمل مخصوص ليك، فمينفعش يترجع عشان غيرت رأيك طالما مطابق للي وافقت عليه. بس لو وصل فيه عيب أو مختلف عن المتفق عليه، حقك محفوظ بالكامل. والمنتج العادي من المتجر مش بيتحسب تصميم خاص حتى لو اتطبع بعد طلبك."
+    }
    },
    {
     "icon": "hand",
@@ -308,7 +323,12 @@ window.SITE_DEFAULT={
       "ar": "قد تؤثر هذه الأضرار على أهلية المنتج للاسترجاع، في الحدود التي يسمح بها القانون.",
       "li": true
      }
-    ]
+    ],
+    "key": "condition",
+    "chat": {
+     "en": "For a change-of-mind return, the figure needs to come back in the same condition you received it. Damage from misuse, rough handling or changes made after delivery can affect the return.",
+     "ar": "لو هترجّع المنتج عشان غيرت رأيك، لازم يرجع بنفس الحالة اللي استلمته بيها. أي تلف من سوء الاستخدام أو التعديل عليه بعد الاستلام ممكن يأثر على الإرجاع."
+    }
    },
    {
     "icon": "cube",
@@ -347,7 +367,12 @@ window.SITE_DEFAULT={
       "en": "This section does not exclude genuine defects or material non-conformity.",
       "ar": "ولا يستثني هذا البند العيوب الحقيقية أو حالات عدم المطابقة الجوهرية."
      }
-    ]
+    ],
+    "key": "printing",
+    "chat": {
+     "en": "Our figures are 3D printed, so faint layer lines, tiny differences in hand finishing and slight colour changes (from screens and lighting) are normal, not defects. A real defect is always covered.",
+     "ar": "منتجاتنا مطبوعة 3D، فطبيعي تلاقي خطوط طبقات خفيفة أو فروق صغيرة في التشطيب اليدوي أو اختلاف بسيط في اللون بسبب الشاشة والإضاءة، ودي مش عيوب. لكن أي عيب حقيقي حقك فيه محفوظ."
+    }
    },
    {
     "icon": "doc",
@@ -387,7 +412,12 @@ window.SITE_DEFAULT={
       "en": "Our team will review the request and provide the appropriate return instructions.",
       "ar": "سيقوم فريقنا بمراجعة الطلب وإبلاغ العميل بالإجراءات المناسبة لإتمام عملية الإرجاع."
      }
-    ]
+    ],
+    "key": "request",
+    "chat": {
+     "en": "Message us on WhatsApp with your order number, your name and phone, which figure it is, the reason (if you like) and photos or a video if it's damaged. Our team will reply with the next steps.",
+     "ar": "كلمنا على واتساب وابعتلنا: رقم الطلب، اسمك ورقمك، المنتج، السبب لو حابب، وصور أو فيديو لو فيه تلف أو عيب. وفريقنا هيرد عليك بالخطوات."
+    }
    },
    {
     "icon": "coin",
@@ -414,7 +444,12 @@ window.SITE_DEFAULT={
       "ar": "بالنسبة للطلبات المدفوعة عند الاستلام، سيتواصل فريقنا مع العميل للاتفاق على وسيلة مناسبة لرد المبلغ.",
       "li": true
      }
-    ]
+    ],
+    "key": "refunds",
+    "chat": {
+     "en": "Your money comes back the same way you paid, unless we agree on another way, within the legal time limit. If you paid cash on delivery, our team will contact you to arrange it. For a faulty figure, the refund or replacement costs you nothing.",
+     "ar": "فلوسك بترجعلك بنفس طريقة الدفع، إلا لو اتفقنا على طريقة تانية، وفي المدة اللي القانون محددها. لو دفعت كاش عند الاستلام، فريقنا هيكلمك ويتفق معاك على طريقة الاسترداد. ولو المنتج فيه عيب، الاسترداد أو الاستبدال من غير أي تكلفة عليك."
+    }
    },
    {
     "icon": "shield",
@@ -431,7 +466,12 @@ window.SITE_DEFAULT={
       "ar": "في حالة وجود أي تعارض بين هذه السياسة وأحكام قوانين حماية المستهلك السارية، تكون الأولوية للأحكام القانونية واجبة التطبيق.",
       "li": true
      }
-    ]
+    ],
+    "key": "legal",
+    "chat": {
+     "en": "Our policy follows the Egyptian Consumer Protection Law No. 181 of 2018, and your legal rights always come first.",
+     "ar": "سياستنا ماشية على قانون حماية المستهلك المصري رقم 181 لسنة 2018، وحقوقك القانونية دايمًا ليها الأولوية."
+    }
    },
    {
     "icon": "chat",
@@ -459,7 +499,12 @@ window.SITE_DEFAULT={
       "li": true,
       "href": "https://3divory.com"
      }
-    ]
+    ],
+    "key": "contact",
+    "chat": {
+     "en": "For returns, exchanges or refunds, reach us on our official channels: phone or WhatsApp {phone}, or our website 3divory.com.",
+     "ar": "لأي استرجاع أو استبدال أو استرداد، كلمنا على قنواتنا الرسمية: تليفون أو واتساب {phone}، أو موقعنا 3divory.com."
+    }
    },
    {
     "icon": "truck",
@@ -478,7 +523,12 @@ window.SITE_DEFAULT={
       "ar": "رسوم الشحن: 60 ج.م للقاهرة والجيزة، و90 ج.م لباقي المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
       "li": true
      }
-    ]
+    ],
+    "key": "shipping",
+    "chat": {
+     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} for Cairo and Giza and EGP {other} for all other governorates, and you see the exact fee at checkout.",
+     "ar": "التوصيل بياخد من يوم لـ 3 أيام بعد تأكيد طلبك. الشحن {cairo} ج.م للقاهرة والجيزة و{other} ج.م لباقي المحافظات، وهتشوف المصاريف بالظبط قبل ما تأكد الطلب."
+    }
    },
    {
     "icon": "coin",
@@ -510,7 +560,12 @@ window.SITE_DEFAULT={
       "ar": "لن نطلب منك أبدًا رقم البطاقة أو الرقم السري أو أي كلمة مرور عبر واتساب أو الهاتف أو البريد الإلكتروني.",
       "li": true
      }
-    ]
+    ],
+    "key": "payment",
+    "chat": {
+     "en": "Prices are in Egyptian pounds. You can pay cash on delivery or by InstaPay, and shipping is added to the total before you confirm. InstaPay orders are prepared once we confirm the transfer. We will never ask for your card number, PIN or passwords.",
+     "ar": "الأسعار بالجنيه المصري. تقدر تدفع كاش عند الاستلام أو بإنستاباي، والشحن بيتضاف على الإجمالي قبل ما تأكد. طلبات إنستاباي بنبدأ نجهزها بعد ما نتأكد من التحويل. وعمرنا ما هنطلب منك رقم الكارت أو الرقم السري أو أي باسورد."
+    }
    },
    {
     "icon": "lock",
@@ -533,7 +588,12 @@ window.SITE_DEFAULT={
       "href": "https://wa.me/201008748402",
       "li": true
      }
-    ]
+    ],
+    "key": "privacy",
+    "chat": {
+     "en": "We only use your name, phone and address to process and deliver your order, and we share them with no one except the delivery company. Want your details deleted? Just message us on WhatsApp.",
+     "ar": "بنستخدم اسمك ورقمك وعنوانك بس عشان نجهز طلبك ونوصله، ومش بنديهم لحد غير شركة الشحن. ولو عايز نمسح بياناتك، كلمنا على واتساب."
+    }
    }
   ],
   "updated_ar": "11 ديسمبر 2026"
