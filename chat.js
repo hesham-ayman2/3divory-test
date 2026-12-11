@@ -1,5 +1,5 @@
-// Help chat. A question we understand (contact, shipping, payment, returns...) always gets its fixed written answer
-// from data.js ("chat"), however it is worded; only messages that match no topic go to the AI (facts from data.js).
+// Help chat. Every reply is a fixed written answer from the policies and the shop's data (data.js), however the
+// question is worded; a message that matches no topic gets a polite "please say it again" with WhatsApp. The AI is off (USE_AI).
 {
   const SITE = window.SITE || TDX.load(), esc = TDX.esc;
   const CH = SITE.chat || (window.SITE_DEFAULT && window.SITE_DEFAULT.chat) || {};
@@ -24,7 +24,7 @@
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
     condition: ['condition', 'original', 'packaging', '=box', '=used', 'opened', 'misuse', 'حالته', 'حالتها', 'العلبه', 'علبه', 'الكرتونه', 'استعملته', 'استخدمته', 'فتحته', 'التغليف'],
     printing: ['print', 'printed', 'printing', '3d', 'material', 'plastic', 'quality', '=pla', '=layer', '=layers', 'layer lines', 'finishing', 'colour', 'color', 'طباعه', 'مطبوع', '=بتطبعوا', 'خامه', 'بلاستيك', 'جوده', '=خطوط', 'طبقات', 'تشطيب', 'لون', 'الوان'],
-    size: ['=size', '=سايز', '=السايز', '=سايزات', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
+    size: ['=size', '=سايز', '=السايز', 'سايزات', 'سايزاتكم', 'سايزكم', 'السايزات', 'مقاساتكم', 'مقاسكم', 'احجام', 'الاحجام', 'حجمه', 'حجمها', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
     payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3', 'انستا باي', 'انستاباى', 'insta pay'],
@@ -215,12 +215,14 @@
       + (SITE.customOn === false ? '' : L(' وكمان تقدر حضرتك تطلب تصميمك الخاص 🎨', ' You can also order your own custom design 🎨', lang))) + acts(shopBtn(lang)),
     product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('اطلب الآن', 'Order now', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
-      if (!ps.length) return p(L('قولّي اسم الشخصية، وأنا أبلغ حضرتك بمقاسها 👍', "Tell me the character and I'll let you know its size 👍", lang));
+      if (!ps.length) { const hs = products().map(y => Number(y.height)).filter(Boolean), lo = Math.min(...hs), hi = Math.max(...hs);
+        return lines(L(`كل منتجاتنا جاهزة بمقاس ثابت، ومقاس كل واحد مكتوب في صفحته.${hs.length ? ` طولها من ${lo} لـ ${hi} سم تقريبًا.` : ''} قولّي اسم الشخصية وأنا أبلغ حضرتك بمقاسها بالظبط 👍`,
+          `All our figures are ready-made in a set size, shown on each figure's page.${hs.length ? ` They're about ${lo} to ${hi} cm tall.` : ''} Tell me the character and I'll give you its exact size 👍`, lang)) }
       return ps.map(y => p(L(`${y.name} طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(` وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return lines(L(`أسعارنا بتبدأ من ${money(min, 'ar')}. قولّي الشخصية اللي عجبت حضرتك، وأبلغك بسعرها.`, `Our prices start from ${money(min, 'en')}. Tell me which character you like and I'll give you its price.`, lang)) + acts(shopBtn(lang)) },
     hello: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام ورحمة الله 👋 أقدر أساعد حضرتك إزاي؟' : T(CH.hello, lang)),
-    custom: lang => SITE.customOn === false ? lines(L('التصميم الخاص متوقف مؤقتًا. لكن تقدر حضرتك تختار من منتجاتنا الجاهزة 👍', "Custom designs are paused for now. You're welcome to choose from our ready-made figures 👍", lang)) + acts(shopBtn(lang))
+    custom: lang => SITE.customOn === false ? lines(L('تقدر حضرتك تختار من منتجاتنا الجاهزة 👍 ولأي طلب خاص كلمنا على واتساب.', "You're welcome to choose from our ready-made figures 👍 For anything special, message us on WhatsApp.", lang)) + `<div class="ch-acts">${waBtn(lang)}</div>` + acts(shopBtn(lang))
       : lines(L('أكيد 🎨 ارفع صورة الشخصية من صفحة «تصميمك الخاص» وضيفها للعربة. وهنبلغ حضرتك بالسعر على واتساب خلال 24 ساعة.', "Of course 🎨 Upload a photo on the Make Your Own page and add it to your cart. We'll send you the price on WhatsApp within 24 hours.", lang)) + acts(btn('custom.html', L('تصميمك الخاص', 'Make Your Own', lang), 'ghost')),
     hi: (lang, x) => p(x && x.salam && lang === 'ar' ? 'وعليكم السلام 👋' : L('أهلًا بحضرتك 👋', 'Hello 👋', lang)),
     thanks: lang => p(T(CH.thanks, lang)),
@@ -231,7 +233,7 @@
     who: lang => lines(T(CH.who, lang)),
     ok: lang => p(T(CH.ok, lang)),
     laugh: lang => p(T(CH.laugh, lang)),
-    unsure: lang => lines(T(CH.unsure, lang))
+    unsure: lang => lines(T(CH.unsure, lang)) + acts(waBtn(lang))
   };
   function answer(q, forced) {
     const lang = forced ? (UI_AR ? 'ar' : 'en') : (isAr(q) ? 'ar' : /[a-z]/i.test(q) ? 'en' : (UI_AR ? 'ar' : 'en'));
@@ -369,6 +371,8 @@
     await new Promise(r => setTimeout(r, 400)); dots.remove(); add(html, 'bot', lang);
   }
 
+  // The AI never writes replies: it could say things that are not in our policies. Set to true only to try it again.
+  const USE_AI = false;
   let busy = false, lastLang = '';
   const ask = async (q, topic) => {
     if (busy) return; busy = true;
@@ -382,7 +386,7 @@
       const dots = add('<i></i><i></i><i></i>', 'bot typing');
       await new Promise(r => setTimeout(r, 450)); dots.remove(); add(build.order(topic ? (UI_AR ? 'ar' : 'en') : lang), 'bot', lang);
     }
-    else if (topic || topics(q).list.length || !(await askAI(q, lang))) {   // a question we understand gets its fixed written answer; the AI only for the rest
+    else if (topic || topics(q).list.length || !USE_AI || !(await askAI(q, lang))) {   // every reply is a fixed written answer from the policies and the shop's data
       const a = answer(q, topic);
       for (const part of a.parts) {                      // like a person texting: one short message at a time, typing first
         const dots = add('<i></i><i></i><i></i>', 'bot typing');
