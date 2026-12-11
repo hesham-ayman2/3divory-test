@@ -1,5 +1,5 @@
-// Help chat. Typed messages are answered by an AI that knows only this shop's facts (from data.js);
-// the quick buttons, and any time no AI is available, use the short written answers in data.js ("chat").
+// Help chat. A question we understand (contact, shipping, payment, returns...) always gets its fixed written answer
+// from data.js ("chat"), however it is worded; only messages that match no topic go to the AI (facts from data.js).
 {
   const SITE = window.SITE || TDX.load(), esc = TDX.esc;
   const CH = SITE.chat || (window.SITE_DEFAULT && window.SITE_DEFAULT.chat) || {};
@@ -12,13 +12,13 @@
   // ---------- understanding the question ----------
   // a word starting with "=" must match exactly (no close-spelling match: "site" is not "size")
   const W = {
-    ship: ['ship', 'shipping', 'shipment', 'delivery', 'deliver', 'courier', 'شحن', 'الشحن', 'شحنه', '=توصيل', '=التوصيل', 'مندوب', 'shahn', 'tawsil', 'tawseel'],
-    time: ['when', 'how long', 'time', 'days', 'arrive', 'eta', 'امتي', 'امتا', 'هيوصل', 'يوصل', '=توصل', 'يوصلني', 'وصول', 'مده', 'وقت', 'كام يوم', 'ايام', 'emta', 'imta'],
-    money: ['price', 'cost', 'fee', 'fees', 'how much', 'charge', 'بكام', 'كام', 'سعر', 'مصاريف', 'تكلفه', 'فلوس', 'تمن', 'bkam', 'b kam'],
+    ship: ['ship', 'shipping', 'shipment', 'delivery', 'deliver', 'courier', 'شحن', 'الشحن', 'شحنه', '=توصيل', '=التوصيل', 'مندوب', 'shahn', 'tawsil', 'tawseel', 'do you ship', 'do you deliver', 'deliver to', 'ship to', 'send it to', 'send to', 'shipping policy', 'delivery policy', 'بتشحنوا', 'بتوصلوا', 'توصلوا', 'بتبعتوا', 'هتبعتوا', 'تبعتوه', 'تبعتوها', 'بيوصل', 'هيوصل', 'هيوصلني', 'بيوصلني', 'يوصلني', 'توصيله', 'توصيلها', 'الشحنه', 'شحنات', 'بتشحن', 'الدليفري', 'دليفري', 'ديليفري', 'delivry', 'delevery', 'shiping', 'wasl', 'mandoob'],
+    time: ['when', 'how long', 'time', 'days', 'arrive', 'eta', 'امتي', 'امتا', 'هيوصل', 'يوصل', '=توصل', 'يوصلني', 'وصول', 'مده', 'وقت', 'كام يوم', 'ايام', 'emta', 'imta', 'how many days', 'how soon', 'when will', 'when does', 'when do i get', 'هيوصل امتي', 'يوصل امتي', 'هستلم امتي', 'استلم امتي', 'هيجي امتي', 'هيجيلي امتي', 'بياخد قد ايه', 'بياخد اد ايه', 'قد ايه', 'اد ايه', 'هيوصل امتى', 'hywsal'],
+    money: ['price', 'cost', 'fee', 'fees', 'how much', 'charge', 'بكام', 'كام', 'سعر', 'مصاريف', 'تكلفه', 'فلوس', 'تمن', 'bkam', 'b kam', 'how much is', 'whats the price', 'what is the price', 'cost of', 'السعر', 'سعره', 'سعرها', 'بكام ده', 'تمنه', 'تمنها', 'بكم', 'se3r', 'so3r'],
     place: ['cairo', 'giza', 'alex', 'alexandria', 'governorate', 'city', 'القاهره', 'قاهره', 'الجيزه', 'جيزه', 'اسكندريه', 'الاسكندريه', 'محافظه', 'محافظات', 'الصعيد', '=المنصوره', 'طنطا', 'اسيوط', 'بورسعيد', 'السويس', 'الاسماعيليه', 'اسوان', 'الاقصر', 'سوهاج', 'المنيا', 'الزقازيق', 'دمياط', 'الغردقه', 'شرم', 'الفيوم', 'بنها', 'شبين'],
-    order: ['order', 'my order', 'track', 'tracking', 'status', 'طلبي', 'الطلب', 'طلب', 'اوردر', 'الاوردر', 'اوردري'],
-    returns: ['return', 'returns', 'returning', 'returnable', 'يترجع', 'يرجع', 'ترجيع', 'رجوع', 'exchange', 'replace', 'replacement', 'send back', 'send it back', 'changed my mind', 'change my mind', 'استرجاع', 'ارجاع', 'ارجع', 'ارجعه', 'ارجعها', 'رجع', 'مرتجع', 'استبدال', 'ابدل', 'ابدله', 'ابدلها', 'تبديل', 'اغيره', 'غيرت رايي', 'raga3', 'rag3'],
-    refund: ['refund', 'refunds', 'money back', 'my money', 'استرداد', 'استرد', 'فلوسي', 'ترجعولي', 'رجعولي', 'ارجعلي', 'ترجعلي', 'بترجع', 'هترجع', 'الفلوس ترجع'],
+    order: ['order', 'my order', 'track', 'tracking', 'status', 'طلبي', 'الطلب', 'طلب', 'اوردر', 'الاوردر', 'اوردري', 'where is my order', 'my package', 'the package', 'الطلبيه', 'طلبيتي', 'الشحنه بتاعتي', 'اوردري فين', 'طلبي فين', 'talaby', 'order fen', 'el order'],
+    returns: ['return', 'returns', 'returning', 'returnable', 'يترجع', 'يرجع', 'ترجيع', 'رجوع', 'exchange', 'replace', 'replacement', 'send back', 'send it back', 'changed my mind', 'change my mind', 'استرجاع', 'ارجاع', 'ارجع', 'ارجعه', 'ارجعها', 'رجع', 'مرتجع', 'استبدال', 'ابدل', 'ابدله', 'ابدلها', 'تبديل', 'اغيره', 'غيرت رايي', 'raga3', 'rag3', 'can i return', 'return policy', 'exchange policy', 'can i exchange', 'swap', 'ينفع ارجع', 'ينفع ارجعه', 'ينفع ابدل', 'عايز ارجع', 'عايز ابدل', 'عايزه ارجع', 'عايزه ابدل', 'ارجاعه', 'ارجاعها', 'تبدلوه', 'تبدلوهولي', 'تغيير', 'اغير', 'مش عاجبني عايز ارجعه', 'سياسه الاسترجاع', 'سياسه الاستبدال', 'badel', 'estebdal', 'esterga3', 'ragga3'],
+    refund: ['refund', 'refunds', 'money back', 'my money', 'استرداد', 'استرد', 'فلوسي', 'ترجعولي', 'رجعولي', 'ارجعلي', 'ترجعلي', 'بترجع', 'هترجع', 'الفلوس ترجع', 'refund policy', 'get my money', 'money returned', 'هتردوا', 'تردولي', 'ترجعوا الفلوس', 'فلوسي هترجع', 'استرجاع الفلوس', 'استرداد الفلوس', 'استرد فلوسي', 'flosy', 'felosy'],
     cancel: ['cancel', 'cancellation', 'الغي', 'الغاء', 'الغيه', 'كنسل', 'اكنسل'],
     damaged: ['damaged', 'damage', 'broken', 'broke', 'cracked', 'defect', 'defective', 'faulty', 'wrong item', 'wrong figure', 'missing', 'scratched', 'warranty', 'guarantee', 'مكسور', 'مكسوره', 'اتكسر', 'اتكسرت', 'كسر', 'بايظ', 'بايظه', 'تالف', 'عيب', 'معيوب', 'مضروب', 'مخدوش', 'غلط', 'ناقص', 'ناقصه', '=ضمان'],
     howto: ['how', 'how do i', 'how can i', 'steps', 'what do i do', 'what should i do', 'process', 'request', 'ازاي', 'اعمل ايه', 'الخطوات', 'خطوات', 'الطريقه', 'طريقه', 'ابعت ايه', 'محتاج ايه', 'izay', 'ezay'],
@@ -27,15 +27,15 @@
     size: ['=size', 'sizes', 'height', '=tall', 'dimensions', 'big', 'مقاس', 'مقاسات', 'حجم', 'طول', 'طوله', 'طولها', 'ارتفاع', 'كبير', 'سم'],
     legal: ['law', 'legal', '=rights', 'consumer', 'قانون', 'القانون', 'حقوقي', 'حقي', 'المستهلك'],
     privacy: ['privacy', 'private', 'personal', 'my data', 'my information', 'delete my', 'خصوصيه', 'بيانات', 'بياناتي', 'معلوماتي', 'امسح', 'امان', 'safe'],
-    payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم'],
+    payment: ['pay', 'payment', 'cash', '=card', 'instapay', 'wallet', 'visa', 'cod', 'دفع', 'الدفع', 'ادفع', 'كاش', 'فيزا', 'كارت', 'انستاباي', 'محفظه', 'فودافون', 'عربون', 'مقدم', 'how do i pay', 'how can i pay', 'payment methods', 'payment method', 'pay on delivery', 'cash on delivery', 'vodafone cash', 'بتاخدوا فيزا', 'ادفع ازاي', 'الدفع ازاي', 'ادفع بايه', 'ادفع كاش', 'الدفع عند الاستلام', 'عند الاستلام', 'فودافون كاش', 'تحويل', 'حول', 'احول', 'ابعت الفلوس', 'طرق الدفع', 'وسايل الدفع', 'dafe3', 'edfa3'],
     // reaching us: the number, WhatsApp, email, social pages, the website, hours, where we are
-    phone: ['phone', 'number', 'call', 'mobile', 'phone number', 'رقم', 'رقمكم', 'رقمك', 'نمره', 'نمرتكم', 'تليفون', 'تلفون', 'موبايل', 'اتصل', 'اكلمكم', 'نكلمكم', 'rakam', 'raqam'],
+    phone: ['phone', 'number', 'call', 'mobile', 'phone number', 'رقم', 'رقمكم', 'رقمك', 'نمره', 'نمرتكم', 'تليفون', 'تلفون', 'موبايل', 'اتصل', 'اكلمكم', 'نكلمكم', 'rakam', 'raqam', 'your number', 'whatsapp number', 'call you', 'النمره', 'النمبر', 'نمبر', 'رقمكم ايه', 'رقم التليفون', 'رقم الواتس', 'الموبايل', 'rakamkom', 'nemra'],
     whats: ['whatsapp', '=whats', '=wa', 'واتس', 'واتساب', 'وتس'],
     email: ['email', 'e mail', '=mail', 'gmail', 'ايميل', 'الايميل', 'ميل', 'جيميل'],
-    social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت'],
+    social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت', 'your instagram', 'your facebook', 'your tiktok', 'your page', 'الصفحه', 'البيدج', 'الانستا', 'الفيس', 'التيك توك', 'اكونتكم', 'حسابكم', 'حساباتكم', '=face'],
     hours: ['=hours', 'open', 'opening', 'working hours', 'available', 'مواعيد', 'مواعيدكم', 'بتفتحوا', 'شغالين', 'فاتحين', 'متاحين', 'بتردوا'],
-    where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'موقعكم', 'مقركم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي'],
-    contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', '=تواصل', 'اتواصل', '=التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone'],
+    where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'موقعكم', 'مقركم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي', 'where are you located', 'where is your shop', 'your address', 'can i visit', 'come and pick', 'pick it up', 'عنوانكم ايه', 'انتوا فين', 'انتو فين', 'انتم فين', 'مكانكم فين', 'مقركم فين', 'فين مكانكم', 'اجي استلم', 'استلم من عندكم', 'اجي اخده', 'اجي اشتري', 'انتوا منين', 'fenkom', '3nwankom'],
+    contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', '=تواصل', 'اتواصل', '=التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone', 'contact us', 'contact you', 'how to contact', 'how can i contact', 'how do i contact', 'how can i reach', 'how do i reach', 'reach out', 'talk to you', 'talk to someone', 'speak to', 'message you', 'text you', 'dm you', 'dm', 'get hold of you', 'your contacts', 'your socials', 'اتواصل معاكم', 'اتواصل ازاي', 'التواصل ازاي', 'تواصلو', 'اكلمكم', 'اكلمكوا', 'اكلمكم ازاي', 'اكلمكم منين', 'اكلمكو منين', 'اكلم حد', 'اوصل لكم', 'اوصلكم ازاي', 'اوصلكم منين', 'اوصللكم', 'اجيلكم', 'اجي لكم', 'اجيلكم ازاي', 'اجي لكم ازاي', 'اعرف اجيلكم', 'اعرف اوصلكم', 'بتكلموني منين', 'هتكلموني منين', 'هتكلموني ازاي', 'هكلمكم', 'نكلمكم', 'كلمني', 'كلمونا', 'وسايل التواصل', 'وسائل التواصل', 'طرق التواصل', 'ارقامكم', 'ارقام', 'بياناتكم', 'كونتاكت', 'كونتكت', 'اتصال', 'ابعتلكم', 'ابعتلكوا', 'ابعتلكم ازاي', 'مسدج', 'ماسدج', 'رساله', 'اكلمكم فين', 'aklemkom', 'akalemkom', 'kalemny', 'atwasal', 'atwasel', 'tawasol'],
     about: ['what do you sell', 'what is 3divory', 'about you', 'about 3divory', 'who are you guys', 'بتبيعوا ايه', 'بتعملوا ايه', 'انتو مين', 'انتوا مين', 'مين انتم', 'عندكم ايه', 'شغلكم ايه'],
     hello: ['hi', 'hello', 'hey', 'hii', 'salam', 'good morning', 'good evening', 'اهلا', 'السلام', 'سلام عليكم', 'هاي', 'هالو', 'مرحبا', 'صباح', 'مساء', 'ahlan'],
     custom: ['custom', 'customize', 'personalized', 'my own design', 'special order', 'make me', 'مخصوص', 'مخصص', 'تصميم خاص', 'التصميم الخاص', 'تصميمك الخاص', 'اطلب تصميم', 'تعملولي', 'تعملي', 'تعملوا لي', 'من تصميمي', 'شخصيه خاصه', 'صوره بتاعتي'],
@@ -80,8 +80,10 @@
     const text = ' ' + base.join(' ') + ' ' + bare.join(' ') + ' ';   // both spellings, in order, so two-word phrases still match
     const n = {}; for (const k in W) n[k] = hits(text, toks, W[k]);
     const prods = findProducts(text, toks), out = [];
-    const ship = n.ship || n.place;
+    const cod = /cash on delivery|pay on delivery| cod |عند الاستلام|كاش عند/.test(text);   // "cash on delivery" is about paying, not shipping
+    const ship = cod ? 0 : (n.ship || n.place);
     const where = / فين | where | status | track/.test(text);
+    if (n.refund && /فلوس|money|refund|استرد|تردو|flos/.test(text) && !/ ابدل| استبدال| exchange/.test(text)) n.returns = 0;   // "will my money come back" is a refund question
     const after = n.returns || n.refund || n.damaged || n.cancel;         // after-sale questions go to the policies, not the order lookup
     if (n.order && !after && !n.complain && !n.phone && (n.time || where || !ship)) out.push('order');
     if (n.order && n.phone && !after && !n.whats) out.push('order');      // "my order number"
@@ -95,9 +97,9 @@
     if (n.printing && n.damaged && !broken) out.push('printing');   // "are layer lines a defect?": the printing answer already covers real defects
     else if (n.damaged && !out.includes('customret')) out.push('damaged');
     if (n.cancel) out.push('cancel');
-    if (n.howto && (n.returns || n.refund) && !n.damaged) out.push('request');   // the damaged answer already says what to send
-    if (n.refund && !out.includes('customret')) out.push('refunds');
+    if (n.howto && n.returns && !n.damaged) out.push('request');   // the damaged answer already says what to send
     if (n.returns && !n.damaged && !out.includes('customret')) out.push(n.condition ? 'condition' : 'returns');
+    if (n.refund && !out.includes('customret')) out.push('refunds');
     if (n.legal) out.push('legal');
     if (prods.length) out.push(n.size ? 'size' : 'product');
     else if (n.size) out.push('size');
@@ -106,11 +108,10 @@
     if (n.privacy) out.push('privacy');
     // reaching us: the number alone, or everything when they ask how to contact us
     const reach = ['phone', 'whats', 'email', 'social', 'hours', 'where'].filter(k => n[k] && !(k === 'phone' && (n.order || n.payment)));
-    if (n.contact || reach.length > 2) out.push('contact');
-    else out.push(...reach.map(k => k === 'whats' ? 'phone' : k));
+    if (n.contact || reach.length) out.push('contact');   // the number, WhatsApp, email, pages, hours, where we are: always the one contact answer
     if (n.about) out.unshift('about');
+    if (!out.length && n.time && !n.money) out.push('delivery');
     if (!out.length && (n.prices || n.money) && !n.custom) out.push('prices');
-    if (!out.length && n.time) out.push('delivery');
     // small talk: a complaint comes first (and the help that fits it); kind words replace a vague "figures" match
     if (n.complain && !n.damaged) { const i = out.indexOf('prices'); if (i >= 0) out.splice(i, 1); out.unshift('complain') }
     if (n.praise && !n.complain && !after) { for (const k of ['prices', 'printing']) { const i = out.indexOf(k); if (i >= 0) out.splice(i, 1) } if (out.length < 2) out.unshift('praise') }
@@ -361,7 +362,7 @@
       const dots = add('<i></i><i></i><i></i>', 'bot typing');
       await new Promise(r => setTimeout(r, 450)); dots.remove(); add(build.order(topic ? (UI_AR ? 'ar' : 'en') : lang), 'bot', lang);
     }
-    else if (topic || !(await askAI(q, lang))) {        // quick buttons, or no AI: the written answers
+    else if (topic || topics(q).list.length || !(await askAI(q, lang))) {   // a question we understand gets its fixed written answer; the AI only for the rest
       const a = answer(q, topic);
       for (const part of a.parts) {                      // like a person texting: one short message at a time, typing first
         const dots = add('<i></i><i></i><i></i>', 'bot typing');
