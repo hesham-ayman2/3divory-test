@@ -192,7 +192,7 @@
     },
     about: lang => lines(L('بنقدّم منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
       + (SITE.customOn === false ? '' : L(' وكمان تقدر حضرتك تطلب تصميمك الخاص 🎨', ' You can also order your own custom design 🎨', lang))) + acts(shopBtn(lang)),
-    product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('شوفه', 'View', lang), 'ghost')}</div>`).join(''),
+    product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('اطلب الآن', 'Order now', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
       if (!ps.length) return p(L('قولّي اسم الشخصية، وأنا أبلغ حضرتك بمقاسها 👍', "Tell me the character and I'll let you know its size 👍", lang));
       return ps.map(y => p(L(`${y.name} طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(` وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },

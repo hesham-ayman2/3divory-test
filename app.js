@@ -57,7 +57,7 @@
     box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
       <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
         <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
-        <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'شوفه':'SHOP NOW'} ▸</span></span></a>`).join('')}</div>
+        <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</span></span></a>`).join('')}</div>
       ${promo.length>1?`<div class="ad-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
     const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
     const track=box.querySelector('.ad-track'),dots=[...box.querySelectorAll('[data-go]')];
