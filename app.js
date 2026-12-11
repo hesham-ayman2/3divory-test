@@ -130,7 +130,7 @@
           ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
             <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
-            <button class="btn buy-now" type="button" data-buy="${esc(p.id)}"><span>PAY NOW</span></button>
+            <button class="btn buy-now" type="button" data-buy="${esc(p.id)}"><span>BUY IT NOW</span></button>
           </div>`}
           <h2 class="pd-sub">DETAILS</h2>
           ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
@@ -255,7 +255,7 @@
     const lb=b.querySelector('span');b.classList.add('done');lb.textContent='ADDED!';setTimeout(()=>{b.classList.remove('done');lb.textContent='ADD TO CART'},1400);
     showMini(b.dataset.id);
   });
-  // PAY NOW: put it in the cart (if it is not there yet) and go straight to checkout
+  // BUY IT NOW: put it in the cart (if it is not there yet) and go straight to checkout
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-buy]');if(!b)return;const id=b.dataset.buy;if(!byId[id]||byId[id].soldOut)return;
     if(!cart[id]){cart[id]=b.closest('.pd')&&pv&&pv._qty?pv._qty():1;save()}

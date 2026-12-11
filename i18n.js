@@ -64,7 +64,7 @@
       "FIGURE NOT FOUND":'المنتج غير موجود','This figure is not in the shop.':'المنتج ده مش موجود في المتجر.',
       "BACK TO SHOP":'ارجع للمتجر','GAME OVER: 404':'جيم أوفر: 404',"This page does not exist. Press start to go back to the shop.":'الصفحة دي مش موجودة.',"NO FIGURES HERE YET":'لا توجد منتجات هنا حاليًا','SALE':'خصم',"LIMITED":'كمية محدودة',
       // checkout
-      'PAY NOW':'اشتري الآن',"YOUR ORDER":'طلبك','SUBTOTAL':'المجموع','SHIPPING':'الشحن','FREE':'مجاني','PICK YOUR GOVERNORATE':'اختار المحافظة',
+      'BUY IT NOW':'اشتري الآن',"YOUR ORDER":'طلبك','SUBTOTAL':'المجموع','SHIPPING':'الشحن','FREE':'مجاني','PICK YOUR GOVERNORATE':'اختار المحافظة',
       'CASH ON DELIVERY FEE':'رسوم الدفع عند الاستلام','DELIVERY':'التوصيل','PAYMENT':'الدفع','DONE':'تم',
       '1 · DELIVERY':'1 · التوصيل','2 · PAYMENT':'2 · الدفع','3 · DONE':'3 · تم','STAGE 1: DELIVERY':'1. بيانات التوصيل','STAGE 2: PAYMENT':'2. طريقة الدفع','DELIVERY DETAILS':'بيانات التوصيل','PAYMENT METHOD':'طريقة الدفع',
       'FULL NAME':'الاسم بالكامل','MOBILE NUMBER':'رقم الموبايل','EMAIL (OPTIONAL)':'الإيميل (اختياري)','GOVERNORATE':'المحافظة','CHOOSE':'اختار','CITY / AREA':'المنطقة','ADDRESS':'العنوان',
