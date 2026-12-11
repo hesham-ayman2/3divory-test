@@ -12,8 +12,8 @@
   // ---------- understanding the question ----------
   // a word starting with "=" must match exactly (no close-spelling match: "site" is not "size")
   const W = {
-    ship: ['ship', 'shipping', 'shipment', 'delivery', 'deliver', 'courier', 'شحن', 'الشحن', 'شحنه', 'توصيل', 'التوصيل', 'مندوب', 'shahn', 'tawsil', 'tawseel'],
-    time: ['when', 'how long', 'time', 'days', 'arrive', 'eta', 'امتي', 'امتا', 'هيوصل', 'يوصل', 'توصل', 'يوصلني', 'وصول', 'مده', 'وقت', 'كام يوم', 'ايام', 'emta', 'imta'],
+    ship: ['ship', 'shipping', 'shipment', 'delivery', 'deliver', 'courier', 'شحن', 'الشحن', 'شحنه', '=توصيل', '=التوصيل', 'مندوب', 'shahn', 'tawsil', 'tawseel'],
+    time: ['when', 'how long', 'time', 'days', 'arrive', 'eta', 'امتي', 'امتا', 'هيوصل', 'يوصل', '=توصل', 'يوصلني', 'وصول', 'مده', 'وقت', 'كام يوم', 'ايام', 'emta', 'imta'],
     money: ['price', 'cost', 'fee', 'fees', 'how much', 'charge', 'بكام', 'كام', 'سعر', 'مصاريف', 'تكلفه', 'فلوس', 'تمن', 'bkam', 'b kam'],
     place: ['cairo', 'giza', 'alex', 'alexandria', 'governorate', 'city', 'القاهره', 'قاهره', 'الجيزه', 'جيزه', 'اسكندريه', 'الاسكندريه', 'محافظه', 'محافظات', 'الصعيد', '=المنصوره', 'طنطا', 'اسيوط', 'بورسعيد', 'السويس', 'الاسماعيليه', 'اسوان', 'الاقصر', 'سوهاج', 'المنيا', 'الزقازيق', 'دمياط', 'الغردقه', 'شرم', 'الفيوم', 'بنها', 'شبين'],
     order: ['order', 'my order', 'track', 'tracking', 'status', 'طلبي', 'الطلب', 'طلب', 'اوردر', 'الاوردر', 'اوردري'],
@@ -35,13 +35,13 @@
     social: ['instagram', 'insta', '=ig', 'facebook', '=fb', 'tiktok', 'tik tok', 'twitter', 'social', '=page', 'انستجرام', 'انستا', 'انستغرام', 'فيس', 'فيسبوك', 'تيك توك', 'تويتر', 'سوشيال', 'بيدج', 'صفحتكم', 'اكونت'],
     hours: ['=hours', 'open', 'opening', 'working hours', 'available', 'مواعيد', 'مواعيدكم', 'بتفتحوا', 'شغالين', 'فاتحين', 'متاحين', 'بتردوا'],
     where: ['address', 'location', 'branch', '=store', 'visit', 'pick up', 'pickup', 'located', 'where are you', 'based', 'come to you', 'عنوان', 'عنوانكم', 'موقعكم', 'مقركم', 'مكان', 'مكانكم', 'فرع', 'محل', 'معرض', 'اجيلكم', 'استلم بنفسي'],
-    contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', 'تواصل', 'اتواصل', 'التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone'],
+    contact: ['contact', 'reach', 'reach you', 'get in touch', '=talk', 'support', 'customer service', '=تواصل', 'اتواصل', '=التواصل', 'اكلم', 'كلموني', 'خدمه العملاء', 'الدعم', 'اوصلكم', 'اوصلكوا', 'نتواصل', 'حد يرد', 'يرد عليا', 'اتكلم مع حد', 'real person', 'human', 'agent', 'someone'],
     about: ['what do you sell', 'what is 3divory', 'about you', 'about 3divory', 'who are you guys', 'بتبيعوا ايه', 'بتعملوا ايه', 'انتو مين', 'انتوا مين', 'مين انتم', 'عندكم ايه', 'شغلكم ايه'],
     hello: ['hi', 'hello', 'hey', 'hii', 'salam', 'good morning', 'good evening', 'اهلا', 'السلام', 'سلام عليكم', 'هاي', 'هالو', 'مرحبا', 'صباح', 'مساء', 'ahlan'],
     custom: ['custom', 'customize', 'personalized', 'my own design', 'special order', 'make me', 'مخصوص', 'مخصص', 'تصميم خاص', 'التصميم الخاص', 'تصميمك الخاص', 'اطلب تصميم', 'تعملولي', 'تعملي', 'تعملوا لي', 'من تصميمي', 'شخصيه خاصه', 'صوره بتاعتي'],
     // small talk: answered kindly, never "I don't understand"
     howareyou: ['how are you', 'how r u', 'how are u', 'hows it going', 'whats up', 'wassup', 'ازيك', 'ازيكم', 'عامل ايه', 'عاملين ايه', 'اخبارك', 'اخباركم', 'ايه الاخبار', 'عامله ايه', 'izayak', 'ezayak', 'ezayek', '3amel eh', 'zay elfol'],
-    praise: ['nice', 'great', 'amazing', 'awesome', '=cool', '=love', 'beautiful', '=perfect', '=wow', '=best', 'good job', 'well done', 'lovely', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', 'عجبتني', 'شغل عالي', 'ابداع', '7elw', 'gamed', 'to7fa'],
+    praise: ['nice', 'great', 'amazing', 'awesome', '=cool', '=love', 'beautiful', '=perfect', '=prefect', '=perfct', '=perfrect', '=perfrex', '=perfec', '=perfext', '=wow', '=best', 'good job', 'well done', 'lovely', 'حلو', 'حلوه', 'حلوين', 'جميل', 'جميله', 'تحفه', 'روعه', 'رائع', 'جامد', 'جامده', 'عظمه', 'فظيع', 'خطير', 'تجنن', 'ممتاز', 'برافو', 'حبيت', 'عاجبني', 'عجبني', 'عجبتني', 'شغل عالي', 'ابداع', '7elw', 'gamed', 'to7fa'],
     complain: ['angry', 'upset', 'unhappy', 'not happy', 'late', 'delayed', 'still waiting', 'rude', '=mad', 'زعلان', 'زعلانه', 'مضايق', 'متضايق', 'مش راضي', 'مش مبسوط', 'اتأخر', 'اتاخر', 'متاخر', 'متأخر', 'لسه موصلش', 'محدش رد', 'محدش بيرد', 'مستفز', 'قرفتوني', '=bad', '=ugly', 'worst', 'terrible', 'awful', '=hate', '=scam', 'disappointed', 'not good', 'too expensive', 'وحش', 'وحشه', 'وحشين', 'زباله', 'سيء', 'سيئ', 'مش حلو', 'مش حلوه', 'مش عاجبني', 'نصب', 'نصابين', 'غالي', 'غاليه', 'غاليين', 'زفت', 'مقرف', 'خساره', 'w7sh', 'wehsh'],
     bye: ['bye', 'goodbye', 'see you', 'good night', 'باي', 'مع السلامه', 'سلام عليكو', 'تصبح علي خير', 'يلا باي', 'bye bye'],
     who: ['who are you', 'are you a bot', 'are you human', 'are you real', 'your name', 'انت مين', 'مين انت', 'انت بوت', 'انت روبوت', 'اسمك ايه', 'انت حقيقي', 'بني ادم'],
@@ -274,16 +274,26 @@
     el.innerHTML = body + extra.join('') + (acts.length ? `<div class="ch-acts">${acts.join('')}</div>` : '');
     log.scrollTop = log.scrollHeight;
   }
+  // English replies may not hold any Arabic letter; Arabic replies may not hold English words (figure names and app names are fine)
+  const KEEP = /\b(whatsapp|instagram|tiktok|facebook|instapay|3divory|3d|ivory|egp|ok)\b/gi;
+  const oneLang = (t, lang) => { const x = clean(t || '');
+    if (lang !== 'ar') return !/[\u0600-\u06FF]/.test(x);
+    const names = products().map(y => y.name.toLowerCase());
+    let rest = x.toLowerCase().replace(KEEP, ' '); for (const n of names) rest = rest.split(n).join(' ');
+    return (rest.match(/[a-z]{3,}/g) || []).length <= 1 };
   async function askAI(q, lang) {
     const ai = await getAI(); if (!ai) return false;
     history.push({ role: 'user', content: q });
     const msgs = history.slice(-11); if (msgs[0].role !== 'user') msgs.shift();
+    // say which language to answer in, on the copy sent to the AI only
+    const ask = msgs.map((m, i) => i === msgs.length - 1 ? { role: m.role, content: m.content + (lang === 'ar' ? '\n\n(رد بالعامية المصرية بس، من غير ولا كلمة إنجليزي)' : '\n\n(Reply in English only, with no Arabic words or letters.)') } : m);
     let el = null;
     const show = t => { if (!clean(t)) return; if (!el) { dots.remove(); el = add('', 'bot', lang) } render(t, lang, el) };
     let dots = add('<i></i><i></i><i></i>', 'bot typing');
     try {
-      const text = await ai(msgs, show);
+      const text = await ai(ask, t => { if (oneLang(t, lang)) show(t) });
       if (!clean(text || '')) throw new Error('empty');
+      if (!oneLang(text, lang)) throw new Error('mixed');   // a reply that mixes Arabic and English is never shown: the written answers take over
       show(text); history.push({ role: 'assistant', content: text }); return true;
     } catch (e) {
       history.pop(); dots.remove(); if (el) el.remove();
