@@ -88,6 +88,27 @@
     if(promo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>show(++k),3200);
   }
 
+  // product page: shipping, returns & exchange, refunds and payment, in tabs just above the reviews (text comes from the policies)
+  const polTabs=()=>{
+    const S=(SITE.policies&&SITE.policies.sections)||[],by=k=>S.find(x=>x.key===k);
+    const TABS=[['shipping',AR?'الشحن والتوصيل':'SHIPPING',['shipping']],['exchange',AR?'الاسترجاع والاستبدال':'RETURNS & EXCHANGE',['returns','damaged','request','condition','custom']],['refunds',AR?'استرداد الأموال':'REFUNDS',['refunds']],['payment',AR?'الدفع':'PAYMENT',['payment']]]
+      .map(t=>[t[0],t[1],t[2].map(by).filter(Boolean)]).filter(t=>t[2].length);
+    if(!TABS.length)return '';
+    const tx=it=>AR&&it.ar?it.ar:it.en,ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>');
+    const line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
+    const body=items=>{let h='',ul=[],tag='';const flush=()=>{if(ul.length)h+=`<${tag}>${ul.join('')}</${tag}>`;ul=[]};
+      for(const it of items||[]){const t=it.ol?'ol':it.li?'ul':'';if(t!==tag)flush();tag=t;if(t)ul.push(`<li>${line(it)}</li>`);else h+=`<p>${line(it)}</p>`}flush();return h};
+    return `<section class="pd-pol" aria-label="${AR?'السياسات':'Policies'}">
+      <div class="pp-tabs" role="tablist">${TABS.map((t,i)=>`<button type="button" class="pp-tab" role="tab" id="ppt-${t[0]}" aria-controls="ppp-${t[0]}" aria-selected="${i?'false':'true'}" tabindex="${i?-1:0}" data-pp="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
+      ${TABS.map((t,i)=>`<div class="pp-panel" role="tabpanel" id="ppp-${t[0]}" aria-labelledby="ppt-${t[0]}"${i?' hidden':''}>${t[2].map(sec=>`${t[2].length>1?`<h3>${esc(AR&&sec.title_ar?sec.title_ar:sec.title)}</h3>`:''}${body(sec.items)}`).join('')}
+        <a class="pp-all" href="policies.html">${AR?'كل السياسات ◂':'ALL POLICIES ▸'}</a></div>`).join('')}
+    </section>`};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const box=b.closest('.pd-pol');
+    box.querySelectorAll('.pp-tab').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});
+    box.querySelectorAll('.pp-panel').forEach(x=>x.hidden=x.id!=='ppp-'+b.dataset.pp)});
+  document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.pp-tab');if(!b||!/^Arrow(Left|Right)$/.test(e.key))return;
+    const all=[...b.parentNode.children],dir=(e.key==='ArrowRight')!==AR?1:-1,nx=all[(all.indexOf(b)+dir+all.length)%all.length];nx.focus();nx.click()});
+
   // product page: product.html?id=...
   const pv=$('product');
   if(pv){
@@ -122,6 +143,7 @@
           </dl>
         </div>
       </div>
+      ${polTabs()}
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
       <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
       <div class="rel-grid" id="related">${(()=>{const pool=items.filter(i=>i.id!==p.id&&!i.soldOut),k=Math.max(0,items.findIndex(i=>i.id===p.id)),rot=a=>a.length?a.slice(k%a.length).concat(a.slice(0,k%a.length)):a;return rot(pool.filter(i=>i.cat===p.cat)).concat(rot(pool.filter(i=>i.cat!==p.cat))).slice(0,3)})().map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.img||i.thumb)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></span><span class="rel-t"><b>${esc(i.name)}</b><em>${egp(i.price)}</em></span></a>`).join('')}</div>`;
