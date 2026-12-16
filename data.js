@@ -10,7 +10,8 @@ window.SITE_DEFAULT={
   "drop": {
    "id": "goku",
    "video": "img/goku-drop",
-   "on": true
+   "on": true,
+   "kanji": "悟空"
   }
  },
  "shop": {
