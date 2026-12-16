@@ -38,7 +38,8 @@
 
   // ---------- promotions: new drops, best sellers and discounts, a little advert inside the site ----------
   const AR=LANG==='ar';
-  const promo=ranked.filter(p=>!p.soldOut&&rank(p)<4).slice(0,6);
+  const dropId=SITE.home&&SITE.home.drop&&SITE.home.drop.on!==false&&SITE.home.drop.id;   // the newest drop leads the strip
+  const promo=ranked.filter(p=>!p.soldOut&&rank(p)<4).sort((a,b)=>(b.id===dropId)-(a.id===dropId)).slice(0,6);
   const kick=p=>p.badge==='NEW'?(AR?'وصل جديد!':'NEW DROP!'):(p.badge==='BEST SELLER'||p.badge==='HOT')?(AR?'الأكثر مبيعًا':'BEST SELLER'):off(p)?(AR?`خصم ${off(p)}%`:`${off(p)}% OFF`):p.badge==='LIMITED'?(AR?'كمية محدودة':'LIMITED'):(AR?'عرض خاص':'SPECIAL');
   const pLink=p=>'product.html?id='+encodeURIComponent(p.id);
   const filt=$('filters');
@@ -51,8 +52,11 @@
       return `<svg viewBox="0 0 130 130"><path d="${d}"/></svg>`})();
     const bat=`<svg class="bs" viewBox="0 0 130 130"><ellipse class="bs-l" cx="65" cy="65" rx="60" ry="40"/><path class="bs-c" d="M65 52c-2-5-3-7-4-4-4-4-14-6-24-2 6 3 8 8 6 13-7-3-17-3-26 3 13 2 21 9 23 18 6-6 16-6 21 0l4-7 4 7c5-6 15-6 21 0 2-9 10-16 23-18-9-6-19-6-26-3-2-5 0-10 6-13-10-4-20-2-24 2-1-3-2-1-4 4z"/></svg>`;
     const heart=x=>`<svg viewBox="0 0 24 22" style="--x:${x}px;position:absolute;left:50%;top:50%;width:22px;height:20px;margin:-10px 0 0 -11px"><path d="M12 21 2 11a5.5 5.5 0 0 1 10-7 5.5 5.5 0 0 1 10 7z"/></svg>`;
-    const MOT={web:web,bat:bat,ring:'<i></i><i></i><i></i>',heart:heart(-44)+heart(40)+heart(-6),halo:'<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="60" stroke-dasharray="4 7"/><circle cx="65" cy="65" r="48"/></svg>'};
-    const motif=p=>{const k=(p.id+' '+p.name).toLowerCase();return /spider|symbiote/.test(k)?'web':/bat/.test(k)?'bat':/sonic/.test(k)?'ring':/kitty|hello/.test(k)?'heart':'halo'};
+    const MOT={web:web,bat:bat,ring:'<i></i><i></i><i></i>',heart:heart(-44)+heart(40)+heart(-6),halo:'<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="60" stroke-dasharray="4 7"/><circle cx="65" cy="65" r="48"/></svg>',
+      ki:'<svg class="ki-aura" viewBox="0 0 130 150"><path d="M65 4C58 24 44 22 40 40 34 30 26 30 22 38c8 10 2 22-4 30 8 0 10 8 6 16 8-2 12 4 10 12 10-6 18 0 18 10h26c0-10 8-16 18-10-2-8 2-14 10-12-4-8-2-16 6-16-6-8-12-20-4-30-4-8-12-8-18 2C86 22 72 24 65 4z"/><path class="ki-in" d="M65 30c-4 12-14 14-16 26-4-4-10-2-10 4 6 6 2 14-2 20 6 0 8 6 6 10 6 0 10 4 8 10h28c-2-6 2-10 8-10-2-4 0-10 6-10-4-6-8-14-2-20 0-6-6-8-10-4-2-12-12-14-16-26z"/></svg>'
+        +'<i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i>'
+        +'<svg class="ki-bolt" viewBox="0 0 130 130"><path d="M18 30l10 14-6 2 12 18"/><path d="M112 26l-8 16 6 2-12 20"/></svg>'};
+    const motif=p=>{const k=(p.id+' '+p.name).toLowerCase();return /goku|dragon ball|saiyan/.test(k)?'ki':/spider|symbiote/.test(k)?'web':/bat/.test(k)?'bat':/sonic/.test(k)?'ring':/kitty|hello/.test(k)?'heart':'halo'};
     const box=document.createElement('section');box.className='adbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
     box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
       <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" draggable="false" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
@@ -176,6 +180,38 @@
     let n=0;pols.innerHTML=(P.sections||[]).map((sec,i)=>(sec.group&&(n=0),n++,sec.group?`<div class="pol-group"><h2 class="x3s">${esc(AR&&sec.group_ar?sec.group_ar:sec.group)}</h2>${sec.intro?`<p>${esc(AR&&sec.intro_ar?sec.intro_ar:sec.intro)}</p>`:''}</div>`:'')
       +`<details class="pol"${i?'':' open'}><summary><span class="pi">${ic(sec.icon)}</span><span class="pt">${esc(L(sec,'title'))}</span><span class="pn">${String(n).padStart(2,'0')}</span></summary>
       <div class="pol-b">${body(sec.items)}</div></details>`).join('');
+  }
+
+  // NEW DROP intro: START SHOPPING first plays a short clip of the newest figure (once per visit), then opens the shop
+  const DROP=SITE.home&&SITE.home.drop,dp=DROP&&DROP.on!==false&&byId[DROP.id];
+  if(dp&&!dp.hidden&&!dp.soldOut&&!/shop\.html$/.test(location.pathname)){
+    const AR=LANG==='ar',KEY='3divory-drop-'+dp.id,seen=()=>{try{return sessionStorage.getItem(KEY)}catch(e){return 1}};
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||seen())return;
+      if(!/(^|\/)shop\.html$/.test(a.getAttribute('href')))return;
+      e.preventDefault();try{sessionStorage.setItem(KEY,'1')}catch(x){}
+      const to=a.href,v=DROP.video,el=document.createElement('div');el.className='dx';el.setAttribute('role','dialog');el.setAttribute('aria-label',AR?'وصل جديد':'New dx');
+      el.innerHTML=`<div class="dx-bg" style="background-image:radial-gradient(ellipse 50% 70% at 50% 55%,rgba(255,40,20,.5),transparent 75%),linear-gradient(rgba(7,2,5,.5),rgba(7,2,5,.5)),url('${esc(v)}.jpg')"></div>
+        <video class="dx-vid" muted playsinline autoplay preload="auto" poster="${esc(v)}.jpg"><source src="${esc(v)}.webm" type="video/webm"><source src="${esc(v)}.mp4" type="video/mp4"></video>
+        <div class="dx-shade"></div><div class="dx-scan"></div>
+        <div class="dx-txt">
+          <p class="dx-kick"><span>${AR?'وصل جديد':'NEW DROP'}</span></p>
+          <h2 class="dx-name" data-t="${esc(dp.name)}">${[...dp.name].map((c,i)=>`<span style="--i:${i}">${esc(c)}</span>`).join('')}</h2>
+          <p class="dx-sub">${dp.series?`<span>${esc(dp.series)}</span> · `:''}<b>${egp(dp.price)}</b></p>
+          <div class="dx-btns"><a class="btn" href="product.html?id=${encodeURIComponent(dp.id)}"><span>${AR?'شوف '+esc(dp.name):'SEE '+esc(dp.name)}</span></a><a class="key" href="${esc(to)}">${AR?'كل المنتجات ◂':'SHOP ALL ▸'}</a></div>
+        </div>
+        <button class="dx-x key" type="button">${AR?'تخطي ◂':'SKIP ▸'}</button><i class="dx-bar"></i>`;
+      document.body.appendChild(el);document.body.classList.add('dx-on');
+      const vid=el.querySelector('video'),bar=el.querySelector('.dx-bar');let gone=false;
+      const leave=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>location.href=to,380)};
+      requestAnimationFrame(()=>el.classList.add('in'));
+      vid.addEventListener('timeupdate',()=>{if(vid.duration)bar.style.transform=`scaleX(${vid.currentTime/vid.duration})`});
+      vid.addEventListener('ended',()=>{bar.style.transform='scaleX(1)';setTimeout(leave,1400)});
+      vid.addEventListener('error',()=>setTimeout(leave,2500),true);
+      const p=vid.play();if(p&&p.catch)p.catch(()=>setTimeout(leave,4000));   // no autoplay (power saving): show the poster a moment, then go on
+      el.querySelector('.dx-x').addEventListener('click',leave);
+      document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){document.removeEventListener('keydown',k);leave()}});
+    });
   }
 
   // cart, kept in this browser

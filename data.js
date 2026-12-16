@@ -6,7 +6,12 @@ window.SITE_DEFAULT={
   "tagline": "ART IN EVERY DIMENSION",
   "sub": "3D PRINTED FIGURES · HEROES & GAME CHARACTERS",
   "start": "START SHOPPING",
-  "start_ar": "ابدأ التسوق"
+  "start_ar": "ابدأ التسوق",
+  "drop": {
+   "id": "goku",
+   "video": "img/goku-drop",
+   "on": true
+  }
  },
  "shop": {
   "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
