@@ -198,7 +198,7 @@
         <div class="dx-txt">
           <h2 class="dx-name">${[...dp.name].map((c,i)=>`<span style="--i:${i}">${esc(c)}</span>`).join('')}</h2>
           <p class="dx-price"><bdi>${egp(dp.price)}</bdi></p>
-          <div class="dx-btns"><a class="btn dx-go" href="product.html?id=${encodeURIComponent(dp.id)}">${AR?'اكتشف '+esc(dp.name)+' ◂':'DISCOVER '+esc(dp.name)+' ▸'}</a><a class="key dx-all" href="${esc(to)}">${AR?'كل المنتجات':'SHOP ALL'}</a></div>
+          <div class="dx-btns"><a class="btn dx-go" href="product.html?id=${encodeURIComponent(dp.id)}">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</a><a class="key dx-all" href="${esc(to)}">${AR?'كل المنتجات':'SHOP ALL'}</a></div>
         </div>
         <button class="key dx-x" type="button">${AR?'تخطي':'SKIP'}</button><i class="dx-bar"></i>`;
       document.body.appendChild(el);document.body.classList.add('dx-on');

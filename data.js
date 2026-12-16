@@ -107,7 +107,7 @@ window.SITE_DEFAULT={
    },
    "error": {
     "en": "I can't check orders right now. Please contact us on WhatsApp and our team will help you.",
-    "ar": "لا يمكنني الاطلاع على الطلبات حاليًا. تواصل معنا على واتساب وسيساعدك فريقنا."
+    "ar": "مش قادر أشوف الطلبات دلوقتي. كلمنا على واتساب وفريقنا هيساعدك."
    }
   },
   "howareyou": {

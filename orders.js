@@ -397,7 +397,7 @@
       ar: (o, it, pr) => `أهلًا ${fname(o)} 👋\nتصميمك الخاص (${chName(it)}) في طلب رقم #${o.no} هنقدر نعمله ✅\nالسعر: ${n0(pr)} ج.م · الإجمالي الجديد: ${n0(newTotal(o, it, pr))} ج.م (شامل الشحن)\n\nلو تمام، رد علينا بـ «تمام» عشان نأكد طلبك ونبدأ نجهزه، ولو عايز تغيّر أي حاجة قولنا 🙏` },
     no: {
       en: (o, it) => `Hi ${fname(o)},\nThank you for your custom design request (${chName(it)}) at 3DIVORY 🙏\nUnfortunately, after checking it we are not able to make this one.${hasStock(o) ? ' The rest of your order will go ahead as normal.' : ''}\nIf you like, send us another photo or a similar idea and we will gladly look at it, or pick something from our ready-made collection.`,
-      ar: (o, it) => `أهلًا ${fname(o)}،\nشكرًا إنك طلبت تصميمك الخاص (${chName(it)}) من 3DIVORY 🙏\nللأسف بعد ما راجعناه مش هنقدر ننفذه بالشكل ده.${hasStock(o) ? ' وباقي طلبك هيمشي عادي.' : ''}\nلو تحب، ابعتلنا صورة تانية أو فكرة قريبة وهندرسها مع حضرتك، أو اختار من منتجاتنا الجاهزة.` }
+      ar: (o, it) => `أهلًا ${fname(o)}،\nشكرًا إنك طلبت تصميمك الخاص (${chName(it)}) من 3DIVORY 🙏\nللأسف بعد ما راجعناه مش هنقدر ننفذه بالشكل ده.${hasStock(o) ? ' وباقي طلبك هيمشي عادي.' : ''}\nلو تحب، ابعتلنا صورة تانية أو فكرة قريبة وهنشوفها معاك، أو اختار من منتجاتنا الجاهزة.` }
   };
   const chName = it => String(it.name || '').replace(/^MAKE (YOUR OWN|IT YOURS):\s*/i, '').replace(/\s*\(.*\)\s*$/, '') || 'custom';
   const hasStock = o => (o.items || []).some(i => i.id !== 'custom');
