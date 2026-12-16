@@ -6,7 +6,7 @@
   const root=document.getElementById('co');
   if(root&&window.CART){
     const {esc,egp,glyph,L,LANG,digits}=TDX;const T=(en,ar)=>LANG==='ar'?ar:en;
-    const C=Object.assign({shipCairo:60,shipOther:90,freeOver:0,codFee:0,cod:true,instapay:true,card:false},(window.SITE&&SITE.checkout)||{});
+    const C=Object.assign({shipCairo:50,shipOther:50,freeOver:0,codFee:0,cod:true,instapay:true,card:false},(window.SITE&&SITE.checkout)||{});
     const WA=digits(SITE.contact&&SITE.contact.whatsapp);
     const GOV=[['Cairo','القاهرة',1],['Giza','الجيزة',1],['Alexandria','الإسكندرية'],['Qalyubia','القليوبية'],['Sharqia','الشرقية'],['Dakahlia','الدقهلية'],['Gharbia','الغربية'],['Monufia','المنوفية'],
       ['Beheira','البحيرة'],['Kafr El Sheikh','كفر الشيخ'],['Damietta','دمياط'],['Port Said','بورسعيد'],['Ismailia','الإسماعيلية'],['Suez','السويس'],['Faiyum','الفيوم'],['Beni Suef','بني سويف'],

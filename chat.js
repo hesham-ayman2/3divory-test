@@ -185,6 +185,7 @@
     delivery: lang => { const b = brief('shipping', lang).split(/(?<=[.!])\s/)[0]; return b ? p(b) : askTeam(lang) },
     fees: (lang, x) => { if (K.shipCairo == null) return askTeam(lang);
       const t = (x && x.text) || '', placed = (x && x.place) || '';
+      if (+K.shipCairo === +K.shipOther) return p(L(`الشحن لكل المحافظات ${K.shipCairo} ج.م 🚚`, `Shipping to all governorates is EGP ${K.shipCairo} 🚚`, lang));   // one fee everywhere
       if (placed && CAIRO.test(t)) return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م 🚚`, `Shipping to Cairo and Giza is EGP ${K.shipCairo} 🚚`, lang));
       if (placed) return p(L(`الشحن لمحافظة حضرتك ${K.shipOther} ج.م 🚚`, `Shipping to your governorate is EGP ${K.shipOther} 🚚`, lang));
       return p(L(`الشحن للقاهرة والجيزة ${K.shipCairo} ج.م`, `Cairo and Giza: EGP ${K.shipCairo}`, lang)) + p(L(`ولباقي المحافظات ${K.shipOther} ج.م 🚚`, `Other governorates: EGP ${K.shipOther} 🚚`, lang)) },

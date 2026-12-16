@@ -30,19 +30,9 @@ window.SITE_DEFAULT={
    "ar": "مصاريف الشحن",
    "rows": [
     {
-     "en": "Cairo & Giza",
-     "ar": "القاهرة والجيزة",
+     "en": "All governorates",
+     "ar": "كل المحافظات",
      "fee": 50
-    },
-    {
-     "en": "Alexandria",
-     "ar": "إسكندرية",
-     "fee": 70
-    },
-    {
-     "en": "Other governorates",
-     "ar": "باقي المحافظات",
-     "fee": "80 – 90"
     }
    ]
   },
@@ -508,15 +498,15 @@ window.SITE_DEFAULT={
       "li": true
      },
      {
-      "en": "Shipping fee: EGP 60 for Cairo and Giza, and EGP 90 for all other governorates. The exact fee is shown at checkout before you confirm your order.",
-      "ar": "رسوم الشحن: 60 ج.م للقاهرة والجيزة، و90 ج.م لباقي المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
+      "en": "Shipping fee: EGP 50 to all governorates. The exact fee is shown at checkout before you confirm your order.",
+      "ar": "رسوم الشحن: 50 ج.م لكل المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
       "li": true
      }
     ],
     "key": "shipping",
     "chat": {
-     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} for Cairo and Giza, and EGP {other} for other governorates.",
-     "ar": "التوصيل بياخد من يوم لـ 3 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م للقاهرة والجيزة، و{other} ج.م لباقي المحافظات."
+     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} to all governorates.",
+     "ar": "التوصيل بياخد من يوم لـ 3 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م لكل المحافظات."
     }
    },
    {
@@ -992,15 +982,15 @@ window.SITE_DEFAULT={
   }
  ],
  "checkout": {
-  "shipCairo": 60,
-  "shipOther": 90,
+  "shipCairo": 50,
+  "shipOther": 50,
   "freeOver": 0,
   "codFee": 0,
   "cod": true,
   "instapay": true,
   "card": false,
-  "instapayAddress": "3divory@instapay",
-  "instapayPhone": "01000000000",
+  "instapayAddress": "",
+  "instapayPhone": "01008748402",
   "instapayName": "3DIVORY",
   "cardNote": "Card payment is coming soon.",
   "cardNote_ar": "الدفع بالفيزا قريب."
