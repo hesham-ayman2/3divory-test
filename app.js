@@ -191,7 +191,7 @@
       if(!/(^|\/)shop\.html$/.test(a.getAttribute('href')))return;
       e.preventDefault();try{sessionStorage.setItem(KEY,'1')}catch(x){}
       const to=a.href,v=DROP.video,el=document.createElement('div');el.className='dx';el.setAttribute('role','dialog');el.setAttribute('aria-label',AR?'وصل جديد':'New dx');
-      el.innerHTML=`<div class="dx-bg" style="background-image:radial-gradient(ellipse 50% 70% at 50% 55%,rgba(255,40,20,.5),transparent 75%),linear-gradient(rgba(7,2,5,.5),rgba(7,2,5,.5)),url('${esc(v)}.jpg')"></div>
+      el.innerHTML=`<div class="dx-bg" style="background-image:radial-gradient(ellipse 50% 70% at 50% 55%,rgba(255,40,20,.5),transparent 75%),linear-gradient(rgba(7,2,5,.5),rgba(7,2,5,.5)),url('${esc(v)}-bg.jpg')"></div>
         <div class="dx-stage"><video class="dx-vid" muted playsinline autoplay preload="auto" poster="${esc(v)}.jpg"><source src="${esc(v)}.webm" type="video/webm"><source src="${esc(v)}.mp4" type="video/mp4"></video>
           <div class="dx-flash"></div><div class="dx-shade"></div>${DROP.kanji?`<span class="dx-kanji" aria-hidden="true">${esc(DROP.kanji)}</span>`:''}
           <div class="dx-top"><span class="dx-tag">${AR?'وصل جديد':'NEW DROP'}</span>${dp.series?`<span class="dx-ser">${esc(dp.series)}</span>`:''}</div></div>
@@ -200,13 +200,12 @@
           <p class="dx-price"><bdi>${egp(dp.price)}</bdi></p>
           <div class="dx-btns"><a class="btn dx-go" href="product.html?id=${encodeURIComponent(dp.id)}">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</a><a class="key dx-all" href="${esc(to)}">${AR?'كل المنتجات':'SHOP ALL'}</a></div>
         </div>
-        <button class="key dx-x" type="button">${AR?'تخطي':'SKIP'}</button><i class="dx-bar"></i>`;
+        <button class="key dx-x" type="button">${AR?'تخطي':'SKIP'}</button>`;
       document.body.appendChild(el);document.body.classList.add('dx-on');
-      const vid=el.querySelector('video'),bar=el.querySelector('.dx-bar');let gone=false;
+      const vid=el.querySelector('video');let gone=false;
       const leave=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>location.href=to,380)};
       requestAnimationFrame(()=>el.classList.add('in'));
-      vid.addEventListener('timeupdate',()=>{if(vid.duration)bar.style.transform=`scaleX(${vid.currentTime/vid.duration})`});
-      vid.addEventListener('ended',()=>{bar.style.transform='scaleX(1)';setTimeout(leave,1400)});
+      vid.addEventListener('ended',()=>setTimeout(leave,1400));
       vid.addEventListener('error',()=>setTimeout(leave,2500),true);
       const p=vid.play();if(p&&p.catch)p.catch(()=>setTimeout(leave,4000));   // no autoplay (power saving): show the poster a moment, then go on
       el.querySelector('.dx-x').addEventListener('click',leave);

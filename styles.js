@@ -116,16 +116,17 @@ window.TDXFire=(()=>{
     sprite([[0,'rgba(40,20,20,.35)'],[1,'rgba(30,15,15,0)']])]);                                                               // smoke
   const live=new Map();let run=false,idle=0;
   const active=cv=>{const c=cv.closest('.card');return !!c&&(c.classList.contains('on')||c.matches(':hover,:focus-within'))};
-  const fit=(cv,st)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}st.w=w;st.h=h;st.d=d};
+  // drawn at half size and stretched by CSS: fire is soft anyway, and it is 4 to 16 times less work; the size is measured only now and then
+  const fit=(cv,st)=>{if(st.w&&(st.k=(st.k||0)+1)%45)return;const r=cv.getBoundingClientRect(),d=.5,w=Math.max(40,Math.round(r.width*d)),h=Math.max(40,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}st.w=w;st.h=h;st.d=d};
   function frame(t){
     let any=false;const sp=sprites();
     document.querySelectorAll('canvas.firec').forEach(cv=>{
       let st=live.get(cv);const on=active(cv);
       if(!st){if(!on)return;st={p:[],t:t};live.set(cv,st)}
       fit(cv,st);const dt=Math.min(.05,(t-st.t)/1000||.016);st.t=t;const {w,h,d}=st,g=cv.getContext('2d');
-      if(on){const n=Math.round(w/6*dt*60/10);for(let i=0;i<n;i++){
+      if(on&&st.p.length<160){const n=Math.max(1,Math.round(w/5*dt*60/10));for(let i=0;i<n;i++){
         const x=w*(.02+Math.random()*.96),base=.11+.05*Math.sin(x/w*9+t/300);   // a wavy fire front
-        st.p.push({x,y:h*(1.02+Math.random()*.04),vx:(Math.random()-.5)*14*d,vy:-(70+Math.random()*90)*d*(h/420+.4),life:0,max:.6+Math.random()*.75,s:w*(base+Math.random()*.07),seed:Math.random()*6.3})}}
+        st.p.push({x,y:h*(1.02+Math.random()*.04),vx:(Math.random()-.5)*14*d,vy:-(70+Math.random()*90)*d*(h/d/420+.4),life:0,max:.6+Math.random()*.75,s:w*(base+Math.random()*.07),seed:Math.random()*6.3})}}
       g.clearRect(0,0,w,h);
       const smoke=[],fl=[];
       st.p=st.p.filter(p=>{p.life+=dt;if(p.life>p.max)return false;const k=p.life/p.max;

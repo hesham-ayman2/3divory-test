@@ -1145,13 +1145,13 @@ html[lang=ar] .pp-panel{font-size:15px}
 html[lang=ar] .pd-opts .key b{font-family:"Cairo","ArText",sans-serif;font-size:14px;font-weight:700}
 .pd-opts .key.on small{color:inherit}
 /* promo strip: Goku's red ki aura */
-.ad-mot.m-ki{width:150px;height:170px;margin:-96px 0 0 -75px}
-.m-ki .ki-aura{filter:drop-shadow(0 0 10px #ff2a1a) drop-shadow(0 0 22px rgba(255,60,20,.7));transform-origin:50% 100%;animation:adki .5s steps(2) infinite alternate}
+.ad-mot.m-ki{width:150px;height:170px;margin:-96px 0 0 -75px;background:radial-gradient(ellipse 45% 50% at 50% 55%,rgba(255,50,20,.55),transparent 70%)}
+.m-ki .ki-aura{transform-origin:50% 100%;will-change:transform;animation:adki .5s steps(2) infinite alternate}
 .m-ki .ki-aura path{fill:#ff2a1a;opacity:.55}.m-ki .ki-aura .ki-in{fill:#ffb020;opacity:.8}
 .m-ki .ki-s{position:absolute;bottom:18%;width:4px;height:12px;background:#ffd23f;box-shadow:0 0 6px #ff6a00;animation:adkis 1.3s linear infinite;opacity:0}
 .m-ki .ki-s:nth-child(2){left:18%;animation-delay:-.2s}.m-ki .ki-s:nth-child(3){left:34%;animation-delay:-.9s;height:8px}.m-ki .ki-s:nth-child(4){left:62%;animation-delay:-.5s}
 .m-ki .ki-s:nth-child(5){left:80%;animation-delay:-1.1s;height:9px}.m-ki .ki-s:nth-child(6){left:48%;animation-delay:-.35s}
-.m-ki .ki-bolt{stroke:#fff6c8;stroke-width:2.5;fill:none;stroke-linejoin:bevel;filter:drop-shadow(0 0 4px #ffd23f);opacity:0;animation:adbolt 2.6s steps(1) infinite}
+.m-ki .ki-bolt{stroke:#fff6c8;stroke-width:2.5;fill:none;stroke-linejoin:bevel;opacity:0;animation:adbolt 2.6s steps(1) infinite}
 .ad-slide .ad-stage:has(.m-ki) .ad-fig{animation:adkifig 2.6s ease-in-out infinite}
 @keyframes adki{0%{transform:scaleY(.96) scaleX(1.02)}100%{transform:scaleY(1.05) scaleX(.97)}}
 @keyframes adkis{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
@@ -1164,10 +1164,10 @@ html[lang=ar] .pd-opts .key b{font-family:"Cairo","ArText",sans-serif;font-size:
 body.dx-on{overflow:hidden}
 .dx{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#070205;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff}
 .dx.in{opacity:1}.dx.out{opacity:0}
-.dx-bg{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(30px) saturate(1.4);transform:scale(1.1)}
+.dx-bg{position:absolute;inset:0;background:center/cover no-repeat}
 .dx-stage{position:relative;height:100%;aspect-ratio:480/796;max-width:100%;overflow:hidden}
 .dx-vid{display:block;width:100%;height:100%;object-fit:cover}
-.dx-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#ffd9a0 30%,rgba(255,80,30,0) 70%);opacity:0;mix-blend-mode:screen;animation:dxFlash .7s 1.35s ease-out}
+.dx-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#ffd9a0 30%,rgba(255,80,30,0) 70%);opacity:0;animation:dxFlash .7s 1.35s ease-out}
 .dx-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 16%,transparent 66%,rgba(5,1,3,.9));pointer-events:none}
 .dx-kanji{position:absolute;top:78px;right:14px;writing-mode:vertical-rl;font:900 34px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:8px;color:transparent;-webkit-text-stroke:1px rgba(255,210,63,.85);text-shadow:0 0 14px rgba(255,60,20,.6);opacity:0;animation:dxSide .8s 1.9s ease-out forwards}
 .dx-top{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-start:14px;display:flex;align-items:center;gap:10px;opacity:0;animation:dxSide .5s .35s steps(4) forwards}
@@ -1183,9 +1183,7 @@ body.dx-on{overflow:hidden}
 .dx .dx-btns .btn{padding:15px 18px;font-size:11px;background:#ff3b1a;color:#fff;text-shadow:2px 2px 0 #8a0f05;box-shadow:5px 5px 0 var(--y),10px 10px 0 #8a0f05;animation:dxPulse 1.6s 3.2s steps(2) infinite}
 .dx .dx-btns .key{min-height:44px;font-size:10px}
 .dx .dx-x{position:absolute;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px;z-index:2;min-height:36px;padding:9px 12px;font-size:9px}
-.dx-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#ffd23f 0 8px,#ff3b1a 8px 16px);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s steps(4)}
-html[dir=rtl] .dx-bar{transform-origin:100% 50%}
-html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .dx .dx-x{font-size:12px}
+html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .dx .dx-x{font-size:12px}
 @keyframes dxFlash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
 @keyframes dxSide{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:none}}
 @keyframes dxSlam{60%{opacity:1;transform:translateY(.06em) scale(.94)}100%{opacity:1;transform:none}}
@@ -1205,4 +1203,4 @@ html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .dx .dx-x{font-
 .card:is(:hover,:focus-within,.on) .k-fire .firec{opacity:1}
 .k-fire i{--n:a-rise;top:auto;bottom:4%;width:calc(var(--s)*.18px);height:calc(var(--s)*.18px);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c),0 0 12px #ff3b1a}
 .k-fire.x-heat .xl{height:45%;background:linear-gradient(transparent,rgba(120,15,5,.35) 55%,rgba(60,5,0,.65))}
-.card:is(:hover,:focus-within,.on) .art:has(~ .k-fire){filter:saturate(1.2) contrast(1.06) drop-shadow(0 0 12px rgba(255,90,20,.7))}
+.card:is(:hover,:focus-within,.on) .art:has(~ .k-fire){filter:saturate(1.2) contrast(1.06)}
