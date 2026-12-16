@@ -58,6 +58,7 @@ window.TDX=(()=>{
     S('steel','STEEL GEARS',['#9aa3ad','#111','#111','#2ee6e6','#333','#111'],'gear',{k:'burst',gl:'gear',c:['#9aa3ad','#2ee6e6'],n:12,x:'eq'}),
     S('jungle','JUNGLE',['#0f5132','#ffe08a','#ffe08a','#3ddc84','#062b1a','#ffe08a'],'leaf',{k:'fall',gl:'leaf',c:['#3ddc84','#14a44d','#ffe08a'],n:18}),
     S('thunder','THUNDER',['#1e1b4b','#ffd23f','#ffd23f','#6366f1','#000','#ffd23f'],'bolt',{k:'burst',gl:'bolt',c:['#ffd23f','#ffffff'],n:12,x:'flash'}),
+    S('kaioken','KAIOKEN FIRE',['#1a0503','#ffd23f','#ff3b1a','#ff3b1a','#3a0602','#ffd23f'],'flame',{k:'fire',c:['#ffd23f','#ff8a1f','#ff3b1a','#fff6b0'],n:16,x:'heat',t:'POWER UP!'}),
     S('arcade','ARCADE 1UP',['#1b0c3a','#fff','#ff3fa4','#2ee6e6','#ffd23f','#ffd23f'],'star',{k:'rise',gl:'star',c:['#ff3fa4','#2ee6e6','#ffd23f','#3ddc84'],n:16,t:'1UP!'})
   ];
   const byStyle=Object.fromEntries(STYLES.map(s=>[s.id,s]));
@@ -68,7 +69,9 @@ window.TDX=(()=>{
     for(let i=0;i<f.n;i++){const c=f.c[i%f.c.length],a=r()*Math.PI*2;
       const v=`--x:${(r()*92).toFixed(1)}%;--y:${(r()*86).toFixed(1)}%;--d:${(-r()*3).toFixed(2)}s;--t:${(2+r()*2).toFixed(2)}s;--s:${(12+r()*18).toFixed(0)};--r:${(r()*80-40).toFixed(0)}deg;--w:${(r()*90-45).toFixed(0)}px;--dx:${(Math.cos(a)*(110+r()*90)).toFixed(0)}px;--dy:${(Math.sin(a)*(110+r()*90)).toFixed(0)}px;--c:${c}`;
       h+=`<i style="${v}">${f.gl?glyph(f.gl,c):''}</i>`}
-    return `<div class="anim k-${f.k}${f.x?' x-'+f.x:''}" aria-hidden="true">${f.x?'<b class="xl"></b>':''}${h}${f.t?`<em class="say">${f.t}</em>`:''}</div>`};
+    // fire: tongues of flame climb up from the bottom of the card (Goku)
+    const fire=f.k==='fire'?`<span class="fire">${Array.from({length:13},(_,i)=>`<s style="--x:${(i*8-8+r()*5).toFixed(1)}%;--h:${(55+r()*55).toFixed(0)}%;--w:${(20+r()*12).toFixed(0)}%;--d:${(-r()).toFixed(2)}s;--f:${(.55+r()*.4).toFixed(2)}s"></s>`).join('')}</span>`:'';
+    return `<div class="anim k-${f.k}${f.x?' x-'+f.x:''}" aria-hidden="true">${f.x?'<b class="xl"></b>':''}${fire}${h}${f.t?`<em class="say">${f.t}</em>`:''}</div>`};
   const themeVars=t=>`--b1:${t.bg};--b2:${t.fg};--bd:${t.bd};--s1:${t.s1};--s2:${t.s2}`;
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // only allow normal web, mail, phone and WhatsApp links (blocks javascript: links)

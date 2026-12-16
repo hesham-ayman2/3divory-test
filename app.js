@@ -155,7 +155,7 @@
       <section class="reviews" id="reviews" data-id="${esc(p.id)}"></section>
       <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
       <div class="rel-grid" id="related">${(()=>{const pool=items.filter(i=>i.id!==p.id&&!i.soldOut),k=Math.max(0,items.findIndex(i=>i.id===p.id)),rot=a=>a.length?a.slice(k%a.length).concat(a.slice(0,k%a.length)):a;return rot(pool.filter(i=>i.cat===p.cat)).concat(rot(pool.filter(i=>i.cat!==p.cat))).slice(0,3)})().map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.img||i.thumb)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></span><span class="rel-t"><b>${esc(i.name)}</b><em>${egp(i.price)}</em></span></a>`).join('')}</div>`;
-      const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
+      const pic=pv.querySelector('.pd-pic');let pt=0;const play=()=>{pic.classList.add('on');clearTimeout(pt);pt=setTimeout(()=>pic.classList.remove('on'),3500)};play();pic.addEventListener('click',play);
       pv.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(!o)return;const v=byId[o.dataset.opt];
         pv.querySelectorAll('[data-opt]').forEach(x=>{x.classList.toggle('on',x===o);x.setAttribute('aria-checked',x===o)});
         pv.querySelector('.pd-pr').outerHTML=priceHtml(v,'pd-pr');$('pdAdd').dataset.id=v.id;pv.querySelector('[data-buy]').dataset.buy=v.id});

@@ -986,7 +986,7 @@ window.SITE_DEFAULT={
    "name": "GOKU",
    "price": 2000,
    "series": "DRAGON BALL",
-   "style": "lava",
+   "style": "kaioken",
    "thumb": "img/goku-s.jpg",
    "width": ""
   }

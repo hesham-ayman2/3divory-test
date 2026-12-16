@@ -1200,3 +1200,14 @@ html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .dx .dx-x{font-
   .dx-stage .dx-shade{background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 16%)}
 }
 @media (prefers-reduced-motion:reduce){.dx *,.dx *::after{animation-duration:.01s!important;animation-delay:0s!important}}
+/* Goku's card: real fire climbing from the bottom, embers and a hot glow */
+.k-fire .fire{position:absolute;left:0;right:0;bottom:0;height:78%;transform:translateY(40%);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.card:is(:hover,:focus-within,.on) .k-fire .fire{transform:none}
+.k-fire .fire s{position:absolute;bottom:-14%;left:var(--x);width:var(--w);height:var(--h);border-radius:50% 50% 42% 42%/72% 72% 28% 28%;transform-origin:50% 100%;filter:blur(1px);
+  background:radial-gradient(ellipse 50% 64% at 50% 100%,#fff6b0 0,#ffd23f 22%,#ff8a1f 44%,#ff3b1a 62%,rgba(200,20,5,.85) 68%,rgba(200,20,5,0) 73%)}
+.card:is(:hover,:focus-within,.on) .k-fire .fire s{animation:a-flame var(--f) ease-in-out var(--d) infinite alternate}
+.k-fire i{--n:a-rise;top:auto;bottom:4%;width:calc(var(--s)*.25px);height:calc(var(--s)*.25px);background:var(--c);box-shadow:0 0 6px var(--c),0 0 12px #ff3b1a}
+.k-fire.x-heat .xl{height:55%;background:linear-gradient(transparent,rgba(255,59,26,.6) 60%,rgba(255,138,31,.75))}
+.card:is(:hover,:focus-within,.on) .art:has(~ .k-fire){filter:saturate(1.25) contrast(1.08) drop-shadow(0 0 10px rgba(255,80,20,.8))}
+@keyframes a-flame{0%{transform:scale(.82,.68) skewX(-7deg)}45%{transform:scale(1.06,1.1) skewX(5deg)}100%{transform:scale(.94,.9) skewX(-3deg)}}
+@media (prefers-reduced-motion:reduce){.k-fire .fire s{animation:none!important}}
