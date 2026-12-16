@@ -610,7 +610,7 @@ window.SITE_DEFAULT={
    "cat": "heroes",
    "series": "MARVEL",
    "badge": "NEW",
-   "price": 1800,
+   "price": 600,
    "style": "webslinger",
    "img": "img/spiderman-photo.jpg",
    "thumb": "img/spiderman-s.jpg",
@@ -632,7 +632,7 @@ window.SITE_DEFAULT={
    "cat": "game",
    "series": "SEGA",
    "badge": "",
-   "price": 1000,
+   "price": 300,
    "style": "speed",
    "img": "img/sonic-photo.jpg",
    "thumb": "img/sonic-s.jpg",
@@ -646,7 +646,6 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "was": 1250,
    "cut": "img/cut-sonic.webp"
   },
   {
@@ -655,7 +654,7 @@ window.SITE_DEFAULT={
    "cat": "game",
    "series": "FALLOUT",
    "badge": "",
-   "price": 950,
+   "price": 750,
    "style": "vault",
    "img": "img/vaultboy-photo.jpg",
    "thumb": "img/vaultboy-s.jpg",
@@ -677,7 +676,7 @@ window.SITE_DEFAULT={
    "cat": "cartoons",
    "series": "HANNA-BARBERA",
    "badge": "",
-   "price": 1200,
+   "price": 800,
    "style": "mystery",
    "img": "img/scooby-photo.jpg",
    "thumb": "img/scooby-s.jpg",
@@ -699,7 +698,7 @@ window.SITE_DEFAULT={
    "cat": "cartoons",
    "series": "DISNEY",
    "badge": "",
-   "price": 1100,
+   "price": 500,
    "style": "aloha",
    "img": "img/stitch-photo.jpg",
    "thumb": "img/stitch-s.jpg",
@@ -721,7 +720,7 @@ window.SITE_DEFAULT={
    "cat": "heroes",
    "series": "MARVEL",
    "badge": "NEW",
-   "price": 1150,
+   "price": 550,
    "style": "symbiote",
    "img": "img/symbiote-photo.jpg",
    "thumb": "img/symbiote-s.jpg",
@@ -743,7 +742,7 @@ window.SITE_DEFAULT={
    "cat": "heroes",
    "series": "DC COMICS",
    "badge": "",
-   "price": 1500,
+   "price": 200,
    "style": "noir",
    "img": "img/batnoir-photo.jpg",
    "thumb": "img/batnoir-s.jpg",
@@ -765,7 +764,7 @@ window.SITE_DEFAULT={
    "cat": "heroes",
    "series": "MARVEL",
    "badge": "",
-   "price": 900,
+   "price": 350,
    "style": "grove",
    "img": "img/groot-photo.jpg",
    "thumb": "img/groot-s.jpg",
@@ -787,7 +786,7 @@ window.SITE_DEFAULT={
    "cat": "decor",
    "series": "MARVEL",
    "badge": "",
-   "price": 1300,
+   "price": 700,
    "style": "beats",
    "img": "img/stand-photo.jpg",
    "thumb": "img/stand-s.jpg",
@@ -809,7 +808,7 @@ window.SITE_DEFAULT={
    "cat": "anime",
    "series": "ANIME",
    "badge": "SET",
-   "price": 1700,
+   "price": 600,
    "style": "titan",
    "img": "img/titans-photo.jpg",
    "thumb": "img/titans-s.jpg",
@@ -823,7 +822,21 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "cut": "img/cut-titans.webp"
+   "cut": "img/cut-titans.webp",
+   "opts": [
+    {
+     "k": "2",
+     "en": "2 BUSTS",
+     "ar": "2 تمثال",
+     "price": 600
+    },
+    {
+     "k": "1",
+     "en": "1 BUST",
+     "ar": "تمثال واحد",
+     "price": 350
+    }
+   ]
   },
   {
    "id": "kitty",
@@ -831,7 +844,7 @@ window.SITE_DEFAULT={
    "cat": "cartoons",
    "series": "SANRIO",
    "badge": "",
-   "price": 800,
+   "price": 500,
    "style": "bows",
    "img": "img/kitty-photo.jpg",
    "thumb": "img/kitty-s.jpg",
@@ -845,7 +858,6 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "was": 950,
    "cut": "img/cut-kitty.webp"
   },
   {
@@ -854,7 +866,7 @@ window.SITE_DEFAULT={
    "cat": "cartoons",
    "series": "FANTASY",
    "badge": "",
-   "price": 1250,
+   "price": 600,
    "style": "frost",
    "img": "img/dragon-photo.jpg",
    "thumb": "img/dragon-s.jpg",
@@ -868,7 +880,21 @@ window.SITE_DEFAULT={
    "material": "PLA",
    "material_ar": "PLA",
    "hidden": false,
-   "cut": "img/cut-dragon.webp"
+   "cut": "img/cut-dragon.webp",
+   "opts": [
+    {
+     "k": "2",
+     "en": "2 PIECES",
+     "ar": "قطعتين",
+     "price": 600
+    },
+    {
+     "k": "1",
+     "en": "1 PIECE",
+     "ar": "قطعة واحدة",
+     "price": 350
+    }
+   ]
   },
   {
    "id": "chess",
@@ -876,7 +902,7 @@ window.SITE_DEFAULT={
    "cat": "decor",
    "series": "DECOR",
    "badge": "",
-   "price": 2200,
+   "price": 750,
    "style": "checkmate",
    "img": "img/chess-photo.jpg",
    "thumb": "img/chess-s.jpg",
@@ -898,7 +924,7 @@ window.SITE_DEFAULT={
    "cat": "decor",
    "series": "CARS",
    "badge": "",
-   "price": 1900,
+   "price": 1000,
    "style": "neon",
    "img": "img/car-photo.jpg",
    "thumb": "img/car-s.jpg",
@@ -920,7 +946,7 @@ window.SITE_DEFAULT={
    "cat": "decor",
    "series": "CARS",
    "badge": "",
-   "price": 850,
+   "price": 500,
    "style": "devil",
    "img": "img/vw-photo.jpg",
    "thumb": "img/vw-s.jpg",
@@ -935,6 +961,28 @@ window.SITE_DEFAULT={
    "material_ar": "PLA",
    "hidden": false,
    "cut": "img/cut-vw.webp"
+  },
+  {
+   "badge": "NEW",
+   "cat": "anime",
+   "cut": "img/cut-goku.webp",
+   "depth": "",
+   "desc": "",
+   "desc_ar": "",
+   "height": "",
+   "hidden": false,
+   "id": "goku",
+   "img": "img/goku-photo.jpg",
+   "material": "PLA",
+   "material_ar": "PLA",
+   "meta": "",
+   "meta_ar": "",
+   "name": "GOKU",
+   "price": 2000,
+   "series": "DRAGON BALL",
+   "style": "lava",
+   "thumb": "img/goku-s.jpg",
+   "width": ""
   }
  ],
  "checkout": {

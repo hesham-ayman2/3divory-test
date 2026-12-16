@@ -24,5 +24,9 @@ window.TDXCat = (() => {
   const testSet = c => { localStorage.setItem(TEST_KEY, JSON.stringify(clean(c))) };
   // what this page should lay over data.js
   const current = () => isTest() ? testGet() : clean(window.__CATALOG);
-  return { apply, clean, current, isTest, testGet, testSet, EDIT };
+  // figures sold in more than one way (2 busts / 1 bust): each choice is its own cart line, id "titans~1".
+  // The first choice follows the figure's price, so a price change from the admin page still works.
+  const opts = products => (products || []).flatMap(p => (p.opts || []).map((o, i) => ({ ...p, id: p.id + '~' + o.k, optOf: p.id, optK: o.k, optName: o.en, optName_ar: o.ar,
+    name: p.name + ' (' + o.en + ')', price: i === 0 ? Number(p.price) || 0 : Number(o.price) || 0, opts: undefined })));
+  return { apply, clean, current, isTest, testGet, testSet, opts, EDIT };
 })();

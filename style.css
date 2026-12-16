@@ -1137,3 +1137,10 @@ html[lang=ar] .pp-panel{font-size:15px}
 .pp-panel :is(p,li,a:not(.pp-all)){font-family:"Cairo",system-ui,sans-serif!important;font-size:inherit!important;line-height:1.85!important;letter-spacing:0!important;font-weight:500;text-shadow:none}
 .pp-tabs{flex-wrap:wrap;overflow:visible}
 @media (max-width:600px){.pp-tabs{gap:8px}.pp-tab{flex:1 1 auto;text-align:center}}
+/* product page: choose 2 busts / 1 bust */
+.pd-opts{display:flex;gap:10px;flex-wrap:wrap;margin:-12px 0 18px}
+.pd-opts .key{display:grid;gap:6px;min-width:120px;padding:10px 14px;text-align:center;opacity:.75}
+.pd-opts .key b{font-size:10px}.pd-opts .key small{font-size:9px;color:var(--y)}
+.pd-opts .key.on{opacity:1;outline:3px solid var(--y);outline-offset:2px}
+html[lang=ar] .pd-opts .key b{font-family:"Cairo","ArText",sans-serif;font-size:14px;font-weight:700}
+.pd-opts .key.on small{color:inherit}

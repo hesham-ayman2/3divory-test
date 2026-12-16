@@ -59,7 +59,7 @@
 
   const ALIAS = { batman: ['باتمان', 'بات مان'], batnoir: ['باتمان نوار', 'نوار'], spiderman: ['سوبيريور', 'سبايدر', 'سبيدر'], symbiote: ['فينوم', 'سبايدر', 'سبيدر'],
     stand: ['ستاند', 'سماعه', 'سبايدر', 'سبيدر'], sonic: ['سونيك'], vaultboy: ['فولت', 'فول اوت'], scooby: ['سكوبي'], stitch: ['ستيتش', 'ستتش'], groot: ['جروت', 'غروت'],
-    titans: ['تايتن', 'تيتان', 'العمالقه'], kitty: ['كيتي'], dragon: ['تنين', 'دراجون'], chess: ['شطرنج'], car: ['عربيه', 'سياره'], vw: ['فولكس'] };
+    titans: ['تايتن', 'تيتان', 'العمالقه'], kitty: ['كيتي'], dragon: ['تنين', 'دراجون', 'لايت فيوري', 'نايت فيوري', 'light fury', 'فيوري'], chess: ['شطرنج'], car: ['عربيه', 'سياره', 'مرسيدس', 'mercedes', 'benz', 'بنز'], vw: ['فولكس', 'volkswagen'], goku: ['جوكو', 'غوكو', 'دراجون بول', 'dragon ball'] };
   const products = () => (SITE.products || []).filter(p => !p.hidden);
   const findProducts = (text, toks) => {
     const sc = products().map(p => {
@@ -213,7 +213,7 @@
     },
     about: lang => lines(L('بنقدّم منتجات مطبوعة 3D لأبطال وشخصيات الألعاب والأفلام، وبنوصّل لكل مصر.', 'We make 3D printed figures of heroes and game characters, delivered all over Egypt.', lang)
       + (SITE.customOn === false ? '' : L(' وكمان تقدر حضرتك تطلب تصميمك الخاص 🎨', ' You can also order your own custom design 🎨', lang))) + acts(shopBtn(lang)),
-    product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('اطلب الآن', 'Order now', lang), 'ghost')}</div>`).join(''),
+    product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${(x.opts || []).length ? x.opts.map(o => esc(L(o.ar, o.en, lang) + ' ' + money(o.price, lang))).join(' · ') : esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('اطلب الآن', 'Order now', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
       if (!ps.length) { const hs = products().map(y => Number(y.height)).filter(Boolean), lo = Math.min(...hs), hi = Math.max(...hs);
         return lines(L(`كل منتجاتنا جاهزة بمقاس ثابت، ومقاس كل واحد مكتوب في صفحته.${hs.length ? ` طولها من ${lo} لـ ${hi} سم تقريبًا.` : ''} قولّي اسم الشخصية وأنا أبلغ حضرتك بمقاسها بالظبط 👍`,

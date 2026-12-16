@@ -13,7 +13,7 @@
     if(cm)cm.innerHTML='<h1 class="ph x3d">MAKE YOUR OWN</h1><div class="panel custom-off"><h2 class="x3s">COMING BACK SOON</h2><p>We are not taking custom design requests right now. Have a look at our ready-made figures in the meantime.</p><a class="btn" href="shop.html"><span>GO TO THE SHOP</span></a></div>';
   }
   const items=SITE.products.filter(p=>!p.hidden);
-  const byId=Object.fromEntries(SITE.products.map(i=>[i.id,i]));
+  const byId=Object.fromEntries(SITE.products.concat(TDXCat.opts(SITE.products)).map(i=>[i.id,i]));
   const $=id=>document.getElementById(id);
   const setText=(id,v)=>{const e=$(id);if(e&&v!=null&&v!=='')e.textContent=v};
 
@@ -112,13 +112,16 @@
   // product page: product.html?id=...
   const pv=$('product');
   if(pv){
-    const id=new URLSearchParams(location.search).get('id'),p=byId[id];
+    let id=new URLSearchParams(location.search).get('id'),p=byId[id],opt0='';
+    if(p&&p.optOf){opt0=p.optK;id=p.optOf;p=byId[id]}
     if(!p||p.hidden){pv.innerHTML='<div class="locked"><h2 class="x3s">FIGURE NOT FOUND</h2><p>This figure is not in the shop.</p><a class="btn" href="shop.html">BACK TO SHOP</a></div>'}
     else{
       const st=style(p.style),catName=(CATS.find(c=>c[0]===p.cat)||['',''])[1];
       document.title=p.name+' · 3DIVORY';
       const dim=v=>v?esc(v)+' CM':'—';
       const desc=L(p,'desc');
+      // a figure sold in more than one way: pick 2 busts / 1 bust, the price and the cart line follow
+      const ops=(p.opts||[]).map(o=>byId[p.id+'~'+o.k]).filter(Boolean),sel=ops.find(v=>v.optK===opt0)||ops[0],bid=sel?sel.id:p.id;
       pv.innerHTML=`<p class="crumb"><a href="shop.html">SHOP</a> <span>/</span> <a href="shop.html#${esc(p.cat)}">${esc(catName)}</a> <span>/</span> ${esc(p.name)}</p>
       <div class="pd themed" style="${themeVars(st.t)}">
         <div class="pd-stage"><div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div></div>
@@ -126,11 +129,12 @@
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
           ${p.meta?`<p class="pd-meta">${esc(p.meta)}</p>`:''}
-          <p class="pd-price x3s">${priceHtml(p,'pd-pr')}${off(p)?`<span class="pd-off">-${off(p)}%</span>`:''}</p><p class="pd-rate" id="pdRate" hidden></p>
+          <p class="pd-price x3s">${priceHtml(sel||p,'pd-pr')}${off(p)?`<span class="pd-off">-${off(p)}%</span>`:''}</p><p class="pd-rate" id="pdRate" hidden></p>
+          ${ops.length&&!p.soldOut?`<div class="pd-opts" role="radiogroup" aria-label="Choose">${ops.map(v=>`<button type="button" role="radio" class="key${v===sel?' on':''}" aria-checked="${v===sel}" data-opt="${esc(v.id)}"><b>${esc(L(v,'optName'))}</b><small>${egp(v.price)}</small></button>`).join('')}</div>`:''}
           ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
-            <button class="add" type="button" id="pdAdd" data-id="${esc(p.id)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
-            <button class="btn buy-now" type="button" data-buy="${esc(p.id)}"><span>BUY IT NOW</span></button>
+            <button class="add" type="button" id="pdAdd" data-id="${esc(bid)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
+            <button class="btn buy-now" type="button" data-buy="${esc(bid)}"><span>BUY IT NOW</span></button>
           </div>`}
           <h2 class="pd-sub">DETAILS</h2>
           ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
@@ -148,6 +152,9 @@
       <h2 class="x3s rel-h">YOU MAY ALSO LIKE</h2>
       <div class="rel-grid" id="related">${(()=>{const pool=items.filter(i=>i.id!==p.id&&!i.soldOut),k=Math.max(0,items.findIndex(i=>i.id===p.id)),rot=a=>a.length?a.slice(k%a.length).concat(a.slice(0,k%a.length)):a;return rot(pool.filter(i=>i.cat===p.cat)).concat(rot(pool.filter(i=>i.cat!==p.cat))).slice(0,3)})().map(i=>`<a class="rel" href="product.html?id=${encodeURIComponent(i.id)}"><span class="rel-pic"><img src="${esc(i.img||i.thumb)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></span><span class="rel-t"><b>${esc(i.name)}</b><em>${egp(i.price)}</em></span></a>`).join('')}</div>`;
       const pic=pv.querySelector('.pd-pic');pic.classList.add('on');setTimeout(()=>pic.classList.remove('on'),3500);
+      pv.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(!o)return;const v=byId[o.dataset.opt];
+        pv.querySelectorAll('[data-opt]').forEach(x=>{x.classList.toggle('on',x===o);x.setAttribute('aria-checked',x===o)});
+        pv.querySelector('.pd-pr').outerHTML=priceHtml(v,'pd-pr');$('pdAdd').dataset.id=v.id;pv.querySelector('[data-buy]').dataset.buy=v.id});
       let q=1;pv.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;q=Math.max(1,Math.min(99,q+ +b.dataset.pd));$('pdQ').textContent=q});
       pv._qty=()=>q;
     }
@@ -194,7 +201,7 @@
     const dn=$('dhN');if(dn)dn.textContent=n?n+(n===1?' ITEM':' ITEMS'):'';
     totalEl.textContent=money();
     checkout.disabled=!n;
-    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(k)}`,meta=(it.meta||'');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(it.optOf||k)}`,meta=(it.meta||'');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
       <div class="ci-b"><h4><a href="${href}">${esc(it.name)}</a></h4>${meta?`<small class="ci-m">${esc(meta)}</small>`:''}
       <div class="qty"><span class="stp"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button></span><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
       +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
