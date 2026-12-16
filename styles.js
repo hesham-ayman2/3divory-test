@@ -69,8 +69,8 @@ window.TDX=(()=>{
     for(let i=0;i<f.n;i++){const c=f.c[i%f.c.length],a=r()*Math.PI*2;
       const v=`--x:${(r()*92).toFixed(1)}%;--y:${(r()*86).toFixed(1)}%;--d:${(-r()*3).toFixed(2)}s;--t:${(2+r()*2).toFixed(2)}s;--s:${(12+r()*18).toFixed(0)};--r:${(r()*80-40).toFixed(0)}deg;--w:${(r()*90-45).toFixed(0)}px;--dx:${(Math.cos(a)*(110+r()*90)).toFixed(0)}px;--dy:${(Math.sin(a)*(110+r()*90)).toFixed(0)}px;--c:${c}`;
       h+=`<i style="${v}">${f.gl?glyph(f.gl,c):''}</i>`}
-    // fire: tongues of flame climb up from the bottom of the card (Goku)
-    const fire=f.k==='fire'?`<span class="fire">${Array.from({length:13},(_,i)=>`<s style="--x:${(i*8-8+r()*5).toFixed(1)}%;--h:${(55+r()*55).toFixed(0)}%;--w:${(20+r()*12).toFixed(0)}%;--d:${(-r()).toFixed(2)}s;--f:${(.55+r()*.4).toFixed(2)}s"></s>`).join('')}</span>`:'';
+    // fire (Goku): a real particle fire drawn on a canvas by TDXFire below
+    const fire=f.k==='fire'?'<canvas class="firec"></canvas>':'';
     return `<div class="anim k-${f.k}${f.x?' x-'+f.x:''}" aria-hidden="true">${f.x?'<b class="xl"></b>':''}${fire}${h}${f.t?`<em class="say">${f.t}</em>`:''}</div>`};
   const themeVars=t=>`--b1:${t.bg};--b2:${t.fg};--bd:${t.bd};--s1:${t.s1};--s2:${t.s2}`;
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,3 +100,48 @@ window.TDX=(()=>{
     return !raw&&window.TDXCat?TDXCat.apply(d,TDXCat.current()):d};
   return {safeUrl,digits,G,STYLES,style,glyph,anim,themeVars,esc,egp,L,LANG,card,CATS,load,off,rank,priceHtml};
 })();
+
+// ---------- realistic fire for cards with the fire animation (Goku) ----------
+// Glowing particles rise from the bottom of the photo, cool from white-yellow to orange to red and fade to smoke.
+// It only runs while a card with fire is hovered, focused or playing (.on), so the page stays light.
+window.TDXFire=(()=>{
+  if(typeof document==='undefined')return null;
+  const sprite=(stops)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+    stops.forEach(([o,col])=>r.addColorStop(o,col));g.fillStyle=r;g.fillRect(0,0,64,64);return c};
+  let S=null;const sprites=()=>S||(S=[
+    sprite([[0,'rgba(255,255,230,1)'],[.25,'rgba(255,236,150,.9)'],[.6,'rgba(255,170,40,.35)'],[1,'rgba(255,120,0,0)']]),   // hot core
+    sprite([[0,'rgba(255,200,60,.95)'],[.35,'rgba(255,130,20,.65)'],[.7,'rgba(230,60,10,.2)'],[1,'rgba(200,30,0,0)']]),        // flame
+    sprite([[0,'rgba(240,70,15,.8)'],[.45,'rgba(170,25,5,.4)'],[1,'rgba(120,10,0,0)']]),                                       // tip
+    sprite([[0,'rgba(40,20,20,.35)'],[1,'rgba(30,15,15,0)']])]);                                                               // smoke
+  const live=new Map();let run=false,idle=0;
+  const active=cv=>{const c=cv.closest('.card');return !!c&&(c.classList.contains('on')||c.matches(':hover,:focus-within'))};
+  const fit=(cv,st)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}st.w=w;st.h=h;st.d=d};
+  function frame(t){
+    let any=false;const sp=sprites();
+    document.querySelectorAll('canvas.firec').forEach(cv=>{
+      let st=live.get(cv);const on=active(cv);
+      if(!st){if(!on)return;st={p:[],t:t};live.set(cv,st)}
+      fit(cv,st);const dt=Math.min(.05,(t-st.t)/1000||.016);st.t=t;const {w,h,d}=st,g=cv.getContext('2d');
+      if(on){const n=Math.round(w/6*dt*60/10);for(let i=0;i<n;i++){
+        const x=w*(.02+Math.random()*.96),base=.11+.05*Math.sin(x/w*9+t/300);   // a wavy fire front
+        st.p.push({x,y:h*(1.02+Math.random()*.04),vx:(Math.random()-.5)*14*d,vy:-(70+Math.random()*90)*d*(h/420+.4),life:0,max:.6+Math.random()*.75,s:w*(base+Math.random()*.07),seed:Math.random()*6.3})}}
+      g.clearRect(0,0,w,h);
+      const smoke=[],fl=[];
+      st.p=st.p.filter(p=>{p.life+=dt;if(p.life>p.max)return false;const k=p.life/p.max;
+        p.x+=(p.vx+Math.sin(p.seed+p.life*9)*22*d)*dt;p.y+=p.vy*dt;p.vy*=1-.4*dt;(k>.72?smoke:fl).push(p);return true});
+      g.globalCompositeOperation='source-over';
+      smoke.forEach(p=>{const k=p.life/p.max,s=p.s*(1+k*.8);g.globalAlpha=(1-k)*1.6;g.drawImage(sp[3],p.x-s/2,p.y-s/2,s,s)});
+      g.globalCompositeOperation='lighter';
+      fl.forEach(p=>{const k=p.life/p.max,s=p.s*(1-k*.55),a=k<.08?k/.08:1-k*.9;g.globalAlpha=Math.max(0,a);
+        g.drawImage(sp[k<.25?0:k<.5?1:2],p.x-s/2,p.y-s*.6,s,s*1.25)});
+      g.globalAlpha=1;g.globalCompositeOperation='source-over';
+      if(on||st.p.length)any=true;else{live.delete(cv);g.clearRect(0,0,w,h)}
+    });
+    if(any){idle=0;requestAnimationFrame(frame)}else run=false;
+  }
+  const kick=()=>{if(run||!document.querySelector('canvas.firec'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;run=true;requestAnimationFrame(frame)};
+  ['pointerover','focusin','click','touchstart'].forEach(e=>document.addEventListener(e,()=>setTimeout(kick,0),{passive:true}));
+  new MutationObserver(()=>kick()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
+  return {kick};
+})();
+
