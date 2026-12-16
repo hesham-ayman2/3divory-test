@@ -58,7 +58,7 @@ window.TDX=(()=>{
     S('steel','STEEL GEARS',['#9aa3ad','#111','#111','#2ee6e6','#333','#111'],'gear',{k:'burst',gl:'gear',c:['#9aa3ad','#2ee6e6'],n:12,x:'eq'}),
     S('jungle','JUNGLE',['#0f5132','#ffe08a','#ffe08a','#3ddc84','#062b1a','#ffe08a'],'leaf',{k:'fall',gl:'leaf',c:['#3ddc84','#14a44d','#ffe08a'],n:18}),
     S('thunder','THUNDER',['#1e1b4b','#ffd23f','#ffd23f','#6366f1','#000','#ffd23f'],'bolt',{k:'burst',gl:'bolt',c:['#ffd23f','#ffffff'],n:12,x:'flash'}),
-    S('kaioken','KAIOKEN FIRE',['#1a0503','#ffd23f','#ff3b1a','#ff3b1a','#3a0602','#ffd23f'],'flame',{k:'fire',c:['#ffd23f','#ff8a1f','#ff3b1a','#fff6b0'],n:16,x:'heat',t:'POWER UP!'}),
+    S('kaioken','KAIOKEN FIRE',['#1a0503','#ffd23f','#ff3b1a','#ff3b1a','#3a0602','#ffd23f'],'flame',{k:'fire',c:['#ffd23f','#ff8a1f','#ff3b1a','#fff6b0'],n:16,x:'heat'}),
     S('arcade','ARCADE 1UP',['#1b0c3a','#fff','#ff3fa4','#2ee6e6','#ffd23f','#ffd23f'],'star',{k:'rise',gl:'star',c:['#ff3fa4','#2ee6e6','#ffd23f','#3ddc84'],n:16,t:'1UP!'})
   ];
   const byStyle=Object.fromEntries(STYLES.map(s=>[s.id,s]));
