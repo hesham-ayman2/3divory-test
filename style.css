@@ -1161,7 +1161,6 @@ html[lang=ar] .pd-opts .key b{font-family:"Cairo","ArText",sans-serif;font-size:
 @media (max-width:560px){.ad-mot.m-ki{width:124px;height:140px;margin:-80px 0 0 -62px}}
 @media (min-width:900px){.ad-mot.m-ki{width:176px;height:200px;margin:-112px 0 0 -88px}}
 /* NEW DROP intro after START SHOPPING: a short clip of the newest figure, then the shop */
-@font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bangers-latin.woff2) format("woff2")}
 body.dx-on{overflow:hidden}
 .dx{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#070205;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff}
 .dx.in{opacity:1}.dx.out{opacity:0}
@@ -1171,36 +1170,33 @@ body.dx-on{overflow:hidden}
 .dx-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#ffd9a0 30%,rgba(255,80,30,0) 70%);opacity:0;mix-blend-mode:screen;animation:dxFlash .7s 1.35s ease-out}
 .dx-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 16%,transparent 66%,rgba(5,1,3,.9));pointer-events:none}
 .dx-kanji{position:absolute;top:78px;right:14px;writing-mode:vertical-rl;font:900 34px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:8px;color:transparent;-webkit-text-stroke:1px rgba(255,210,63,.85);text-shadow:0 0 14px rgba(255,60,20,.6);opacity:0;animation:dxSide .8s 1.9s ease-out forwards}
-.dx-top{position:absolute;top:max(18px,env(safe-area-inset-top));inset-inline-start:18px;display:flex;align-items:center;gap:10px;opacity:0;animation:dxSide .6s .35s ease-out forwards}
-.dx-tag{padding:6px 10px 5px;background:#ff3b1a;font:700 11px/1 "Cairo",system-ui,sans-serif;letter-spacing:2.5px;box-shadow:0 0 18px rgba(255,59,26,.7)}
-.dx-ser{font:600 11px/1 "Cairo",system-ui,sans-serif;letter-spacing:3px;color:#ffd9c9;padding-inline-start:10px;border-inline-start:1px solid rgba(255,255,255,.5)}
-.dx-txt{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));padding:0 22px;text-align:center}
-.dx-name{margin:0;font:400 clamp(70px,23vw,128px)/.9 "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:3px;direction:ltr}
-.dx-name span{position:relative;display:inline-block;padding:0 .08em;background:linear-gradient(180deg,#fff6b0 0%,#ffd23f 38%,#ff8a1f 62%,#e8250f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a0602;filter:drop-shadow(0 4px 0 #3a0602) drop-shadow(0 0 22px rgba(255,70,20,.75));transform:skewX(-8deg);opacity:0;animation:dxSlam .55s 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
-.dx-name span::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dxShine 1.1s 2.2s ease-in-out}
-.dx-name span::after{content:attr(data-t)}
-.dx-price{margin:12px 0 22px;opacity:0;animation:dxUp .5s 2.15s ease-out forwards}
-.dx-price bdi{display:inline-block;padding:6px 16px;border:1px solid rgba(255,210,63,.7);background:rgba(10,2,4,.55);backdrop-filter:blur(6px);font:800 20px/1.2 "Cairo",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:1px;color:#ffd23f}
-.dx-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;opacity:0;animation:dxUp .5s 2.45s ease-out forwards}
-.dx-btns a{min-width:132px;padding:13px 18px;font:800 13px/1 "Cairo",system-ui,sans-serif;letter-spacing:2px;text-decoration:none;text-align:center;border-radius:2px}
-.dx-go{background:linear-gradient(180deg,#ff5a2a,#d81e0c);color:#fff;box-shadow:0 6px 24px rgba(255,59,26,.55),inset 0 1px 0 rgba(255,255,255,.35);animation:dxPulse 2s 3.2s ease-in-out infinite}
-.dx-all{color:#fff;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.3);backdrop-filter:blur(6px)}
-.dx-x{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px;z-index:2;padding:8px 14px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);color:#fff;font:700 11px/1 "Cairo",system-ui,sans-serif;letter-spacing:2px;cursor:pointer}
-.dx-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#ffd23f,#ff3b1a);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear;box-shadow:0 0 10px #ff3b1a}
+.dx-top{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-start:14px;display:flex;align-items:center;gap:10px;opacity:0;animation:dxSide .5s .35s steps(4) forwards}
+.dx-tag{padding:7px 9px;background:var(--y);color:var(--bg);font-size:9px;line-height:1;box-shadow:3px 3px 0 var(--p);animation:dxBlink 1s 1.3s steps(2) 3}
+.dx-ser{font-size:8px;line-height:1;color:#ffd9c9;padding-inline-start:10px;border-inline-start:2px solid var(--y)}
+.dx-txt{position:absolute;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));padding:0 18px;text-align:center}
+.dx-name{margin:0;font-size:clamp(46px,14vw,92px);line-height:1;letter-spacing:.04em;direction:ltr;color:#ffd23f;
+  text-shadow:-.03em -.03em 0 #fff6b0,.03em .03em 0 #ff8a1f,.06em .06em 0 #ff8a1f,.09em .09em 0 #e8250f,.12em .12em 0 #e8250f,.15em .16em 0 #8a0f05,.18em .2em 0 #3a0602,0 0 .5em rgba(255,60,20,.55)}
+.dx-name span{display:inline-block;opacity:0;transform:translateY(-.8em) scale(1.8);animation:dxSlam .4s calc(1.5s + var(--i)*.08s) steps(5) forwards}
+.dx-price{margin:20px 0 22px;opacity:0;animation:dxUp .4s 2.1s steps(4) forwards}
+.dx-price bdi{display:inline-block;padding:10px 14px;background:var(--bg);border:3px solid var(--y);box-shadow:4px 4px 0 #e8250f;font-family:"Press Start 2P","ArPix",monospace;font-size:15px;line-height:1.2;color:var(--y)}
+.dx-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;animation:dxUp .4s 2.4s steps(4) forwards}
+.dx .dx-btns .btn{padding:15px 18px;font-size:11px;background:#ff3b1a;color:#fff;text-shadow:2px 2px 0 #8a0f05;box-shadow:5px 5px 0 var(--y),10px 10px 0 #8a0f05;animation:dxPulse 1.6s 3.2s steps(2) infinite}
+.dx .dx-btns .key{min-height:44px;font-size:10px}
+.dx .dx-x{position:absolute;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px;z-index:2;min-height:36px;padding:9px 12px;font-size:9px}
+.dx-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#ffd23f 0 8px,#ff3b1a 8px 16px);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s steps(4)}
 html[dir=rtl] .dx-bar{transform-origin:100% 50%}
-html[lang=ar] .dx-tag,html[lang=ar] .dx-btns a,html[lang=ar] .dx-x{letter-spacing:0;font-size:14px}
+html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .dx .dx-x{font-size:12px}
 @keyframes dxFlash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
 @keyframes dxSide{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:none}}
-@keyframes dxSlam{0%{opacity:0;transform:skewX(-8deg) scale(1.9)}60%{opacity:1;transform:skewX(-8deg) scale(.95)}100%{opacity:1;transform:skewX(-8deg) scale(1)}}
-@keyframes dxShine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes dxSlam{60%{opacity:1;transform:translateY(.06em) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes dxBlink{50%{background:#ff3b1a;color:#fff}}
 @keyframes dxUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
-@keyframes dxPulse{50%{box-shadow:0 6px 34px rgba(255,59,26,.9),inset 0 1px 0 rgba(255,255,255,.35)}}
+@keyframes dxPulse{50%{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--y),12px 12px 0 #8a0f05}}
 /* wide screens: the clip stays clear, the words sit beside it */
 @media (min-width:900px){
   .dx-stage{box-shadow:0 0 90px rgba(255,40,20,.35)}
   .dx-txt{position:relative;left:auto;right:auto;bottom:auto;order:-1;z-index:1;width:min(380px,32vw);margin-inline-end:56px;padding:0;text-align:start}
-  .dx-btns{justify-content:flex-start}.dx-name{font-size:clamp(90px,9vw,140px)}html[dir=rtl] .dx-name{text-align:right}
+  .dx-btns{justify-content:flex-start}.dx-name{font-size:clamp(56px,5.6vw,84px)}html[dir=rtl] .dx-name{text-align:right}
   .dx-stage .dx-shade{background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 16%)}
 }
-html[lang] .dx .dx-name,html[lang] .dx .dx-name span{font-family:"Bangers",Impact,"Arial Black",sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){.dx *,.dx *::after{animation-duration:.01s!important;animation-delay:0s!important}}

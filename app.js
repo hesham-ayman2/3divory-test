@@ -196,11 +196,11 @@
           <div class="dx-flash"></div><div class="dx-shade"></div>${DROP.kanji?`<span class="dx-kanji" aria-hidden="true">${esc(DROP.kanji)}</span>`:''}
           <div class="dx-top"><span class="dx-tag">${AR?'وصل جديد':'NEW DROP'}</span>${dp.series?`<span class="dx-ser">${esc(dp.series)}</span>`:''}</div></div>
         <div class="dx-txt">
-          <h2 class="dx-name"><span data-t="${esc(dp.name)}">${esc(dp.name)}</span></h2>
+          <h2 class="dx-name">${[...dp.name].map((c,i)=>`<span style="--i:${i}">${esc(c)}</span>`).join('')}</h2>
           <p class="dx-price"><bdi>${egp(dp.price)}</bdi></p>
-          <div class="dx-btns"><a class="dx-go" href="product.html?id=${encodeURIComponent(dp.id)}">${AR?'شوف '+esc(dp.name)+' ◂':'SEE '+esc(dp.name)+' ▸'}</a><a class="dx-all" href="${esc(to)}">${AR?'كل المنتجات':'SHOP ALL'}</a></div>
+          <div class="dx-btns"><a class="btn dx-go" href="product.html?id=${encodeURIComponent(dp.id)}">${AR?'شوف '+esc(dp.name)+' ◂':'SEE '+esc(dp.name)+' ▸'}</a><a class="key dx-all" href="${esc(to)}">${AR?'كل المنتجات':'SHOP ALL'}</a></div>
         </div>
-        <button class="dx-x" type="button">${AR?'تخطي':'SKIP'}</button><i class="dx-bar"></i>`;
+        <button class="key dx-x" type="button">${AR?'تخطي':'SKIP'}</button><i class="dx-bar"></i>`;
       document.body.appendChild(el);document.body.classList.add('dx-on');
       const vid=el.querySelector('video'),bar=el.querySelector('.dx-bar');let gone=false;
       const leave=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>location.href=to,380)};
