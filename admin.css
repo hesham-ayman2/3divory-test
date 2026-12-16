@@ -228,3 +228,8 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .px-feat b{display:block;font-size:14px}
 .px-feat small{display:block;margin-top:4px;font-size:12px;color:#b4232a}
 .px-feat.on small{color:#15803d}
+/* move the test copy's changes to the real site */
+.px-move{margin-top:22px}.px-move summary{cursor:pointer;font-weight:600;font-size:14px}.px-move[open] summary{margin-bottom:10px}
+.px-move label{display:grid;gap:4px;margin:0 0 10px;font-size:12px;color:var(--mute)}
+.px-move textarea{min-height:60px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:13px ui-monospace,monospace}
+.mv-msg{min-height:1.2em;margin:8px 0 0;font-size:13px;color:var(--ink)}

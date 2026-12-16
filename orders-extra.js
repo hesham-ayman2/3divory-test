@@ -87,7 +87,39 @@ window.TDXAdminX = ctx => {
         ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص مستنيه' : 'أشخاص مستنيينه')}</summary>
           <p class="hint">${T('When it is back, message them:', 'لما يرجع، ابعتلهم:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
           <button class="key" type="button" data-wdone="${esc(p.id)}">${T('CLEAR LIST', 'مسح القائمة')}</button></details>` : ''}
-        ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>`;
+        ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>
+      ${moveBox()}`;
+  }
+
+  // ---------- MOVE CHANGES: what the owner tried on the test copy (kept on that phone) goes to the real shop in one step ----------
+  const pack = () => JSON.stringify({ app: '3divory', v: 1, at: new Date().toISOString(), catalog: TDXCat.testGet(), codes: lsGet('codes') });
+  const moveBox = () => TEST ? `<details class="ad-box px-move"><summary>📦 ${T('Move these changes to the real site', 'انقل التعديلات دي للموقع الأصلي')}</summary>
+      <p class="hint">${T('Everything you changed here (prices, sold out, edits, new figures with their photos, Make Your Own, promo codes) in one file. Open the admin of the real site, then Products → Bring changes from the test copy.', 'كل اللي عدلته هنا (الأسعار، اللي خلص، التعديلات، المنتجات الجديدة بصورها، تصميمك الخاص، أكواد الخصم) في ملف واحد. افتح أدمن الموقع الأصلي، وبعدين المنتجات ← هات التعديلات من نسخة التجربة.')}</p>
+      <div class="px-btns"><button class="btn" type="button" data-mvfile>⬇ ${T('DOWNLOAD FILE', 'نزّل الملف')}</button><button class="key" type="button" data-mvcopy>${T('COPY AS TEXT', 'انسخه كنص')}</button></div>
+      <p class="mv-msg" aria-live="polite"></p></details>`
+    : `<details class="ad-box px-move"><summary>📥 ${T('Bring changes from the test copy', 'هات التعديلات من نسخة التجربة')}</summary>
+      <p class="hint">${T('Pick the file you downloaded from the test admin, or paste the copied text. It replaces the current product changes and promo codes here.', 'اختار الملف اللي نزلته من أدمن التجربة، أو الزق النص اللي نسخته. هيستبدل تعديلات المنتجات وأكواد الخصم الحالية هنا.')}</p>
+      <label>${T('FILE', 'الملف')}<input type="file" accept=".json,application/json,text/plain" data-mvin></label>
+      <label>${T('OR PASTE THE TEXT', 'أو الزق النص')}<textarea rows="3" data-mvtext placeholder='{"app":"3divory",...}'></textarea></label>
+      <div class="px-btns"><button class="btn" type="button" data-mvgo>${T('APPLY TO THE REAL SITE', 'طبّقها على الموقع الأصلي')}</button></div>
+      <p class="mv-msg" aria-live="polite"></p></details>`;
+  const mvSay = m => { const p = document.querySelector('.mv-msg'); if (p) p.textContent = m };
+  async function bringIn(btn) {
+    const box = btn.closest('.px-move'), file = box.querySelector('[data-mvin]').files[0];
+    let d; try { d = JSON.parse(file ? await file.text() : box.querySelector('[data-mvtext]').value) } catch (e) { d = null }
+    if (!d || d.app !== '3divory' || !d.catalog) return mvSay(T('This is not a 3DIVORY changes file.', 'ده مش ملف تعديلات 3DIVORY.'));
+    const c = TDXCat.clean(d.catalog), nNew = c.added.length, nEd = Object.keys(c.over).length, nCodes = Array.isArray(d.codes) ? d.codes.length : 0;
+    if (!confirm(T(`Apply to the real site: ${nEd} edited, ${nNew} new figures, ${nCodes} promo codes? This replaces the current changes.`, `تطبّق على الموقع الأصلي: ${nEd} منتج متعدل، ${nNew} منتج جديد، ${nCodes} كود خصم؟ ده هيستبدل التعديلات الحالية.`))) return;
+    btn.disabled = true;
+    try {
+      const pics = [...c.added, ...Object.values(c.over)].filter(x => x && typeof x.img === 'string' && x.img.startsWith('data:'));
+      let i = 0;
+      for (const x of pics) { mvSay(T(`Uploading photos ${++i}/${pics.length}...`, `بيرفع الصور ${i}/${pics.length}...`)); x.img = (await src.img(x.img)).url; if (!x.img) throw new Error('img') }
+      mvSay(T('Saving...', 'بيتحفظ...'));
+      cat = TDXCat.clean((await src.saveCatalog(c)).catalog);
+      if (Array.isArray(d.codes)) codes = (await src.saveCodes(d.codes)).codes;
+      draw(); mvSay(T('Done ✓ The real site shows the changes in a few seconds.', 'تم ✓ الموقع الأصلي هيعرض التعديلات خلال ثواني.'));
+    } catch (e) { btn.disabled = false; mvSay(T('Could not finish. Check the connection and try again.', 'معرفش يكمل. اتأكد من النت وجرب تاني.')) }
   }
 
   // ---------- PROMO CODES tab: the owner adds, changes, pauses and deletes discount codes ----------
@@ -195,6 +227,9 @@ window.TDXAdminX = ctx => {
     if (q('[data-xl]')) { xlOpen = !xlOpen; draw(); return true }
     if ((b = q('[data-xlp]'))) { xlPer = b.dataset.xlp; draw(); return true }
     if ((b = q('[data-xlgo]'))) { excel(b); return true }
+    if (q('[data-mvfile]')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()], { type: 'application/json' })); a.download = '3divory-changes-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); mvSay(T('Downloaded ✓', 'اتنزل ✓')); return true }
+    if (q('[data-mvcopy]')) { navigator.clipboard.writeText(pack()).then(() => mvSay(T('Copied ✓ Paste it in the real admin.', 'اتنسخ ✓ الزقه في الأدمن الأصلي.')), () => mvSay(T('Copy did not work, use DOWNLOAD FILE.', 'النسخ منفعش، استخدم نزّل الملف.'))); return true }
+    if ((b = q('[data-mvgo]'))) { bringIn(b); return true }
     return false;
   }
   async function change(e) {
@@ -244,7 +279,7 @@ window.TDXAdminX = ctx => {
     }
     return false;
   }
-  const SEL = '[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo]';
+  const SEL = '[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
   const owns = e => !!e.target.closest(SEL);
   const refresh = () => { inbox = null; cat = null };
   return { productsTab, codesTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
