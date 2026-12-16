@@ -179,7 +179,7 @@
   const fromPol = (key, lang, wa2 = false) => { const b = brief(key, lang); return b ? lines(b) + acts(wa2 && waBtn(lang)) : askTeam(lang) };
   const askTeam = lang => lines(L('دي محتاجة حد من فريقنا يراجعها مع حضرتك. ياريت تكلمنا على واتساب 👍', 'This needs someone from our team to look into it with you. Please message us on WhatsApp 👍', lang)) + acts(waBtn(lang));
   const CAIRO = /cairo|giza|قاهره|جيزه|اكتوبر|october|التجمع|مدينه نصر|المعادي|الهرم|فيصل|حلوان|شبرا/;
-  const shopBtn = lang => btn('shop.html', L('شوف المنتجات', 'See the figures', lang), 'ghost');
+  const shopBtn = lang => btn('shop.html', L('تصفح المنتجات', 'Browse the figures', lang), 'ghost');
   const waLine = (lang, lead) => ph(esc(lead)) + `<p class="ch-num">${num(C.phone || '+' + String(C.whatsapp || ''))}</p>`;
   const build = {
     delivery: lang => { const b = brief('shipping', lang).split(/(?<=[.!])\s/)[0]; return b ? p(b) : askTeam(lang) },
@@ -289,7 +289,7 @@
     for (const g of tags) {
       if (g === 'wa') acts.push(waBtn(lang));
       else if (g === 'form') acts.push(btn('contact.html?about=problem#msgForm', L('ابعت طلبك من هنا', 'Send a request', lang), 'ghost'));
-      else if (g === 'shop') acts.push(btn('shop.html', L('شوف كل المنتجات', 'See all figures', lang), 'ghost'));
+      else if (g === 'shop') acts.push(btn('shop.html', L('تصفح كل المنتجات', 'Browse all figures', lang), 'ghost'));
       else if (g === 'policies') acts.push(more(lang));
       else if (g === 'fees') extra.push(build.fees(lang));
       else if (g === 'contact') extra.push(build.contact(lang));
