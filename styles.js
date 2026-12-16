@@ -96,7 +96,8 @@ window.TDX=(()=>{
   const CATS=[['heroes','HEROES'],['cartoons','CARTOONS'],['game','GAME CHARACTERS'],['anime','ANIME'],['decor','DECOR & MORE']];
   // the site's data: the admin's saved copy in this browser, otherwise the file data.js;
   // then the owner's product changes from the orders page (catalog.js) on top, unless raw is asked for (the site editor)
-  const load=raw=>{let d=null;try{const s=localStorage.getItem('3divory-data');if(s)d=JSON.parse(s)}catch(e){}d=d||JSON.parse(JSON.stringify(window.SITE_DEFAULT));
+  // changes saved in this browser by admin.html count only while they match the current data.js version (an update replaces them)
+  const load=raw=>{let d=null;try{const s=localStorage.getItem('3divory-data');if(s)d=JSON.parse(s);if(d&&d.version!==window.SITE_DEFAULT.version)d=null}catch(e){}d=d||JSON.parse(JSON.stringify(window.SITE_DEFAULT));
     return !raw&&window.TDXCat?TDXCat.apply(d,TDXCat.current()):d};
   return {safeUrl,digits,G,STYLES,style,glyph,anim,themeVars,esc,egp,L,LANG,card,CATS,load,off,rank,priceHtml};
 })();

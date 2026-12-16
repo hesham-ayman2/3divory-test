@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 1,
+ "version": 2,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
