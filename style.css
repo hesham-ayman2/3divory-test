@@ -44,7 +44,7 @@ nav{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:spac
 .rope{width:clamp(30px,5vw,80px);height:4px;background:#fff;position:relative}
 .rope::after{content:"";position:absolute;right:0;top:4px;width:12px;height:12px;background:#ff8a1f;box-shadow:-9px 7px 0 #ff8a1f}
 .ufo svg{width:clamp(120px,12vw,220px);height:auto;display:block}
-@keyframes fly{from{left:0;transform:translateX(-100%)}to{left:100%;transform:translateX(0)}}
+@keyframes fly{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 @keyframes bob{50%{translate:0 -8px}}
 
 /* home title screen */
@@ -194,7 +194,7 @@ body.cart-open .drawer{transform:none}
 .ship svg,.alien svg{display:block;width:100%;height:auto}
 .alien{position:absolute;width:clamp(40px,4vw,58px);transform:translateX(-50%);animation:sway 1.6s ease-in-out infinite alternate}
 .alien.boom{animation:none}
-@keyframes sway{from{margin-left:-14px}to{margin-left:14px}}
+@keyframes sway{from{translate:-14px 0}to{translate:14px 0}}
 .laser{position:absolute;bottom:80px;width:4px;height:24px;background:#fff;box-shadow:0 0 0 2px var(--c),0 0 12px var(--c);transform:translateX(-50%);transition:bottom .25s linear;z-index:1}
 .arena{position:relative;z-index:2;height:clamp(250px,24vw,300px);overflow:hidden}
 .hpbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(760px,92vw);font-size:10px}
@@ -1015,7 +1015,7 @@ html[lang=ar] .pol .pol-b ul li::marker{content:"■  "}
 .badge.off{left:auto;right:12px;background:var(--p)!important;color:#fff!important;border:2px solid #fff!important;box-shadow:3px 3px 0 var(--bg)!important;animation:offpop 1.6s steps(2) infinite}
 .badge.new{animation:newglow 1.2s steps(2) infinite}
 @keyframes offpop{50%{transform:rotate(-6deg) scale(1.08)}}
-@keyframes newglow{50%{filter:brightness(1.35)}}
+@keyframes newglow{50%{opacity:.72}}
 .pd-pr{display:inline-flex;align-items:baseline;gap:14px;flex-wrap:wrap}.pd-pr .was{font-size:.6em}
 .pd-off{display:inline-block;margin-inline-start:14px;padding:6px 8px;font-size:11px;vertical-align:middle;color:#fff;background:var(--p);border:2px solid #fff;box-shadow:3px 3px 0 var(--bg)}
 
@@ -1204,3 +1204,7 @@ html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .
 .k-fire i{--n:a-rise;top:auto;bottom:4%;width:calc(var(--s)*.18px);height:calc(var(--s)*.18px);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c),0 0 12px #ff3b1a}
 .k-fire.x-heat .xl{height:45%;background:linear-gradient(transparent,rgba(120,15,5,.35) 55%,rgba(60,5,0,.65))}
 .card:is(:hover,:focus-within,.on) .art:has(~ .k-fire){filter:saturate(1.2) contrast(1.06)}
+
+/* ---------- smoothness: nothing animates where nobody can see it ---------- */
+.ad-slide:not(.cur) *,.zz,.zz *{animation-play-state:paused!important}
+.fx,.sky,.arena,.adbar .ad-track{contain:layout paint}

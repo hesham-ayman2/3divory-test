@@ -213,6 +213,10 @@
     });
   }
 
+  // smoothness: the moving background, the home game and the promo strip pause while they are off screen
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('zz',!e.isIntersecting)),{rootMargin:'80px'});
+    setTimeout(()=>document.querySelectorAll('.sky,.arena,.adbar,.ufo').forEach(el=>io.observe(el)),0)}
+
   // cart, kept in this browser
   let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
   for(const k in cart) if(!byId[k]||byId[k].hidden||byId[k].soldOut) delete cart[k];   // gone, hidden or sold out since it was added

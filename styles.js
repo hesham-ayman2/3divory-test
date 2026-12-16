@@ -88,7 +88,7 @@ window.TDX=(()=>{
   const priceHtml=(p,cls='price')=>`<span class="${cls}${off(p)?' on-sale':''}">${off(p)?`<s class="was">${egp(p.was)}</s>`:''}<span class="now">${egp(p.price)}</span></span>`;
   // one product card (shop grid, related items, admin preview)
   const card=(p,opt={})=>{const st=style(p.style);const link=opt.link!==false?`product.html?id=${encodeURIComponent(p.id)}`:'';
-    const pic=`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge${p.badge==='NEW'?' new':''}">${esc(p.badge)}</span>`:''}${!p.soldOut&&off(p)?`<span class="badge off">-${off(p)}%</span>`:''}${anim(st,p.id)}`;
+    const pic=`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge${p.badge==='NEW'?' new':''}">${esc(p.badge)}</span>`:''}${!p.soldOut&&off(p)?`<span class="badge off">-${off(p)}%</span>`:''}${st.fx?`<div class="anim" data-fx="${esc(st.id)}|${esc(p.id)}" aria-hidden="true"></div>`:''}`;
     return `<article class="card themed${p.soldOut?' is-sold':''}" style="${themeVars(st.t)}">
     ${link?`<a class="pic stage" href="${link}" aria-label="${esc(p.name)}">${pic}</a>`:`<div class="pic stage">${pic}</div>`}
     <div class="info"><h3>${link?`<a href="${link}">${esc(p.name)}</a>`:esc(p.name)}</h3>${p.meta?`<span class="meta">${esc(p.meta)}</span>`:''}
@@ -124,7 +124,7 @@ window.TDXFire=(()=>{
       let st=live.get(cv);const on=active(cv);
       if(!st){if(!on)return;st={p:[],t:t};live.set(cv,st)}
       fit(cv,st);const dt=Math.min(.05,(t-st.t)/1000||.016);st.t=t;const {w,h,d}=st,g=cv.getContext('2d');
-      if(on&&st.p.length<160){const n=Math.max(1,Math.round(w/5*dt*60/10));for(let i=0;i<n;i++){
+      if(on&&st.p.length<120){const n=Math.max(1,Math.round(w/5*dt*60/10));for(let i=0;i<n;i++){
         const x=w*(.02+Math.random()*.96),base=.11+.05*Math.sin(x/w*9+t/300);   // a wavy fire front
         st.p.push({x,y:h*(1.02+Math.random()*.04),vx:(Math.random()-.5)*14*d,vy:-(70+Math.random()*90)*d*(h/d/420+.4),life:0,max:.6+Math.random()*.75,s:w*(base+Math.random()*.07),seed:Math.random()*6.3})}}
       g.clearRect(0,0,w,h);
@@ -145,5 +145,12 @@ window.TDXFire=(()=>{
   ['pointerover','focusin','click','touchstart'].forEach(e=>document.addEventListener(e,()=>setTimeout(kick,0),{passive:true}));
   new MutationObserver(()=>kick()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
   return {kick};
+})();
+
+// cards build their hover animation the first time they are hovered, focused or touched (keeps the shop page light)
+(()=>{if(typeof document==='undefined')return;
+  const fill=e=>{const c=e.target.closest&&e.target.closest('.card,.stile');if(!c)return;const a=c.querySelector('.anim[data-fx]');if(!a)return;
+    const [sid,pid]=a.dataset.fx.split('|');a.outerHTML=TDX.anim(TDX.style(sid),pid);if(window.TDXFire)TDXFire.kick()};
+  ['pointerover','focusin','touchstart'].forEach(t=>document.addEventListener(t,fill,{passive:true,capture:true}));
 })();
 
