@@ -168,7 +168,7 @@
       root.innerHTML=`<div class="ok-box">
         <ol class="stages" aria-hidden="true"><li class="on"><i>1</i><span>${T('DELIVERY','التوصيل')}</span></li><li class="on"><i>2</i><span>${T('PAYMENT','الدفع')}</span></li><li class="on"><i>3</i><span>${T('DONE','تم')}</span></li></ol>
         <p class="stage-clear x3d">${T('ORDER CONFIRMED!','تم تأكيد طلبك!')}</p>
-        <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا لطلبك')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 1 to 3 days, and you pay the courier when it arrives.','التوصيل خلال 1 إلى 3 أيام، والدفع للمندوب عند الاستلام.')}</p>
+        <p class="ok-thanks">${T('Thank you for ordering with us','شكرًا لطلبك')}, <b>${esc(o.name)}</b>! 🎉<br>${T('Your order is confirmed. Delivery usually takes 4 to 9 days, and you pay the courier when it arrives.','التوصيل خلال 4 إلى 9 أيام، والدفع للمندوب عند الاستلام.')}</p>
         <div class="ok-no"><small>${T('ORDER NUMBER','رقم الطلب')}</small><b>#${esc(o.no)}</b><small>${T('Keep this number to ask about your order.','احتفظ بهذا الرقم لمتابعة طلبك.')}</small></div>
         ${o.email?`<p class="hint">${T('A confirmation email is on its way to','أرسلنا رسالة تأكيد إلى')} <b>${esc(o.email)}</b>.</p>`:''}
         <div class="ok-grid">

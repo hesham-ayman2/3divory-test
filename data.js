@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 7,
+ "version": 8,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
@@ -22,8 +22,8 @@ window.SITE_DEFAULT={
  },
  "chat": {
   "delivery": {
-   "en": "Delivery usually takes 1 to 3 days after we confirm your order.",
-   "ar": "التوصيل غالبًا بياخد من يوم لـ 3 أيام بعد ما نأكد طلبك."
+   "en": "Delivery usually takes 4 to 9 days after we confirm your order.",
+   "ar": "التوصيل غالبًا بياخد من 4 لـ 9 أيام بعد ما نأكد طلبك."
   },
   "fees": {
    "en": "Shipping costs",
@@ -90,8 +90,8 @@ window.SITE_DEFAULT={
     "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."
    },
    "shipped": {
-    "en": "Your order has been shipped 🚚 It should reach you within 1 to 3 days.",
-    "ar": "طلبك اتشحن 🚚 وهيوصلك خلال يوم لـ 3 أيام."
+    "en": "Your order has been shipped 🚚 It should reach you within 4 to 9 days.",
+    "ar": "طلبك اتشحن 🚚 وهيوصلك خلال 4 لـ 9 أيام."
    },
    "delivered": {
     "en": "Your order has been delivered 🎉 Enjoy your new figure!",
@@ -493,8 +493,8 @@ window.SITE_DEFAULT={
     "group_ar": "الشحن والدفع والخصوصية",
     "items": [
      {
-      "en": "Delivery usually takes 1 to 3 days after your order is confirmed.",
-      "ar": "يستغرق التوصيل عادةً من يوم إلى 3 أيام بعد تأكيد الطلب.",
+      "en": "Delivery usually takes 4 to 9 days after your order is confirmed.",
+      "ar": "يستغرق التوصيل عادةً من 4 إلى 9 أيام بعد تأكيد الطلب.",
       "li": true
      },
      {
@@ -505,8 +505,8 @@ window.SITE_DEFAULT={
     ],
     "key": "shipping",
     "chat": {
-     "en": "Delivery takes 1 to 3 days after your order is confirmed. Shipping is EGP {cairo} to all governorates.",
-     "ar": "التوصيل بياخد من يوم لـ 3 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م لكل المحافظات."
+     "en": "Delivery takes 4 to 9 days after your order is confirmed. Shipping is EGP {cairo} to all governorates.",
+     "ar": "التوصيل بياخد من 4 لـ 9 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م لكل المحافظات."
     }
    },
    {
