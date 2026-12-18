@@ -4,6 +4,7 @@
 window.TDXCat = (() => {
   const TEST_KEY = '3divory-catalog-test';
   const EDIT = ['name', 'price', 'was', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
+  const SPEC = ['series', 'height', 'width', 'depth', 'weight', 'material', 'material_ar'];   // the figure's details; may be emptied
   const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) } });
   function apply(site, cat) {
     cat = clean(cat);
@@ -12,6 +13,7 @@ window.TDXCat = (() => {
     site.products = list.map(p => {
       const o = cat.over[p.id]; if (!o) return p;
       const q = { ...p }; for (const k of EDIT) if (o[k] !== undefined && o[k] !== '') q[k] = o[k];
+      for (const k of SPEC) if (typeof o[k] === 'string') q[k] = o[k];
       if (o.img) { q.thumb = o.img; delete q.cut }   // a new photo: the old cut-out no longer matches
       if (o.price !== undefined) q.price = Number(o.price) || 0;
       if (o.was !== undefined) q.was = Number(o.was) || 0;
@@ -28,5 +30,5 @@ window.TDXCat = (() => {
   // The first choice follows the figure's price, so a price change from the admin page still works.
   const opts = products => (products || []).flatMap(p => (p.opts || []).map((o, i) => ({ ...p, id: p.id + '~' + o.k, optOf: p.id, optK: o.k, optName: o.en, optName_ar: o.ar,
     name: p.name + ' (' + o.en + ')', price: i === 0 ? Number(p.price) || 0 : Number(o.price) || 0, opts: undefined })));
-  return { apply, clean, current, isTest, testGet, testSet, opts, EDIT };
+  return { apply, clean, current, isTest, testGet, testSet, opts, EDIT, SPEC };
 })();

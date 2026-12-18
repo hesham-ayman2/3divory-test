@@ -60,7 +60,7 @@
       'To ask us to delete your details, contact us at [email or phone].':'لو عايز نمسح بياناتك، كلمنا على [الإيميل أو التليفون].',
       'LAST UPDATED: [DD / MM / 2026]':'آخر تحديث: [DD / MM / 2026]',
       // product page
-      'HEIGHT':'الطول','WIDTH':'العرض','DEPTH':'العمق','MATERIAL':'الخامة','CATEGORY':'القسم',"YOU MAY ALSO LIKE":'قد يعجبك أيضًا',
+      'HEIGHT':'الطول','WIDTH':'العرض','DEPTH':'العمق','MATERIAL':'الخامة','WEIGHT':'الوزن','CATEGORY':'القسم',"YOU MAY ALSO LIKE":'قد يعجبك أيضًا',
       "FIGURE NOT FOUND":'المنتج غير موجود','This figure is not in the shop.':'المنتج ده مش موجود في المتجر.',
       "BACK TO SHOP":'ارجع للمتجر','GAME OVER: 404':'جيم أوفر: 404',"This page does not exist. Press start to go back to the shop.":'الصفحة دي مش موجودة.',"NO FIGURES HERE YET":'لا توجد منتجات هنا حاليًا','SALE':'خصم',"LIMITED":'كمية محدودة',
       // checkout
@@ -120,6 +120,7 @@
       [/^EGP ([\d,]+) \+ \?$/,'$1 ج.م + ؟'],
       [/^\+(\d+) (.+) IN YOUR CART$/,'+$1 $2 في العربة'],
       [/^([\d.,]+) CM$/,'$1 سم'],
+      [/^([\d.,]+) G$/,'$1 جم'],
       [/^MAKE YOUR OWN · (.+)$/,m=>'تصميمك الخاص · '+(T[m.slice(16)]||m.slice(16))],
       [/^ORDER (3DV-[\d-]+)$/,'طلب رقم $1'],
       [/^Free shipping on orders over (.+)\.$/,'الشحن مجاني للطلبات فوق $1.'],

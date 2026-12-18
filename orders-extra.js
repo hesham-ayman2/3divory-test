@@ -64,6 +64,12 @@ window.TDXAdminX = ctx => {
       <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>${T('BADGE', 'العلامة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'مفيش')}</option>`).join('')}</select></label>
       <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
+      <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
+      <label>${T('MATERIAL', 'الخامة')}<input name="material" value="${esc(p.material || '')}" maxlength="40" placeholder="PLA"></label>
+      <label>${T('HEIGHT (CM)', 'الطول (سم)')}<input name="height" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.height || '')}"></label>
+      <label>${T('WIDTH (CM)', 'العرض (سم)')}<input name="width" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.width || '')}"></label>
+      <label>${T('DEPTH (CM)', 'العمق (سم)')}<input name="depth" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.depth || '')}"></label>
+      <label>${T('WEIGHT (GRAMS)', 'الوزن (جرام)')}<input name="weight" type="number" inputmode="decimal" min="0" step="1" value="${esc(p.weight || '')}"></label>
       <label class="full">${T('DESCRIPTION', 'الوصف')}<textarea name="desc" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
       <label class="full">${T('PHOTO', 'الصورة')}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'اخفيه من المتجر')}</label>`}
@@ -259,6 +265,9 @@ window.TDXAdminX = ctx => {
     if (f.matches('[data-pform]')) {
       e.preventDefault(); const id = f.dataset.pform, isNew = !id, btn = f.querySelector('button[type=submit]');
       const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), was: Math.max(0, Math.round(+f.was.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
+      const num = x => { const n = parseFloat(x); return n > 0 ? String(Math.round(n * 10) / 10) : '' };
+      Object.assign(v, { series: f.series.value.trim().toUpperCase(), height: num(f.height.value), width: num(f.width.value), depth: num(f.depth.value), weight: num(f.weight.value) });
+      { const m = f.material.value.trim(), old = (products().find(p => p.id === id) || {}).material || ''; v.material = m; if (m !== old || isNew) v.material_ar = m }
       if (!v.name) return true;
       btn.disabled = true; btn.textContent = T('Saving...', 'بيتحفظ...');
       try {

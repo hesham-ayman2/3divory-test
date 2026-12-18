@@ -146,6 +146,7 @@
             <div><dt>HEIGHT</dt><dd>${dim(p.height)}</dd></div>
             <div><dt>WIDTH</dt><dd>${dim(p.width)}</dd></div>
             <div><dt>DEPTH</dt><dd>${dim(p.depth)}</dd></div>
+            ${p.weight?`<div><dt>WEIGHT</dt><dd>${esc(p.weight)} G</dd></div>`:''}
             <div><dt>MATERIAL</dt><dd>${esc(L(p,'material'))||'—'}</dd></div>
             <div><dt>CATEGORY</dt><dd>${esc(catName)}</dd></div>
           </dl>
