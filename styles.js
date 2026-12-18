@@ -71,7 +71,7 @@ window.TDX=(()=>{
       h+=`<i style="${v}">${f.gl?glyph(f.gl,c):''}</i>`}
     // fire (Goku): a real particle fire drawn on a canvas by TDXFire below
     const fire=f.k==='fire'?'<canvas class="firec"></canvas>':'';
-    return `<div class="anim k-${f.k}${f.x?' x-'+f.x:''}" aria-hidden="true">${f.x?'<b class="xl"></b>':''}${fire}${h}${f.t?`<em class="say">${f.t}</em>`:''}</div>`};
+    return `<div class="anim k-${f.k}${f.x?' x-'+f.x:''}" aria-hidden="true">${f.x?'<b class="xl"></b>':''}${fire}${h}</div>`};
   const themeVars=t=>`--b1:${t.bg};--b2:${t.fg};--bd:${t.bd};--s1:${t.s1};--s2:${t.s2}`;
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // only allow normal web, mail, phone and WhatsApp links (blocks javascript: links)
