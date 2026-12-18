@@ -166,7 +166,7 @@
   const POL = (SITE.policies && SITE.policies.sections) || [];
   const K = SITE.checkout || {};
   const fill = s => String(s || '').replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
-  const brief = (key, lang) => { const s = POL.find(x => x.key === key); return s && s.chat ? fill(T(s.chat, lang)) : '' };
+  const brief = (key, lang) => { const s = POL.find(x => x.key === key); return s ? fill(TDXCat.polBrief(s, lang)) : '' };
   const acts = (...b) => { b = b.filter(Boolean); return b.length ? `<div class="ch-acts">${b.join('')}</div>` : '' };
   const num = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
   const lines = s => String(s).split(/(?<=[.!؟?])\s+(?=[A-Z\u0600-\u06FF])/).filter(Boolean).map(p).join('');   // one sentence per line: easy to read

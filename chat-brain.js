@@ -13,7 +13,7 @@
     const fill = s => String(s || '').replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
     const pol = [];
     ((SITE.policies && SITE.policies.sections) || []).forEach(sec => {
-      if (sec.chat && sec.chat.en) pol.push('SUMMARY (' + sec.title + '): ' + fill(sec.chat.en));
+      if (globalThis.TDXCat ? globalThis.TDXCat.polFresh(sec) && sec.chat.en : sec.chat && sec.chat.en) pol.push('SUMMARY (' + sec.title + '): ' + fill(sec.chat.en));
       sec.items.filter(i => has(i.en)).forEach(i => pol.push('POLICY (' + sec.title + '): ' + i.en));
     });
     out.push(...(pol.length ? pol : ['POLICY: (no written policies yet)']));

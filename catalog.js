@@ -32,5 +32,16 @@ window.TDXCat = (() => {
   // The first choice follows the figure's price, so a price change from the admin page still works.
   const opts = products => (products || []).flatMap(p => (p.opts || []).map((o, i) => ({ ...p, id: p.id + '~' + o.k, optOf: p.id, optK: o.k, optName: o.en, optName_ar: o.ar,
     name: p.name + ' (' + o.en + ')', price: i === 0 ? Number(p.price) || 0 : Number(o.price) || 0, opts: undefined })));
-  return { apply, clean, current, isTest, testGet, testSet, opts, EDIT, SPEC };
+  // the chat's short answer for a policies section. A summary made automatically is used only while the section's
+  // text is the one it was made from (polHash); otherwise the chat answers with the section's own lines.
+  const polHash = s => { const t = JSON.stringify(((s && s.items) || []).map(i => [i.en || '', i.ar || ''])); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) };
+  const polFresh = s => { const c = s && s.chat; return !!(c && (c.en || c.ar) && (!c.auto || c.h === polHash(s))) };
+  const polBrief = (s, lang) => {
+    if (!s) return '';
+    if (polFresh(s)) return (lang === 'ar' ? s.chat.ar || s.chat.en : s.chat.en || s.chat.ar) || '';
+    let out = '';
+    for (const l of (s.items || []).map(i => (lang === 'ar' ? i.ar || i.en : i.en || i.ar) || '').filter(Boolean)) { if (out && (out + ' ' + l).length > 420) break; out += (out ? ' ' : '') + l }
+    return out;
+  };
+  return { apply, clean, current, isTest, testGet, testSet, opts, EDIT, SPEC, polHash, polFresh, polBrief };
 })();

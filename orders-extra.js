@@ -104,6 +104,8 @@ window.TDXAdminX = ctx => {
   const ta = (path, v, rows, dir) => `<textarea data-pf="${path}" rows="${rows}" dir="${dir}">${esc(v || '')}</textarea>`;
   const pin = (path, v, dir) => `<input data-pf="${path}" dir="${dir}" value="${esc(v || '')}">`;
   const plBtns = del => `<div class="full px-btns"><button class="btn" type="button" data-plsave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-plcancel>${T('CANCEL', 'إلغاء')}</button>${del ? `<button class="key danger" type="button" data-pldelsec>${T('DELETE SECTION', 'حذف القسم')}</button>` : ''}</div>`;
+  const plSay = (s, lang) => { const C = (window.SITE_DEFAULT && window.SITE_DEFAULT.checkout) || {}, ph = ((window.SITE_DEFAULT && window.SITE_DEFAULT.contact) || {}).phone || '';
+    return TDXCat.polBrief(s, lang).replace(/\{phone\}/g, ph).replace(/\{cairo\}/g, C.shipCairo ?? '').replace(/\{other\}/g, C.shipOther ?? '') };
   function plForm() {
     const d = pd;
     if (pe === 'head') return `<div class="px-form pl-form">
@@ -125,9 +127,9 @@ window.TDXAdminX = ctx => {
           <button class="key sm" type="button" data-plup="${i}" aria-label="${T('Move up', 'تحريك لأعلى')}"${i ? '' : ' disabled'}>↑</button><button class="key sm" type="button" data-pldn="${i}" aria-label="${T('Move down', 'تحريك لأسفل')}"${i < d.items.length - 1 ? '' : ' disabled'}>↓</button><button class="key sm danger" type="button" data-pldel="${i}" aria-label="${T('Delete line', 'حذف السطر')}">✕</button></div>
           ${ta(`items.${i}.ar`, it.ar, 2, 'rtl')}${ta(`items.${i}.en`, it.en, 2, 'ltr')}</div>`).join('')}
         <button class="key" type="button" data-pladd>+ ${T('ADD LINE', 'إضافة سطر')}</button></div>
-      <div class="full pl-chat"><b>💬 ${T('Chat answer for this section', 'رد المساعد الآلي على هذا القسم')}</b>
-        <p class="hint">${T('A short summary the help chat gives customers. Update it when you change the policy. {phone} = WhatsApp number, {cairo} = shipping fee.', 'ملخص قصير يرد به المساعد الآلي على العملاء. حدّثه عند تغيير السياسة. {phone} = رقم واتساب، {cairo} = رسوم الشحن.')}</p>
-        ${ta('chat.ar', (d.chat || {}).ar, 3, 'rtl')}${ta('chat.en', (d.chat || {}).en, 3, 'ltr')}</div>
+      ${pe === 'new' ? '' : `<div class="full pl-chat"><b>💬 ${T('What the help chat answers now', 'رد المساعد الآلي الحالي')}</b>
+        <p class="hint">${T('Updated automatically from the text above each time you save.', 'يتحدّث تلقائيًا من النص أعلاه عند كل حفظ.')}</p>
+        <p class="pl-say" dir="rtl">${esc(plSay(pols().sections[pe], 'ar'))}</p><p class="pl-say" dir="ltr">${esc(plSay(pols().sections[pe], 'en'))}</p></div>`}
       ${plBtns(pe !== 'new')}</div>`;
   }
   function polBox() {
@@ -168,6 +170,7 @@ window.TDXAdminX = ctx => {
         const s = { ...pd, title: (pd.title || '').trim(), title_ar: (pd.title_ar || '').trim(), items: pd.items.map(i => ({ ...i, en: (i.en || '').trim(), ar: (i.ar || '').trim() })).filter(i => i.en || i.ar) };
         for (const k of ['group', 'group_ar', 'intro', 'intro_ar']) { s[k] = (s[k] || '').trim(); if (!s[k]) delete s[k] }
         if (!s.title && !s.title_ar) return alert(T('Write the section title.', 'اكتب عنوان القسم.')), true;
+        if (pe === 'new' || TDXCat.polHash(s) !== TDXCat.polHash(P.sections[pe])) s.chat = { en: '', ar: '', auto: true, h: '' };
         if (pe === 'new') P.sections.push(s); else P.sections[pe] = s;
       }
       cat.pol = P; pe = null; pd = null; await saveCat(); draw(); return true;

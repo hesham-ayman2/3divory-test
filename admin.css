@@ -252,3 +252,4 @@ code{padding:2px 6px;background:#f0eefc;color:var(--accent);border-radius:6px;fo
 .pl-lh select{flex:1;min-width:120px;min-height:36px}
 .pl-lh .key{min-width:36px;min-height:36px;padding:0 8px}
 .pl-chat{padding:10px;border-radius:10px;background:rgba(123,47,247,.07)}
+.pl-say{margin:0;padding:8px 10px;border-radius:8px;background:var(--card);font-size:14px;line-height:1.6;white-space:pre-wrap}
