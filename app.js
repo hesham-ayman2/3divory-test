@@ -143,7 +143,7 @@
             <button class="add" type="button" id="pdAdd" data-id="${esc(bid)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
             <button class="btn buy-now" type="button" data-buy="${esc(bid)}"><span>BUY IT NOW</span></button>
           </div>`}
-          ${desc?`<h2 class="pd-sub">DETAILS</h2><div class="pd-desc">${descHtml(desc)}</div>`:''}
+          ${desc?`<div class="pd-desc">${descHtml(desc)}</div>`:''}
         </div>
       </div>
       ${polTabs()}

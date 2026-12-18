@@ -73,9 +73,9 @@ window.TDXAdminX = ctx => {
       <label>${T('SHORT LINE (ENGLISH)', 'سطر قصير تحت الاسم (إنجليزي)')}<input name="meta" dir="ltr" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
       <label>${T('SHORT LINE (ARABIC)', 'سطر قصير تحت الاسم (عربي)')}<input name="meta_ar" dir="rtl" value="${esc(p.meta_ar || '')}" maxlength="80" placeholder="مارفل · على قاعدة"></label>
       <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
-      <p class="hint full">${T('The description appears under DETAILS on the figure page. Leave an empty line for a new paragraph, and start a line with - to make a bullet.', 'يظهر الوصف تحت «التفاصيل» في صفحة المنتج. اترك سطرًا فارغًا لبدء فقرة جديدة، وابدأ السطر بعلامة - ليظهر كنقطة.')}</p>
-      <label class="full">${T('DESCRIPTION (ENGLISH)', 'الوصف (إنجليزي)')}<textarea name="desc" dir="ltr" rows="5" maxlength="1200" placeholder="A detailed figure, printed and hand-painted.&#10;&#10;- Comes on a base&#10;- Ready to display">${esc(p.desc || '')}</textarea></label>
-      <label class="full">${T('DESCRIPTION (ARABIC)', 'الوصف (عربي)')}<textarea name="desc_ar" dir="rtl" rows="5" maxlength="1200" placeholder="مجسم مطبوع بدقة عالية وملوّن يدويًا.&#10;&#10;- يأتي على قاعدة&#10;- جاهز للعرض">${esc(p.desc_ar || '')}</textarea></label>
+      <p class="hint full">${T('Optional. Shown under the figure on its page. Leave an empty line for a new paragraph, and start a line with - to make a bullet.', 'اختياري، ويظهر أسفل المنتج في صفحته. اترك سطرًا فارغًا لبدء فقرة جديدة، وابدأ السطر بعلامة - ليظهر كنقطة.')}</p>
+      <label class="full">${T('DESCRIPTION (ENGLISH)', 'الوصف (إنجليزي)')}<textarea name="desc" dir="ltr" rows="5" maxlength="1200">${esc(p.desc || '')}</textarea></label>
+      <label class="full">${T('DESCRIPTION (ARABIC)', 'الوصف (عربي)')}<textarea name="desc_ar" dir="rtl" rows="5" maxlength="1200">${esc(p.desc_ar || '')}</textarea></label>
       <div class="full px-opts"><b>${T('Ways it is sold (optional)', 'خيارات المنتج (اختياري)')}</b>
         <p class="hint">${T('For example 2 busts / 1 bust. The first option uses the product price above; customers pick one on the product page.', 'مثال: تمثالين / تمثال واحد. الخيار الأول سعره هو سعر المنتج أعلاه، ويختار العميل من بينها في صفحة المنتج.')}</p>
         <div class="px-optrows">${(p.opts || []).map((o, i) => optRow(o, i)).join('')}</div>
