@@ -1208,3 +1208,4 @@ html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .
 /* ---------- smoothness: nothing animates where nobody can see it ---------- */
 .ad-slide:not(.cur) *,.zz,.zz *{animation-play-state:paused!important}
 .fx,.sky,.arena,.adbar .ad-track{contain:layout paint}
+.is-scrolling :is(.fx,.sky,.arena,.adbar,.strip) *{animation-play-state:paused!important}

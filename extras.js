@@ -95,7 +95,7 @@ window.TDXShop = (() => {
     });
     const drop = cf.querySelector('.drop'), inp = cf.querySelector('[name=photo]');
     inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return;
-      shrink(f).then(d => { photo = d; drop.innerHTML = `<img src="${d}" alt=""><small>TAP TO CHANGE THE PHOTO</small>` }).catch(() => { cf.querySelector('.ferr').textContent = 'That photo could not be opened. Try another one.' }) });
+      shrink(f).then(d => { photo = d; drop.innerHTML = `<img decoding="async" src="${d}" alt=""><small>TAP TO CHANGE THE PHOTO</small>` }).catch(() => { cf.querySelector('.ferr').textContent = 'That photo could not be opened. Try another one.' }) });
     cf.addEventListener('submit', e => {
       e.preventDefault(); const f = cf, err = f.querySelector('.ferr');
       if (f.website.value) return;

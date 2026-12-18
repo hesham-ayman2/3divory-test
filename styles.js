@@ -88,7 +88,7 @@ window.TDX=(()=>{
   const priceHtml=(p,cls='price')=>`<span class="${cls}${off(p)?' on-sale':''}">${off(p)?`<s class="was">${egp(p.was)}</s>`:''}<span class="now">${egp(p.price)}</span></span>`;
   // one product card (shop grid, related items, admin preview)
   const card=(p,opt={})=>{const st=style(p.style);const link=opt.link!==false?`product.html?id=${encodeURIComponent(p.id)}`:'';
-    const pic=`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge${p.badge==='NEW'?' new':''}">${esc(p.badge)}</span>`:''}${!p.soldOut&&off(p)?`<span class="badge off">-${off(p)}%</span>`:''}${st.fx?`<div class="anim" data-fx="${esc(st.id)}|${esc(p.id)}" aria-hidden="true"></div>`:''}`;
+    const pic=`<img decoding="async" class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure" loading="lazy">${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge${p.badge==='NEW'?' new':''}">${esc(p.badge)}</span>`:''}${!p.soldOut&&off(p)?`<span class="badge off">-${off(p)}%</span>`:''}${st.fx?`<div class="anim" data-fx="${esc(st.id)}|${esc(p.id)}" aria-hidden="true"></div>`:''}`;
     return `<article class="card themed${p.soldOut?' is-sold':''}" style="${themeVars(st.t)}">
     ${link?`<a class="pic stage" href="${link}" aria-label="${esc(p.name)}">${pic}</a>`:`<div class="pic stage">${pic}</div>`}
     <div class="info"><h3>${link?`<a href="${link}">${esc(p.name)}</a>`:esc(p.name)}</h3>${p.meta?`<span class="meta">${esc(p.meta)}</span>`:''}

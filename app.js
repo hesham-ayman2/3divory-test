@@ -60,7 +60,7 @@
     const box=document.createElement('section');box.className='adbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
     box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
       <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" draggable="false" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
-        <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
+        <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img decoding="async" class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
         <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</span></span></a>`).join('')}</div>
       ${promo.length>1?`<div class="ad-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
     const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
@@ -128,7 +128,7 @@
       const ops=(p.opts||[]).map(o=>byId[p.id+'~'+o.k]).filter(Boolean),sel=ops.find(v=>v.optK===opt0)||ops[0],bid=sel?sel.id:p.id;
       pv.innerHTML=`<p class="crumb"><a href="shop.html">SHOP</a> <span>/</span> <a href="shop.html#${esc(p.cat)}">${esc(catName)}</a> <span>/</span> ${esc(p.name)}</p>
       <div class="pd themed" style="${themeVars(st.t)}">
-        <div class="pd-stage"><div class="pd-pic card"><div class="pic stage">${`<img class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div></div>
+        <div class="pd-stage"><div class="pd-pic card"><div class="pic stage">${`<img decoding="async" class="art" src="${esc(p.img)}" alt="${esc(p.name)} 3D printed figure">`}${p.soldOut?`<span class="badge so">SOLD OUT</span>`:p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}${TDX.anim(st,p.id)}</div></div></div>
         <div class="pd-info">
           ${p.series?`<p class="pd-series">${esc(p.series)}</p>`:''}
           <h1 class="pd-name x3d">${esc(p.name)}</h1>
@@ -213,6 +213,8 @@
     });
   }
 
+  // smoothness: while the visitor scrolls, the background decorations hold still, so the scroll gets the whole phone
+  {let st=0;const H=document.documentElement;addEventListener('scroll',()=>{if(!st)H.classList.add('is-scrolling');clearTimeout(st);st=setTimeout(()=>{H.classList.remove('is-scrolling');st=0},160)},{passive:true})}
   // smoothness: the moving background, the home game and the promo strip pause while they are off screen
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('zz',!e.isIntersecting)),{rootMargin:'80px'});
     setTimeout(()=>document.querySelectorAll('.sky,.arena,.adbar,.ufo').forEach(el=>io.observe(el)),0)}
@@ -240,10 +242,10 @@
     const dn=$('dhN');if(dn)dn.textContent=n?n+(n===1?' ITEM':' ITEMS'):'';
     totalEl.textContent=money();
     checkout.disabled=!n;
-    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(it.optOf||k)}`,meta=(it.meta||'');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img src="${esc(it.thumb||it.img)}" alt=""></a>
+    list.innerHTML=n?ids.map(k=>{const it=byId[k],href=`product.html?id=${encodeURIComponent(it.optOf||k)}`,meta=(it.meta||'');return `<li class="ci"><a class="thumb" href="${href}" tabindex="-1" aria-hidden="true" style="${themeVars(style(it.style).t)}"><img decoding="async" src="${esc(it.thumb||it.img)}" alt=""></a>
       <div class="ci-b"><h4><a href="${href}">${esc(it.name)}</a></h4>${meta?`<small class="ci-m">${esc(meta)}</small>`:''}
       <div class="qty"><span class="stp"><button class="q" data-d="-1" data-id="${k}" aria-label="One less">-</button><span>${cart[k]}</span><button class="q" data-d="1" data-id="${k}" aria-label="One more">+</button></span><span class="price">${egp(it.price*cart[k])}</span></div></div></li>`}).join('')
-      +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img src="${m.photo}" alt="">`:'<b>?</b>'}</a>
+      +made.map(m=>`<li class="ci made"><a class="thumb made-th" href="custom.html" tabindex="-1" aria-hidden="true">${m.photo?`<img decoding="async" src="${m.photo}" alt="">`:'<b>?</b>'}</a>
       <div class="ci-b"><h4><a href="custom.html">${esc(m.character)}</a></h4><small class="made-tag">MAKE YOUR OWN</small><small class="made-sp">${esc(madeLabel(m))}</small><div class="qty"><button class="q made-rm" data-rm="${esc(m.cid)}" aria-label="Remove">X</button><span class="price">PRICE IN 24H</span></div></div></li>`).join('')
       +(made.length?'<li class="made-note">We will check if we can make your custom figure and send you the price on WhatsApp within 24 hours.</li>':'')
       :`<li class="empty"><span class="empty-ic">${cartIcon}</span><b>YOUR CART IS EMPTY (FOR NOW)</b><a class="key" href="shop.html">START SHOPPING</a></li>`;
@@ -257,7 +259,7 @@
     rows.sort((a,b)=>(b.k===last)-(a.k===last));
     const more=rows.length-3;
     mini.innerHTML=`<div class="mini-h"><b>${keep?'YOUR CART':'ADDED TO YOUR CART!'}</b><button class="mini-x" type="button" aria-label="Close">X</button></div>
-      <ul>${rows.slice(0,3).map(r=>`<li${r.k===last?' class="new"':''}>${r.img?`<img src="${esc(r.img)}" alt="">`:'<i>?</i>'}<span><b>${esc(r.name)}</b>${r.made?`<span class="stp sm"><button type="button" data-mrm="${esc(r.k)}" aria-label="Remove">X</button></span>`:`<span class="stp sm"><button type="button" data-mq="-1" data-k="${esc(r.k)}" aria-label="One less">-</button><span>${r.q}</span><button type="button" data-mq="1" data-k="${esc(r.k)}" aria-label="One more">+</button></span>`}</span><em>${esc(r.p)}</em></li>`).join('')}</ul>
+      <ul>${rows.slice(0,3).map(r=>`<li${r.k===last?' class="new"':''}>${r.img?`<img decoding="async" src="${esc(r.img)}" alt="">`:'<i>?</i>'}<span><b>${esc(r.name)}</b>${r.made?`<span class="stp sm"><button type="button" data-mrm="${esc(r.k)}" aria-label="Remove">X</button></span>`:`<span class="stp sm"><button type="button" data-mq="-1" data-k="${esc(r.k)}" aria-label="One less">-</button><span>${r.q}</span><button type="button" data-mq="1" data-k="${esc(r.k)}" aria-label="One more">+</button></span>`}</span><em>${esc(r.p)}</em></li>`).join('')}</ul>
       ${more>0?`<p class="mini-more">+${more} MORE</p>`:''}
       <div class="mini-t"><span>SUBTOTAL</span><b>${money()}</b></div>
       <div class="mini-b"><button class="key" type="button" data-mini-open>VIEW CART</button><a class="btn" href="checkout.html">CHECKOUT</a></div>`;
@@ -346,7 +348,9 @@
     // sprite, top %, width px, seconds to cross, direction (1 = to the right), start offset
     const fly=[['rocket',14,70,16,1,0],['saucer',30,64,24,-1,.4],['pad',52,56,30,1,.6],['heart',70,30,20,-1,.2],
       ['star',8,28,26,-1,.75],['planet',44,74,40,1,.15],['stick',82,34,28,1,.45],['jelly',62,44,22,-1,.85],['rocket',90,52,19,-1,.55]];
-    fx.innerHTML=fly.map(([k,y,w,t,d,o])=>{const r=spr[k];return `<div class="flyer${d<0?' left':''}" style="top:${y}%;--t:${t}s;animation-delay:${-o*t}s"><div class="wob" style="--w:${w}px;animation-duration:${1.4+o*2}s"><svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${px(r)}</svg></div></div>`}).join('')
+    // weaker phones (few cores, little memory, data saver) get a lighter sky
+    const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3||(navigator.connection&&navigator.connection.saveData);
+    fx.innerHTML=(weak?fly.filter((x,i)=>i%2===0):fly).map(([k,y,w,t,d,o])=>{const r=spr[k];return `<div class="flyer${d<0?' left':''}" style="top:${y}%;--t:${t}s;animation-delay:${-o*t}s"><div class="wob" style="--w:${w}px;animation-duration:${1.4+o*2}s"><svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${px(r)}</svg></div></div>`}).join('')
       +[[70,8,7,0],[40,4,9,3],[95,30,11,6]].map(([x,y,t,dl])=>`<span class="shoot" style="left:${x}%;top:${y}%;--t:${t}s;--dl:${dl}s"></span>`).join('');
     st.after(fx);
   });
