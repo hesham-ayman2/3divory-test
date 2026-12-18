@@ -18,6 +18,7 @@ window.TDXCat = (() => {
       const o = cat.over[p.id]; if (!o) return p;
       const q = { ...p }; for (const k of EDIT) if (o[k] !== undefined && o[k] !== '') q[k] = o[k];
       for (const k of SPEC) if (typeof o[k] === 'string') q[k] = o[k];
+      if (typeof o.badge === 'string') q.badge = o.badge;                                   // the badge may be removed (empty)
       if (o.img) { q.thumb = o.img; delete q.cut }   // a new photo: the old cut-out no longer matches
       if (o.price !== undefined) q.price = Number(o.price) || 0;
       if (o.was !== undefined) q.was = Number(o.was) || 0;

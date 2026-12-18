@@ -51,6 +51,8 @@ window.TDXAdminX = ctx => {
     img.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')) }; img.src = u });
   const CATS = typeof TDX !== 'undefined' ? TDX.CATS : [];
   const BADGES = ['', 'NEW', 'BEST SELLER', 'HOT', 'SALE', 'LIMITED', 'SET'];
+  const BADGE_AR = { '': 'بدون شارة', 'NEW': 'جديد', 'BEST SELLER': 'الأكثر مبيعًا', 'HOT': 'الأكثر طلبًا', 'SALE': 'خصم', 'LIMITED': 'كمية محدودة', 'SET': 'طقم' };
+  const badgeOpts = cur => BADGES.map(b => `<option value="${b}"${(cur || '') === b ? ' selected' : ''}>${T(b || 'NO BADGE', BADGE_AR[b])}</option>`).join('');
 
   let optRowHtml = null;                                  // one option row of the product form, for + ADD OPTION
   // ---------- PRODUCTS tab ----------
@@ -67,7 +69,7 @@ window.TDXAdminX = ctx => {
       <label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input name="price" type="number" inputmode="numeric" min="0" value="${esc(p.price ?? '')}" required></label>
       <label>${T('OLD PRICE (FOR A DISCOUNT)', 'السعر قبل الخصم')}<input name="was" type="number" inputmode="numeric" min="0" value="${esc(p.was || '')}" placeholder="${T('Empty = no discount', 'اتركه فارغًا إذا لم يكن هناك خصم')}"></label>
       <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label>${T('BADGE', 'الشارة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'بدون')}</option>`).join('')}</select></label>
+      <label>${T('BADGE', 'الشارة')}<select name="badge">${badgeOpts(p.badge)}</select></label>
       <label>${T('SHORT LINE (ENGLISH)', 'سطر قصير تحت الاسم (إنجليزي)')}<input name="meta" dir="ltr" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
       <label>${T('SHORT LINE (ARABIC)', 'سطر قصير تحت الاسم (عربي)')}<input name="meta_ar" dir="rtl" value="${esc(p.meta_ar || '')}" maxlength="80" placeholder="مارفل · على قاعدة"></label>
       <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
@@ -94,12 +96,13 @@ window.TDXAdminX = ctx => {
       ${coBox()}
       <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
-      ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
+      ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes', badge: 'NEW' }, true)}</div>` : ''}
       <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
         return `<li class="px-row${p.hidden ? ' is-hidden' : ''}">
         <div class="px-main"><img src="${esc(p.thumb || p.img)}" alt="" class="${p.soldOut ? 'sold' : ''}">
           <div class="px-mid"><b>${esc(p.name)}</b>${p.hidden ? ` <small class="warn">${T('HIDDEN', 'مخفي')}</small>` : ''}
-            <label class="px-price">EGP <input type="number" inputmode="numeric" min="0" value="${esc(p.price)}" data-price="${esc(p.id)}" aria-label="${T('Price', 'السعر')}"></label></div>
+            <label class="px-price">EGP <input type="number" inputmode="numeric" min="0" value="${esc(p.price)}" data-price="${esc(p.id)}" aria-label="${T('Price', 'السعر')}"></label>
+            <label class="px-badge">${T('Badge', 'الشارة')} <select data-badge="${esc(p.id)}" aria-label="${T('Badge', 'الشارة')}">${badgeOpts(p.badge)}</select></label></div>
           <div class="px-side"><label class="sw"><input type="checkbox" data-stock="${esc(p.id)}"${p.soldOut ? '' : ' checked'}><span></span></label>
             <small class="${p.soldOut ? 'warn' : 'ok'}">${p.soldOut ? T('Sold out', 'نفد') : T('In stock', 'متاح')}</small>
             <button class="lnk" type="button" data-pedit="${esc(p.id)}">${editing === p.id ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div></div>
@@ -378,6 +381,7 @@ window.TDXAdminX = ctx => {
     if (t.dataset.cust !== undefined) {
       if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف خدمة التصميم الخاص؟ سيختفي القسم من الموقع، ولن يتمكن العملاء من إرسال طلبات جديدة.'))) { t.checked = true; return true }
       cat.set = { ...(cat.set || {}), custom: t.checked }; await saveCat(); draw(); return true }
+    if (t.dataset.badge !== undefined) { setOver(t.dataset.badge, 'badge', BADGES.includes(t.value) ? t.value : ''); await saveCat(); draw(); return true }
     if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
     if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'نسبة الخصم من 1 إلى 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }
