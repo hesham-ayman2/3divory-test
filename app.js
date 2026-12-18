@@ -13,7 +13,7 @@
     if(cm)cm.innerHTML='<h1 class="ph x3d">MAKE YOUR OWN</h1><div class="panel custom-off"><h2 class="x3s">COMING BACK SOON</h2><p>We are not taking custom design requests right now. Have a look at our ready-made figures in the meantime.</p><a class="btn" href="shop.html"><span>GO TO THE SHOP</span></a></div>';
   }
   const items=SITE.products.filter(p=>!p.hidden);
-  const byId=Object.fromEntries(SITE.products.concat(TDXCat.opts(SITE.products)).map(i=>[i.id,i]));
+  const byId=Object.fromEntries(SITE.products.concat(TDXCat.opts(SITE.products,TDX.LANG)).map(i=>[i.id,i]));
   const $=id=>document.getElementById(id);
   const setText=(id,v)=>{const e=$(id);if(e&&v!=null&&v!=='')e.textContent=v};
 
@@ -93,12 +93,13 @@
   }
 
   // product page: shipping, returns & exchange, refunds and payment, in tabs just above the reviews (text comes from the policies)
+  const fillP=s=>String(s||'').replace(/\{cairo\}/g,(SITE.checkout||{}).shipCairo??'').replace(/\{other\}/g,(SITE.checkout||{}).shipOther??'').replace(/\{phone\}/g,(SITE.contact||{}).phone||'');
   const polTabs=()=>{
     const S=(SITE.policies&&SITE.policies.sections)||[],by=k=>S.find(x=>x.key===k);
     const TABS=[['shipping',AR?'الشحن والتوصيل':'SHIPPING',['shipping']],['exchange',AR?'الاسترجاع والاستبدال':'RETURNS & EXCHANGE',['returns','damaged','request','condition','custom']],['refunds',AR?'استرداد الأموال':'REFUNDS',['refunds']],['payment',AR?'الدفع':'PAYMENT',['payment']]]
       .map(t=>[t[0],t[1],t[2].map(by).filter(Boolean)]).filter(t=>t[2].length);
     if(!TABS.length)return '';
-    const tx=it=>AR&&it.ar?it.ar:it.en,ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>');
+    const tx=it=>fillP(AR&&it.ar?it.ar:it.en),ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>');
     const line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
     const body=items=>{let h='',ul=[],tag='';const flush=()=>{if(ul.length)h+=`<${tag}>${ul.join('')}</${tag}>`;ul=[]};
       for(const it of items||[]){const t=it.ol?'ol':it.li?'ul':'';if(t!==tag)flush();tag=t;if(t)ul.push(`<li>${line(it)}</li>`);else h+=`<p>${line(it)}</p>`}flush();return h};
@@ -174,7 +175,7 @@
     const ic=k=>{const r=I[k]||I.star;return `<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">${r.map((row,y)=>[...row].map((c,x)=>c=='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#ffd23f"/>`:'').join('')).join('')}</svg>`};
     setText('polLead',L(P,'lead'));
     const upd=document.querySelector('.updated');if(upd)upd.textContent=(AR?'تاريخ السريان: ':'EFFECTIVE DATE: ')+(AR&&P.updated_ar?P.updated_ar:P.updated||'');
-    const tx=it=>AR&&it.ar?it.ar:it.en, ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>'), line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
+    const tx=it=>fillP(AR&&it.ar?it.ar:it.en), ltr=h=>h.replace(/(\+?\d[\d ]{6,}\d)/g,'<bdi dir="ltr">$1</bdi>'), line=it=>it.href?`<a href="${esc(it.href)}" target="_blank" rel="noopener">${ltr(esc(tx(it)))}</a>`:ltr(esc(tx(it)));
     // paragraphs, and the lines marked "li" grouped into a list
     const body=items=>{let h='',ul=[],tag='';const flush=()=>{if(ul.length)h+=`<${tag}>${ul.join('')}</${tag}>`;ul=[]};
       for(const it of items||[]){const t=it.ol?'ol':it.li?'ul':'';if(t!==tag)flush();tag=t;if(t)ul.push(`<li>${line(it)}</li>`);else h+=`<p>${line(it)}</p>`}flush();return h};

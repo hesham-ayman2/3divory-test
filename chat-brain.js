@@ -14,7 +14,7 @@
     const pol = [];
     ((SITE.policies && SITE.policies.sections) || []).forEach(sec => {
       if (globalThis.TDXCat ? globalThis.TDXCat.polFresh(sec) && sec.chat.en : sec.chat && sec.chat.en) pol.push('SUMMARY (' + sec.title + '): ' + fill(sec.chat.en));
-      sec.items.filter(i => has(i.en)).forEach(i => pol.push('POLICY (' + sec.title + '): ' + i.en));
+      sec.items.filter(i => has(i.en)).forEach(i => pol.push('POLICY (' + sec.title + '): ' + fill(i.en)));
     });
     out.push(...(pol.length ? pol : ['POLICY: (no written policies yet)']));
     const soc = (C.socials || []).filter(s => s.show !== false && ['ig', 'tt', 'fb'].includes(s.k) && s.url).map(s => s.name + ' ' + (s.handle || '')).join(', ');

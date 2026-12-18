@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 8,
+ "version": 10,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
@@ -17,8 +17,8 @@ window.SITE_DEFAULT={
  "shop": {
   "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
   "lead_ar": "مجسمات مطبوعة بتقنية 3D بجودة عالية. اختر ما يناسبك وأضفه إلى العربة.",
-  "note": "Prices shown are samples until the real price list is added.",
-  "note_ar": "الأسعار المعروضة مبدئية."
+  "note": "",
+  "note_ar": ""
  },
  "chat": {
   "delivery": {
@@ -498,8 +498,8 @@ window.SITE_DEFAULT={
       "li": true
      },
      {
-      "en": "Shipping fee: EGP 50 to all governorates. The exact fee is shown at checkout before you confirm your order.",
-      "ar": "رسوم الشحن: 50 ج.م لكل المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
+      "en": "Shipping fee: EGP {cairo} to all governorates. The exact fee is shown at checkout before you confirm your order.",
+      "ar": "رسوم الشحن: {cairo} ج.م لكل المحافظات. وتظهر الرسوم النهائية في صفحة إتمام الطلب قبل تأكيده.",
       "li": true
      }
     ],

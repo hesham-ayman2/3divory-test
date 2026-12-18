@@ -3,14 +3,16 @@
 // On Cloudflare the changes come from /api/catalog.js (window.__CATALOG); on the test copies they are kept on this device.
 window.TDXCat = (() => {
   const TEST_KEY = '3divory-catalog-test';
-  const EDIT = ['name', 'price', 'was', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
-  const SPEC = ['series', 'height', 'width', 'depth', 'weight', 'material', 'material_ar'];   // the figure's details; may be emptied
+  const EDIT = ['name', 'name_ar', 'price', 'was', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden', 'opts'];
+  const SPEC = ['series', 'height', 'width', 'depth', 'weight', 'material', 'material_ar', 'name_ar', 'meta', 'meta_ar', 'desc', 'desc_ar'];   // the figure's details; may be emptied
   const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) },
-    pol: c && c.pol && typeof c.pol === 'object' && Array.isArray(c.pol.sections) ? c.pol : undefined });   // pol: the policies page, when the owner edited it
+    pol: c && c.pol && typeof c.pol === 'object' && Array.isArray(c.pol.sections) ? c.pol : undefined,
+    co: c && c.co && typeof c.co === 'object' ? c.co : undefined });   // co: shipping fees and payment settings, when the owner changed them   // pol: the policies page, when the owner edited it
   function apply(site, cat) {
     cat = clean(cat);
     site.customOn = cat.set.custom;
-    if (cat.pol) site.policies = cat.pol;                     // Make Your Own: the owner can switch it off from the admin page
+    if (cat.pol) site.policies = cat.pol;
+    if (cat.co) site.checkout = Object.assign({}, site.checkout, cat.co);                     // Make Your Own: the owner can switch it off from the admin page
     const list = (site.products || []).concat(cat.added.map(p => ({ style: 'arcade', ...p, thumb: p.img })));
     site.products = list.map(p => {
       const o = cat.over[p.id]; if (!o) return p;
@@ -30,8 +32,8 @@ window.TDXCat = (() => {
   const current = () => isTest() ? testGet() : clean(window.__CATALOG);
   // figures sold in more than one way (2 busts / 1 bust): each choice is its own cart line, id "titans~1".
   // The first choice follows the figure's price, so a price change from the admin page still works.
-  const opts = products => (products || []).flatMap(p => (p.opts || []).map((o, i) => ({ ...p, id: p.id + '~' + o.k, optOf: p.id, optK: o.k, optName: o.en, optName_ar: o.ar,
-    name: p.name + ' (' + o.en + ')', price: i === 0 ? Number(p.price) || 0 : Number(o.price) || 0, opts: undefined })));
+  const opts = (products, lang) => (products || []).flatMap(p => (p.opts || []).map((o, i) => ({ ...p, id: p.id + '~' + o.k, optOf: p.id, optK: o.k, optName: o.en, optName_ar: o.ar,
+    name: p.name + ' (' + (lang === 'ar' && o.ar ? o.ar : o.en) + ')', price: i === 0 ? Number(p.price) || 0 : Number(o.price) || 0, opts: undefined })));
   // the chat's short answer for a policies section. A summary made automatically is used only while the section's
   // text is the one it was made from (polHash); otherwise the chat answers with the section's own lines.
   const polHash = s => { const t = JSON.stringify(((s && s.items) || []).map(i => [i.en || '', i.ar || ''])); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) };

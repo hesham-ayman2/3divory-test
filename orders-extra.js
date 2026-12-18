@@ -52,25 +52,37 @@ window.TDXAdminX = ctx => {
   const CATS = typeof TDX !== 'undefined' ? TDX.CATS : [];
   const BADGES = ['', 'NEW', 'BEST SELLER', 'HOT', 'SALE', 'LIMITED', 'SET'];
 
+  let optRowHtml = null;                                  // one option row of the product form, for + ADD OPTION
   // ---------- PRODUCTS tab ----------
   function productsTab() {
     if (!cat) { loadCat(); return `<p class="hint">${T('Loading...', 'جاري التحميل...')}</p>` }
     const ps = products(), waitBy = {};
     waits.forEach(w => (waitBy[w.pid] = waitBy[w.pid] || []).push(w));
+    const optRow = (o, i) => `<div class="px-optrow" data-k="${esc(o.k || '')}"><input name="opt_ar" dir="rtl" value="${esc(o.ar || '')}" maxlength="40" placeholder="${T('Name (Arabic)', 'الاسم (عربي)')}" aria-label="${T('Option name (Arabic)', 'اسم الخيار (عربي)')}"><input name="opt_en" dir="ltr" value="${esc(o.en || '')}" maxlength="40" placeholder="${T('Name (English)', 'الاسم (إنجليزي)')}" aria-label="${T('Option name (English)', 'اسم الخيار (إنجليزي)')}">
+      <input name="opt_price" type="number" inputmode="numeric" min="0" value="${i === 0 ? '' : esc(o.price ?? '')}" placeholder="${i === 0 ? T('Product price', 'سعر المنتج') : T('Price', 'السعر')}"${i === 0 ? ' disabled' : ''} aria-label="${T('Option price', 'سعر الخيار')}"><button class="key sm danger" type="button" data-optdel aria-label="${T('Delete option', 'حذف الخيار')}">✕</button></div>`;
+    optRowHtml = optRow;
     const form = (p, isNew) => `<form class="px-form" data-pform="${isNew ? '' : esc(p.id)}">
-      <label>${T('NAME', 'الاسم')}<input name="name" value="${esc(p.name || '')}" maxlength="80" required></label>
+      <label>${T('NAME (ENGLISH)', 'الاسم (إنجليزي)')}<input name="name" dir="ltr" value="${esc(p.name || '')}" maxlength="80" required></label>
+      <label>${T('NAME (ARABIC, OPTIONAL)', 'الاسم (عربي، اختياري)')}<input name="name_ar" dir="rtl" value="${esc(p.name_ar || '')}" maxlength="80" placeholder="${T('Empty = the English name', 'إذا تُرك فارغًا يظهر الاسم الإنجليزي')}"></label>
       <label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input name="price" type="number" inputmode="numeric" min="0" value="${esc(p.price ?? '')}" required></label>
       <label>${T('OLD PRICE (FOR A DISCOUNT)', 'السعر قبل الخصم')}<input name="was" type="number" inputmode="numeric" min="0" value="${esc(p.was || '')}" placeholder="${T('Empty = no discount', 'اتركه فارغًا إذا لم يكن هناك خصم')}"></label>
       <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>${T('BADGE', 'الشارة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'بدون')}</option>`).join('')}</select></label>
-      <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
+      <label>${T('SHORT LINE (ENGLISH)', 'سطر قصير تحت الاسم (إنجليزي)')}<input name="meta" dir="ltr" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
+      <label>${T('SHORT LINE (ARABIC)', 'سطر قصير تحت الاسم (عربي)')}<input name="meta_ar" dir="rtl" value="${esc(p.meta_ar || '')}" maxlength="80" placeholder="مارفل · على قاعدة"></label>
       <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
-      <label>${T('MATERIAL', 'الخامة')}<input name="material" value="${esc(p.material || '')}" maxlength="40" placeholder="PLA"></label>
+      <label>${T('MATERIAL (ENGLISH)', 'الخامة (إنجليزي)')}<input name="material" dir="ltr" value="${esc(p.material || '')}" maxlength="40" placeholder="PLA"></label>
+      <label>${T('MATERIAL (ARABIC)', 'الخامة (عربي)')}<input name="material_ar" dir="rtl" value="${esc(p.material_ar || '')}" maxlength="40" placeholder="PLA"></label>
       <label>${T('HEIGHT (CM)', 'الطول (سم)')}<input name="height" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.height || '')}"></label>
       <label>${T('WIDTH (CM)', 'العرض (سم)')}<input name="width" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.width || '')}"></label>
       <label>${T('DEPTH (CM)', 'العمق (سم)')}<input name="depth" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.depth || '')}"></label>
       <label>${T('WEIGHT (GRAMS)', 'الوزن (جرام)')}<input name="weight" type="number" inputmode="decimal" min="0" step="1" value="${esc(p.weight || '')}"></label>
-      <label class="full">${T('DESCRIPTION', 'الوصف')}<textarea name="desc" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
+      <label class="full">${T('DESCRIPTION (ENGLISH)', 'الوصف (إنجليزي)')}<textarea name="desc" dir="ltr" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
+      <label class="full">${T('DESCRIPTION (ARABIC)', 'الوصف (عربي)')}<textarea name="desc_ar" dir="rtl" rows="3" maxlength="1200">${esc(p.desc_ar || '')}</textarea></label>
+      <div class="full px-opts"><b>${T('Ways it is sold (optional)', 'خيارات المنتج (اختياري)')}</b>
+        <p class="hint">${T('For example 2 busts / 1 bust. The first option uses the product price above; customers pick one on the product page.', 'مثال: تمثالين / تمثال واحد. الخيار الأول سعره هو سعر المنتج أعلاه، ويختار العميل من بينها في صفحة المنتج.')}</p>
+        <div class="px-optrows">${(p.opts || []).map((o, i) => optRow(o, i)).join('')}</div>
+        <button class="key" type="button" data-optadd>+ ${T('ADD OPTION', 'إضافة خيار')}</button></div>
       <label class="full">${T('PHOTO', 'الصورة')}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'إخفاء من المتجر')}</label>`}
       <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
@@ -79,6 +91,7 @@ window.TDXAdminX = ctx => {
     return `<section class="px-feat${cOn ? ' on' : ''}"><div><b>🎨 ${T('Make Your Own', 'تصميمك الخاص')}</b>
 </div>
         <label class="sw" title="${T('On / off', 'مفعّل / متوقف')}"><input type="checkbox" data-cust${cOn ? ' checked' : ''} aria-label="${T('Make Your Own on / off', 'تشغيل / إيقاف تصميمك الخاص')}"><span></span></label></section>
+      ${coBox()}
       <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes' }, true)}</div>` : ''}
@@ -98,13 +111,48 @@ window.TDXAdminX = ctx => {
       ${moveBox()}`;
   }
 
+  // ---------- SHIPPING & PAYMENT: fees, free shipping, cash on delivery and InstaPay ----------
+  let coOpen = false;
+  const coNow = () => Object.assign({ shipCairo: 50, shipOther: 50, freeOver: 0, codFee: 0, cod: true, instapay: true, instapayPhone: '', instapayName: '', instapayAddress: '' }, (window.SITE_DEFAULT && window.SITE_DEFAULT.checkout) || {}, (cat && cat.co) || {});
+  function coBox() {
+    const c = coNow(), same = +c.shipCairo === +c.shipOther;
+    const pays = [c.cod && T('Cash on delivery', 'الدفع عند الاستلام'), c.instapay && T('InstaPay', 'إنستاباي')].filter(Boolean).join('، ');
+    const nIn = (n, v, l) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" value="${esc(v ?? 0)}"></label>`;
+    return `<section class="ad-box px-co"><div class="pl-rh"><span><b>🚚 ${T('Shipping & payment', 'الشحن والدفع')}</b>
+      <small>${same ? T(`Shipping EGP ${c.shipCairo}`, `الشحن ${c.shipCairo} ج.م`) : T(`Cairo & Giza EGP ${c.shipCairo} · others EGP ${c.shipOther}`, `القاهرة والجيزة ${c.shipCairo} ج.م · باقي المحافظات ${c.shipOther} ج.م`)} · ${esc(pays)}</small></span>
+      <button class="lnk" type="button" data-coedit>${coOpen ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>
+      ${coOpen ? `<div class="px-form co-form">
+        ${nIn('shipCairo', c.shipCairo, T('SHIPPING: CAIRO & GIZA (EGP)', 'الشحن: القاهرة والجيزة (ج.م)'))}${nIn('shipOther', c.shipOther, T('SHIPPING: OTHER GOVERNORATES (EGP)', 'الشحن: باقي المحافظات (ج.م)'))}
+        ${nIn('freeOver', c.freeOver, T('FREE SHIPPING ON ORDERS OVER (0 = NEVER)', 'شحن مجاني للطلبات التي تزيد على (0 = بدون)'))}${nIn('codFee', c.codFee, T('EXTRA FEE FOR CASH ON DELIVERY (EGP)', 'رسوم إضافية للدفع عند الاستلام (ج.م)'))}
+        <label class="chk full"><input type="checkbox" name="cod"${c.cod ? ' checked' : ''}> ${T('Cash on delivery is on', 'الدفع عند الاستلام مفعّل')}</label>
+        <label class="chk full"><input type="checkbox" name="instapay"${c.instapay ? ' checked' : ''}> ${T('InstaPay is on', 'إنستاباي مفعّل')}</label>
+        <label>${T('INSTAPAY NUMBER', 'رقم إنستاباي')}<input name="instapayPhone" dir="ltr" inputmode="tel" value="${esc(c.instapayPhone)}" maxlength="20"></label>
+        <label>${T('INSTAPAY ACCOUNT NAME', 'اسم حساب إنستاباي')}<input name="instapayName" dir="ltr" value="${esc(c.instapayName)}" maxlength="60"></label>
+        <label class="full">${T('INSTAPAY ADDRESS (OPTIONAL)', 'عنوان إنستاباي (اختياري)')}<input name="instapayAddress" dir="ltr" value="${esc(c.instapayAddress)}" maxlength="80" placeholder="name@instapay"></label>
+        <p class="hint full">${T('The checkout, the totals the server charges, the shipping policy and the chat all use these numbers.', 'تُستخدم هذه القيم في صفحة إتمام الطلب، وفي حساب الإجمالي على السيرفر، وفي سياسة الشحن، وفي ردود المساعد الآلي.')}</p>
+        <div class="full px-btns"><button class="btn" type="button" data-cosave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-coedit>${T('CANCEL', 'إلغاء')}</button></div></div>` : ''}</section>`;
+  }
+  async function coClick(q) {
+    let b;
+    if (q('[data-coedit]')) { coOpen = !coOpen; draw(); return true }
+    if ((b = q('[data-cosave]'))) {
+      const f = b.closest('.co-form'), g = n => f.querySelector(`[name=${n}]`), n = x => Math.max(0, Math.round(+g(x).value || 0));
+      const co = { shipCairo: n('shipCairo'), shipOther: n('shipOther'), freeOver: n('freeOver'), codFee: n('codFee'), cod: g('cod').checked, instapay: g('instapay').checked,
+        instapayPhone: g('instapayPhone').value.trim(), instapayName: g('instapayName').value.trim(), instapayAddress: g('instapayAddress').value.trim() };
+      if (!co.cod && !co.instapay) return alert(T('Keep at least one way to pay on.', 'يجب تفعيل طريقة دفع واحدة على الأقل.')), true;
+      if (co.instapay && !co.instapayPhone && !co.instapayAddress) return alert(T('Write the InstaPay number or address.', 'اكتب رقم إنستاباي أو عنوانه.')), true;
+      cat.co = co; coOpen = false; await saveCat(); draw(); return true;
+    }
+    return false;
+  }
+
   // ---------- POLICIES: the owner edits the policies page, and the short answer the chat gives for each part ----------
   let pe = null, pd = null;                                // pe: what is open ('head', a section number or 'new'); pd: its draft
   const pols = () => JSON.parse(JSON.stringify((cat && cat.pol) || window.SITE_DEFAULT.policies || { sections: [] }));
   const ta = (path, v, rows, dir) => `<textarea data-pf="${path}" rows="${rows}" dir="${dir}">${esc(v || '')}</textarea>`;
   const pin = (path, v, dir) => `<input data-pf="${path}" dir="${dir}" value="${esc(v || '')}">`;
   const plBtns = del => `<div class="full px-btns"><button class="btn" type="button" data-plsave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-plcancel>${T('CANCEL', 'إلغاء')}</button>${del ? `<button class="key danger" type="button" data-pldelsec>${T('DELETE SECTION', 'حذف القسم')}</button>` : ''}</div>`;
-  const plSay = (s, lang) => { const C = (window.SITE_DEFAULT && window.SITE_DEFAULT.checkout) || {}, ph = ((window.SITE_DEFAULT && window.SITE_DEFAULT.contact) || {}).phone || '';
+  const plSay = (s, lang) => { const C = coNow(), ph = ((window.SITE_DEFAULT && window.SITE_DEFAULT.contact) || {}).phone || '';
     return TDXCat.polBrief(s, lang).replace(/\{phone\}/g, ph).replace(/\{cairo\}/g, C.shipCairo ?? '').replace(/\{other\}/g, C.shipOther ?? '') };
   function plForm() {
     const d = pd;
@@ -302,6 +350,9 @@ window.TDXAdminX = ctx => {
     const q = s => t.closest(s);
     let b;
     if (await polClick(q)) return true;
+    if (await coClick(q)) return true;
+    if (q('[data-optadd]')) { const box = t.closest('form').querySelector('.px-optrows'), n = box.children.length; box.insertAdjacentHTML('beforeend', optRowHtml({}, n)); if (n === 0) box.insertAdjacentHTML('beforeend', optRowHtml({}, 1)); return true }
+    if (q('[data-optdel]')) { const box = t.closest('.px-optrows'); t.closest('.px-optrow').remove(); [...box.children].forEach((r, i) => { const pr = r.querySelector('[name=opt_price]'); pr.disabled = i === 0; if (i === 0) { pr.value = ''; pr.placeholder = T('Product price', 'سعر المنتج') } }); return true }
     if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
     if (q('[data-pcancel]')) { adding = false; editing = ''; draw(); return true }
     if ((b = q('[data-pedit]'))) { editing = editing === b.dataset.pedit ? '' : b.dataset.pedit; adding = false; draw(); return true }
@@ -350,7 +401,12 @@ window.TDXAdminX = ctx => {
       const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), was: Math.max(0, Math.round(+f.was.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
       const num = x => { const n = parseFloat(x); return n > 0 ? String(Math.round(n * 10) / 10) : '' };
       Object.assign(v, { series: f.series.value.trim().toUpperCase(), height: num(f.height.value), width: num(f.width.value), depth: num(f.depth.value), weight: num(f.weight.value) });
-      { const m = f.material.value.trim(), old = (products().find(p => p.id === id) || {}).material || ''; v.material = m; if (m !== old || isNew) v.material_ar = m }
+      Object.assign(v, { name_ar: f.name_ar.value.trim(), meta_ar: f.meta_ar.value.trim(), desc_ar: f.desc_ar.value.trim(), material: f.material.value.trim(), material_ar: f.material_ar.value.trim() });
+      { const rows = [...f.querySelectorAll('.px-optrow')].map((r, i) => ({ k: r.dataset.k || String(i + 1), ar: r.querySelector('[name=opt_ar]').value.trim(), en: r.querySelector('[name=opt_en]').value.trim(), price: i === 0 ? v.price : Math.max(0, Math.round(+r.querySelector('[name=opt_price]').value || 0)) })).filter(o => o.en || o.ar);
+        const ks = new Set(); rows.forEach((o, i) => { if (ks.has(o.k)) o.k = 'o' + (i + 1); ks.add(o.k) });
+        if (rows.length === 1) return alert(T('Add at least two options, or delete the one option.', 'أضف خيارين على الأقل، أو احذف الخيار الوحيد.')), true;
+        if (rows.some((o, i) => i && !o.price)) return alert(T('Write a price for every option.', 'اكتب سعرًا لكل خيار.')), true;
+        v.opts = rows }
       if (!v.name) return true;
       btn.disabled = true; btn.textContent = T('Saving...', 'جاري الحفظ...');
       try {
@@ -371,7 +427,7 @@ window.TDXAdminX = ctx => {
     }
     return false;
   }
-  const SEL = '[data-pledit],[data-plnew],[data-plcancel],[data-pladd],[data-pldel],[data-plup],[data-pldn],[data-pldelsec],[data-plsave],[data-plreset],[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
+  const SEL = '[data-coedit],[data-cosave],[data-optadd],[data-optdel],[data-pledit],[data-plnew],[data-plcancel],[data-pladd],[data-pldel],[data-plup],[data-pldn],[data-pldelsec],[data-plsave],[data-plreset],[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
   const owns = e => !!e.target.closest(SEL);
   const refresh = () => { inbox = null; cat = null };
   return { productsTab, codesTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
