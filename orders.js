@@ -78,11 +78,11 @@
 
   function login(msg) {
     const setup = TEST && !lockHash();
-    root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'أدمن 3DIVORY')}</h1>
+    root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'لوحة تحكم 3DIVORY')}</h1>
       <form class="mform od-login panel" id="odLogin">
-      ${setup ? `<p class="hint full">${T('First time on this device: choose an admin password. Keep it to yourself.', 'أول مرة تفتح الأدمن من الجهاز ده: اختار باسورد، وخليه معاك إنت بس.')}</p>` : ''}
-      <label class="full">${setup ? T('NEW PASSWORD', 'باسورد جديد') : T('PASSWORD', 'الباسورد')}<input name="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 6 : 1}" required></label>
-      ${setup ? `<label class="full">${T('TYPE IT AGAIN', 'أكّد الباسورد')}<input name="pw2" type="password" autocomplete="new-password" required></label>` : ''}
+      ${setup ? `<p class="hint full">${T('First time on this device: choose an admin password. Keep it to yourself.', 'أول استخدام على هذا الجهاز: اختر كلمة مرور للوحة التحكم، واحتفظ بها لنفسك.')}</p>` : ''}
+      <label class="full">${setup ? T('NEW PASSWORD', 'كلمة مرور جديدة') : T('PASSWORD', 'كلمة المرور')}<input name="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 6 : 1}" required></label>
+      ${setup ? `<label class="full">${T('TYPE IT AGAIN', 'تأكيد كلمة المرور')}<input name="pw2" type="password" autocomplete="new-password" required></label>` : ''}
       <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${setup ? T('SAVE & OPEN', 'حفظ ودخول') : T('OPEN', 'دخول')}</button></div></form>`;
     root.querySelector('input').focus();
   }
@@ -91,12 +91,12 @@
     const v = e.target.pw.value;
     if (!TEST) { pw = v; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} return load() }
     if (!lockHash()) {
-      if (v.length < 6) return login(T('Use at least 6 characters.', 'استخدم 6 حروف أو أرقام على الأقل.'));
-      if (v !== e.target.pw2.value) return login(T('The two passwords are not the same.', 'الباسوردين مش متطابقين.'));
+      if (v.length < 6) return login(T('Use at least 6 characters.', 'استخدم 6 أحرف أو أرقام على الأقل.'));
+      if (v !== e.target.pw2.value) return login(T('The two passwords are not the same.', 'كلمتا المرور غير متطابقتين.'));
       try { localStorage.setItem(LOCK_KEY, await sha(v)) } catch (x) {}
     }
     const h = await sha(v);
-    if (h !== lockHash()) return login(T('Wrong password.', 'الباسورد غلط.'));
+    if (h !== lockHash()) return login(T('Wrong password.', 'كلمة المرور غير صحيحة.'));
     unlocked = true; try { sessionStorage.setItem(OK_KEY, h) } catch (x) {} load();
   });
   function lock() {
@@ -132,7 +132,7 @@
     }).catch(e => {
       if (quiet) return;
       pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {}
-      login(e.status === 401 ? T('Wrong password.', 'الباسورد غلط.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات لسه مش مربوطة على Cloudflare.') : T('Could not load the orders. Try again.', 'مقدرناش نحمّل الطلبات، حاول تاني.'));
+      login(e.status === 401 ? T('Wrong password.', 'كلمة المرور غير صحيحة.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات غير مفعّلة على Cloudflare بعد.') : T('Could not load the orders. Try again.', 'تعذّر تحميل الطلبات، حاول مرة أخرى.'));
     }).finally(() => root.removeAttribute('aria-busy'));
   }
 
@@ -194,13 +194,13 @@
     const sales = ok.reduce((s, o) => s + (+o.total || 0), 0);
     return { all: orders.length, n: ok.length, sales, pending: orders.filter(o => o.status === 'pending').length, figures: ok.reduce((s, o) => s + items(o).reduce((a, i) => a + i.q, 0), 0), avg: ok.length ? Math.round(sales / ok.length) : 0, cancelled: orders.filter(o => o.status === 'cancelled').length };
   }
-  const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'عن الفترة اللي قبلها')}</small>`;
+  const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'مقارنة بالفترة السابقة')}</small>`;
 
   // a list of bars: label, value, the number shown, and what the hover/tap tooltip says
   const bars = (rows, unit) => {
     const max = Math.max(1, ...rows.map(r => r.v));
     return rows.length ? `<ul class="ad-bars">${rows.map(r => `<li title="${esc(r.tip || '')}"><span>${esc(r.k)}</span><i><b style="width:${Math.max(2, r.v / max * 100)}%"></b></i><em>${esc(r.show != null ? r.show : num(r.v) + (unit || ''))}</em></li>`).join('')}</ul>`
-      : `<p class="hint">${T('Nothing yet.', 'لسه مفيش بيانات.')}</p>`;
+      : `<p class="hint">${T('Nothing yet.', 'لا توجد بيانات بعد.')}</p>`;
   };
   function days(orders, [a, b]) {                           // sales per day (or per month for all time)
     const all = period === 'all', key = d => all ? `${d.getFullYear()}-${d.getMonth()}` : `${d.getDate()}`;
@@ -227,7 +227,7 @@
     const pay = {}; now.filter(done).forEach(o => { const k = o.pay || '?', x = pay[k] || (pay[k] = { n: 0, m: 0 }); x.n++; x.m += +o.total || 0 });
     const st = {}; now.forEach(o => { st[o.status] = (st[o.status] || 0) + 1 });
     const tile = (label, value, extra) => `<div class="ad-tile"><small>${label}</small><b>${value}</b>${extra || ''}</div>`;
-    return `<div class="filters ad-period">${[['today', T('TODAY', 'النهارده')], ['month', T('THIS MONTH', 'الشهر ده')], ['last', T('LAST MONTH', 'الشهر اللي فات')], ['all', T('ALL TIME', 'من البداية')]]
+    return `<div class="filters ad-period">${[['today', T('TODAY', 'اليوم')], ['month', T('THIS MONTH', 'هذا الشهر')], ['last', T('LAST MONTH', 'الشهر الماضي')], ['all', T('ALL TIME', 'من البداية')]]
         .map(([k, l]) => `<button class="key${period === k ? ' on' : ''}" type="button" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="ad-tiles">
         ${tile(T('SALES', 'المبيعات'), egp(s.sales), p ? change(s.sales, p.sales) : '')}
@@ -235,9 +235,9 @@
         ${tile(T('FIGURES SOLD', 'القطع المباعة'), num(s.figures))}
         ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
         ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'في انتظار إنستاباي')}</small><b>${num(waiting)}</b></button>` : ''}
-        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاجة تجهيز')}</small><b>${num(todo)}</b></button>
+        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'بحاجة إلى تجهيز')}</small><b>${num(todo)}</b></button>
       </div>
-      ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش بيانات.')}</p>`}</section>`}
+      ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لا توجد بيانات بعد.')}</p>`}</section>`}
       <div class="ad-grid">
         <section class="panel ad-box"><h2>${T('TOP FIGURES', 'الأكثر مبيعًا')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
           .map(([id, t]) => ({ k: NAMES[id] || id, v: t.q, show: `${t.q} · ${egp(t.m)}`, tip: `${NAMES[id] || id}: ${t.q} ${T('sold', 'مباع')}, ${egp(t.m)}` })))}</section>
@@ -252,24 +252,24 @@
   function alertsBox() {
     const browser = window.Notification ? Notification.permission : 'none';
     const t = TEST ? tgLocal() : null, connected = TEST ? !!t.chat : tg.chat, hasToken = TEST || tg.token;
-    const botSteps = `<li>${T('In Telegram, open', 'في Telegram، افتح')} <b>@BotFather</b> ${T('and send', 'وابعتله')} <code>/newbot</code>. ${T('Pick a name, then a username ending in "bot".', 'اختار اسم، وبعدين username آخره "bot".')}</li>
-        <li>${T('BotFather gives you a key (token) like', 'BotFather هيديك مفتاح (token) شكله كده')} <code>123456:ABC-...</code>. ${TEST ? T('Paste it here (it stays on this phone only):', 'الصقه هنا (بيفضل على الموبايل ده بس):') : T('Put it in Cloudflare: Worker → Settings → Variables and Secrets → add a Secret named', 'حطه في Cloudflare: Worker ← Settings ← Variables and Secrets ← ضيف Secret اسمه')} ${TEST ? `<input class="ad-token" data-token type="password" autocomplete="off" placeholder="123456:ABC-...">` : '<code>TELEGRAM_BOT_TOKEN</code>'}</li>
-        <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram واضغط START (أو ابعتله أي رسالة).')}</li>
-        <li>${T('Then press:', 'وبعدين اضغط:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT', 'ربط Telegram')}</button></li>`;
+    const botSteps = `<li>${T('In Telegram, open', 'في Telegram، افتح')} <b>@BotFather</b> ${T('and send', 'وأرسل له')} <code>/newbot</code>. ${T('Pick a name, then a username ending in "bot".', 'اختر اسمًا، ثم اسم مستخدم (username) ينتهي بـ "bot".')}</li>
+        <li>${T('BotFather gives you a key (token) like', 'سيرسل لك BotFather مفتاحًا (token) بهذا الشكل')} <code>123456:ABC-...</code>. ${TEST ? T('Paste it here (it stays on this phone only):', 'الصقه هنا (يُحفظ على هذا الجهاز فقط):') : T('Put it in Cloudflare: Worker → Settings → Variables and Secrets → add a Secret named', 'أضفه في Cloudflare: Worker ← Settings ← Variables and Secrets ← أضف Secret باسم')} ${TEST ? `<input class="ad-token" data-token type="password" autocomplete="off" placeholder="123456:ABC-...">` : '<code>TELEGRAM_BOT_TOKEN</code>'}</li>
+        <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram واضغط START (أو أرسل له أي رسالة).')}</li>
+        <li>${T('Then press:', 'ثم اضغط:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT', 'ربط Telegram')}</button></li>`;
     const ntfyTopic = TEST ? '3divory-test-gd3o50iu' : topic;
     return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
       <h3>${T('1 · ntfy app', '1 · تطبيق ntfy')}</h3>
-      ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'نزّل التطبيق المجاني')} <b>ntfy</b>.</li>
+      ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'حمّل التطبيق المجاني')} <b>ntfy</b>.</li>
         <li>${T('Tap + and subscribe to:', 'اضغط + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li></ol>
         <button class="key" type="button" data-act="${TEST ? 'ntfytest' : 'testping'}">${T('SEND TEST', 'إرسال تجربة')}</button>`
-        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش جاهز: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
-      <details class="ad-more"><summary>${T('Optional: Telegram instead', 'اختياري: Telegram بداله')}</summary>
-      ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل، وهيوصلك من البوت رسالة مع كل طلب جديد.')}</p>
+        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'غير جاهز بعد: إعداد NTFY_TOPIC غير موجود على Cloudflare.')}</p>`}
+      <details class="ad-more"><summary>${T('Optional: Telegram instead', 'اختياري: Telegram بدلًا منه')}</summary>
+      ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'تم ربط Telegram، وستصلك رسالة من البوت مع كل طلب جديد.')}</p>
         <button class="key" type="button" data-act="testping">${T('SEND TEST', 'إرسال تجربة')}</button>${TEST ? `<button class="key" type="button" data-act="tgoff">${T('DISCONNECT', 'فصل')}</button>` : ''}`
-        : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد ما تضيف الـ Secret، افتح الصفحة دي تاني.')}</p>`}
+        : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد إضافة الـ Secret، أعد فتح هذه الصفحة.')}</p>`}
       <p class="ad-msg" aria-live="polite"></p></details>
-      <h3>${T('2 · This device', '2 · الجهاز ده')}</h3>
-      ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الرسائل شغالة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('ENABLE POP-UPS', 'تفعيل الإشعارات')}</button>`}
+      <h3>${T('2 · This device', '2 · هذا الجهاز')}</h3>
+      ${browser === 'granted' ? `<p class="ok">✓ ${T('Pop-ups are on.', 'الإشعارات مفعّلة.')}</p>` : browser === 'none' ? '' : `<button class="key" type="button" data-act="allow">${T('ENABLE POP-UPS', 'تفعيل الإشعارات')}</button>`}
       <button class="key" type="button" data-act="beep">${T('TEST SOUND', 'تجربة الصوت')}</button></section>`;
   }
 
@@ -283,34 +283,34 @@
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
           <b>${unread.has(o.no) ? '<mark class="ad-new">NEW!</mark> ' : ''}#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
         ${open[o.no] ? detail(open[o.no]) : ''}</li>`).join('')}</ul>`
-        : `<p class="locked">${T('No orders here yet.', 'لسه مفيش طلبات هنا.')}</p>`}`;
+        : `<p class="locked">${T('No orders here yet.', 'لا توجد طلبات هنا بعد.')}</p>`}`;
   }
 
   function detail(o) {
-    if (o === true) return `<div class="od-det"><p class="hint">${T('Loading...', 'بيحمّل...')}</p></div>`;
+    if (o === true) return `<div class="od-det"><p class="hint">${T('Loading...', 'جاري التحميل...')}</p></div>`;
     const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
     const hist = (o.history || []).map(h => `<li>${esc(ST[h.status] || h.status)} · ${when(h.date)}</li>`).join('');
     return `<div class="od-det">
       <div class="od-act"><label>${T('STATUS', 'الحالة')}<select data-status="${esc(o.no)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">📞 ${T('CALL', 'اتصل')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">💬 WHATSAPP</a>` : ''}</div>
-      ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: اتأكد إن تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', 'وصلك (العميل بيبعت السكرين شوت على واتساب)، وبعدين وافق.')}</p>
+        ${o.phone ? `<a class="key" href="tel:+2${esc(o.phone)}">📞 ${T('CALL', 'اتصال')}</a><a class="key" href="https://wa.me/2${esc(o.phone)}" target="_blank" rel="noopener">💬 WHATSAPP</a>` : ''}</div>
+      ${o.status === 'pending' ? `<div class="od-pay"><p>⏳ ${T('InstaPay: check that the transfer of', 'إنستاباي: تأكد من وصول تحويل')} <b>${egp(o.total)}</b> ${T('arrived (the customer sends the screenshot on WhatsApp), then approve.', '(يرسل العميل صورة التحويل عبر واتساب)، ثم وافق على الطلب.')}</p>
         ${payBtns(o)}</div>` : ''}
       ${quoteBoxes(o)}
-      <section class="od-sec"><h3>👤 ${T('Customer', 'العميل')}</h3><dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'الإيميل'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl></section>
-      <section class="od-sec"><h3>🧾 ${T('Order', 'الطلب')}</h3><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}${i.id === 'custom' ? ' · ' + T('custom design: price it below', 'تصميم خاص: سعّره تحت') : ''}</small></span><em>${i.id === 'custom' ? T('QUOTE', 'تسعير') : egp(i.price * i.q)}</em></li>`).join('')}</ul>
+      <section class="od-sec"><h3>👤 ${T('Customer', 'العميل')}</h3><dl class="ok-to">${row(T('NAME', 'الاسم'), o.name)}${row(T('MOBILE', 'الموبايل'), o.phone)}${row(T('EMAIL', 'البريد الإلكتروني'), o.email)}${row(T('ADDRESS', 'العنوان'), [o.address, o.area, o.gov].filter(Boolean).join('، '))}${row(T('NOTES', 'ملاحظات'), o.notes)}${row(T('PAYMENT', 'الدفع'), PAY[o.pay] || o.pay)}</dl></section>
+      <section class="od-sec"><h3>🧾 ${T('Order', 'الطلب')}</h3><ul class="co-items">${(o.items || []).map(i => `<li><span><b>${esc(i.name)}</b><small>x ${i.q}${i.id === 'custom' ? ' · ' + T('custom design: price it below', 'تصميم خاص: حدد السعر أدناه') : ''}</small></span><em>${i.id === 'custom' ? T('QUOTE', 'تسعير') : egp(i.price * i.q)}</em></li>`).join('')}</ul>
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<details class="od-hist"><summary>${T('History', 'السجل')}</summary><ul class="ad-hist">${hist}</ul></details>` : ''}</section>
       ${X.orderExtra(o)}
-      ${o.remote ? `<p class="hint">${T('Customer details are hidden on the test link.', 'بيانات العميل مخفية في لينك التجربة.')}</p>` : ''}
+      ${o.remote ? `<p class="hint">${T('Customer details are hidden on the test link.', 'بيانات العميل مخفية في نسخة التجربة.')}</p>` : ''}
     </div>`;
   }
 
   function draw() {
     const active = document.activeElement && document.activeElement.matches('[data-search]');
     const tabBtn = (k, ic, en, ar, n) => `<button class="ad-tab${tab === k ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}"><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${T(en, ar)}</span>${n ? `<mark class="ad-new">${n}</mark>` : ''}</button>`;
-    root.innerHTML = `<header class="ad-top"><h1>3DIVORY <small>${T('Admin', 'الأدمن')}</small></h1>
+    root.innerHTML = `<header class="ad-top"><h1>3DIVORY <small>${T('Admin', 'لوحة التحكم')}</small></h1>
         <div class="ad-top-act"><button class="ic-btn" type="button" data-act="reload" aria-label="${T('Refresh', 'تحديث')}" title="${T('Refresh', 'تحديث')}">⟳</button><button class="ic-btn" type="button" data-act="lock" aria-label="${T('Lock', 'إغلاق')}" title="${T('Lock', 'إغلاق')}">🔒</button></div></header>
-      ${TEST ? `<details class="ad-test"><summary>🧪 ${T('Test copy', 'نسخة تجربة')}</summary><p>${T('These are only the orders placed from this phone (and test orders from other phones, without personal details).', 'هنا بتظهر الطلبات اللي اتعملت من الموبايل ده بس (وطلبات التجربة من أجهزة تانية من غير بيانات شخصية).')}</p>
+      ${TEST ? `<details class="ad-test"><summary>🧪 ${T('Test copy', 'نسخة تجربة')}</summary><p>${T('These are only the orders placed from this phone (and test orders from other phones, without personal details).', 'تظهر هنا الطلبات التي تمت من هذا الجهاز فقط (وطلبات التجربة من الأجهزة الأخرى بدون بيانات شخصية).')}</p>
         <div class="ad-test-btns"><a class="key" href="shop.html">${T('VIEW SHOP', 'عرض المتجر')}</a>${list.length ? `<button class="key danger" type="button" data-act="wipe">🗑 ${T('CLEAR TEST ORDERS', 'مسح طلبات التجربة')}</button>` : ''}</div></details>` : ''}
       <nav class="ad-tabs" role="tablist">
         ${tabBtn('sum', '📊', 'Home', 'الرئيسية')}${tabBtn('list', '📋', 'Orders', 'الطلبات', list.filter(x => x.status === 'pending' || x.status === 'new').length)}${tabBtn('prod', '📦', 'Products', 'المنتجات')}${tabBtn('codes', '🏷️', 'Codes', 'الأكواد')}${tabBtn('inbox', '📥', 'Inbox', 'الوارد', X.newCount())}${tabBtn('alerts', '🔔', 'Alerts', 'التنبيهات')}
@@ -336,7 +336,7 @@
       if (a === 'reload') { X.refresh(); inboxAsked = false; return load() }
       if (a === 'lock') return lock();
       if (a === 'wipe' && TEST) {                          // test link only: start again with no orders
-        if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `تمسح كل طلبات التجربة (${list.length}) من الجهاز ده؟ مش هتقدر ترجعها.`))) return;
+        if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `حذف جميع طلبات التجربة (${list.length}) من هذا الجهاز؟ لا يمكن التراجع عن هذا الإجراء.`))) return;
         testSave([]); try { localStorage.setItem(WIPED_KEY, new Date().toISOString()); localStorage.removeItem(SEEN_KEY) } catch (x) {} seen = new Set(); unread.clear(); open = {}; return load();
       }
       if (a === 'beep') return beep();
@@ -345,21 +345,21 @@
       if (a === 'tgoff') { try { localStorage.removeItem(TG_KEY) } catch (x) {} return draw() }
       if (a === 'tgconnect') {
         const inp = root.querySelector('[data-token]'), token = inp ? inp.value.trim() : '';
-        if (TEST && !/^\d+:[\w-]{20,}$/.test(token)) return say(T('Paste the key from BotFather first (it looks like 123456:ABC-...).', 'الصق الأول المفتاح اللي BotFather بعتهولك (شكله 123456:ABC-...).'));
+        if (TEST && !/^\d+:[\w-]{20,}$/.test(token)) return say(T('Paste the key from BotFather first (it looks like 123456:ABC-...).', 'الصق أولًا المفتاح الذي أرسله لك BotFather (بالشكل 123456:ABC-...).'));
         act.disabled = true; say(T('Connecting...', 'جاري الربط...'));
         return src.connect(token).then(() => { if (!TEST) tg.chat = true; draw(); const p = root.querySelector('.ad-msg'); if (p) p.textContent = T('Connected! Check Telegram.', 'تم الربط! افتح Telegram.') })
-          .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram واضغط START الأول، وبعدين حاول تاني.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'المفتاح ده مش شغال. انسخه تاني من BotFather.') : T('Could not connect. Try again.', 'مقدرناش نربط، حاول تاني.')) });
+          .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram واضغط START أولًا، ثم حاول مرة أخرى.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'هذا المفتاح غير صالح. انسخه مرة أخرى من BotFather.') : T('Could not connect. Try again.', 'تعذّر الربط، حاول مرة أخرى.')) });
       }
       if (a === 'ntfytest') {                           // test link: send a test alert to the ntfy test channel from this page
         act.disabled = true;
-        return fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: '3divory-test-gd3o50iu', priority: 4, tags: ['package'], click: adminUrl(), title: '3DIVORY: alerts work!', message: T('You will get a message like this for every new order.', 'هيوصلك إشعار زي ده مع كل طلب جديد.') }) })
-          .then(r => { if (!r.ok) throw 0; act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! راجع موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'الإرسال مانجحش، حاول تاني') });
+        return fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: '3divory-test-gd3o50iu', priority: 4, tags: ['package'], click: adminUrl(), title: '3DIVORY: alerts work!', message: T('You will get a message like this for every new order.', 'سيصلك إشعار مماثل مع كل طلب جديد.') }) })
+          .then(r => { if (!r.ok) throw 0; act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! تحقق من هاتفك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'تعذّر الإرسال، حاول مرة أخرى') });
       }
-      if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! راجع موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'الإرسال مانجحش، حاول تاني') }) }
+      if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! تحقق من هاتفك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'تعذّر الإرسال، حاول مرة أخرى') }) }
     }
     const ap = e.target.closest('[data-approve],[data-reject]'); if (ap) {
       const no = ap.dataset.approve || ap.dataset.reject, to = ap.dataset.approve ? 'new' : 'cancelled';
-      if (to === 'cancelled' && !confirm(T('Cancel this order and send the message on WhatsApp?', 'تلغي الطلب ده وتبعت الرسالة على واتساب؟'))) { e.preventDefault(); return }
+      if (to === 'cancelled' && !confirm(T('Cancel this order and send the message on WhatsApp?', 'إلغاء هذا الطلب وإرسال الرسالة عبر واتساب؟'))) { e.preventDefault(); return }
       if (ap.href) { e.preventDefault(); window.open(ap.href, '_blank', 'noopener') }   // WhatsApp with the ready message
       ap.disabled = true; return setStatus(no, to).catch(() => { ap.disabled = false });
     }
@@ -385,7 +385,7 @@
     const b = (kind, label, text, cls) => o.phone
       ? `<a class="${cls}" href="${waLink(o, text)}" target="_blank" rel="noopener" data-${kind}="${esc(o.no)}">${label}</a>`
       : `<button class="${cls}" type="button" data-${kind}="${esc(o.no)}">${label}</button>`;
-    return `<div class="od-paybtns">${b('approve', T('✓ APPROVE PAYMENT', '✓ تأكيد الدفع'), okT, 'btn')}${b('reject', T('✕ NOT RECEIVED', '✕ التحويل موصلش'), noT, 'key')}</div>
+    return `<div class="od-paybtns">${b('approve', T('✓ APPROVE PAYMENT', '✓ تأكيد الدفع'), okT, 'btn')}${b('reject', T('✕ NOT RECEIVED', '✕ لم يصل التحويل'), noT, 'key')}</div>
       <details class="od-paymsg"><summary>${T('Preview messages', 'معاينة الرسائل')} (${lg === 'ar' ? 'عربي' : 'English'})</summary>
         <p><b>✓</b> ${esc(okT).replace(/\n/g, '<br>')}</p><p><b>✗</b> ${esc(noT).replace(/\n/g, '<br>')}</p></details>`;
   }
@@ -433,7 +433,7 @@
   });
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-qkind],[data-qlang],[data-qredo],[data-qsend],[data-qcancel],[data-qdrop]'); if (!b) return;
-    if (b.dataset.qcancel) { if (!confirm(T('Cancel the whole order?', 'تلغي الطلب كله؟'))) return; b.disabled = true; return setStatus(b.dataset.qcancel, 'cancelled').catch(() => { b.disabled = false }) }
+    if (b.dataset.qcancel) { if (!confirm(T('Cancel the whole order?', 'إلغاء الطلب بالكامل؟'))) return; b.disabled = true; return setStatus(b.dataset.qcancel, 'cancelled').catch(() => { b.disabled = false }) }
     if (b.dataset.qdrop) { if (!confirm(T('Remove the custom design and keep the ready-made items?', 'حذف التصميم الخاص والإبقاء على المنتجات الجاهزة؟'))) return;
       const [no, i] = b.dataset.qdrop.split(':'); b.disabled = true;
       return src.quote(no, +i, false, 0).then(r => { open[no] = r.order; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() }).catch(() => { b.disabled = false }) }
@@ -443,17 +443,17 @@
     const k = b.dataset.qsend, [no, i] = k.split(':'), o = open[no], s = qs[k], kind = s.kind || 'ok';
     if (!o) return;
     const price = Math.round(+s.price);
-    if (kind === 'ok' && !(price > 0)) { alert(T('Write the price first.', 'اكتب السعر الأول.')); return root.querySelector(`[data-qprice="${k}"]`)?.focus() }
+    if (kind === 'ok' && !(price > 0)) { alert(T('Write the price first.', 'اكتب السعر أولًا.')); return root.querySelector(`[data-qprice="${k}"]`)?.focus() }
     if (kind === 'no' && !confirm(T('Reject this custom design and send the message?', 'رفض التصميم الخاص وإرسال الرسالة؟'))) return;
     const text = s.edited && s.text != null ? s.text : qText(o, +i, kind);
     if (o.phone) window.open(`https://wa.me/2${encodeURIComponent(o.phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     b.disabled = true;
     src.quote(no, +i, kind === 'ok', price).then(r => { open[no] = r.order; delete qs[k]; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() })
-      .catch(() => { b.disabled = false; alert(T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')) });
+      .catch(() => { b.disabled = false; alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')) });
   });
   const setStatus = (no, status) => src.status(no, status)
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
-    .catch(e => { alert(T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')); throw e });
+    .catch(e => { alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')); throw e });
   root.addEventListener('change', e => {
     if (e.target.matches('[data-price],[data-stock],[data-cust],[data-con],[data-cpct],[data-note]')) return X.change(e);
     const s = e.target.closest('[data-status]'); if (!s) return;

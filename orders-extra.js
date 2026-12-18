@@ -5,7 +5,7 @@ window.TDXAdminX = ctx => {
   const { T, esc, egp, TEST, api, when, draw } = ctx;
   const K = { reviews: '3divory-reviews-test', waits: '3divory-waits-test', custom: '3divory-custom-test', codes: '3divory-codes-test', notes: '3divory-notes-test' };
   const lsGet = (k, d = []) => { try { return JSON.parse(localStorage.getItem(K[k]) || 'null') || d } catch (e) { return d } };
-  const lsSet = (k, v) => { try { localStorage.setItem(K[k], JSON.stringify(v)) } catch (e) { alert(T('This phone is out of space for test data. Delete some photos or test items.', 'مساحة التجربة على الموبايل ده اتملت. احذف شوية صور أو بيانات تجربة.')); throw e } };
+  const lsSet = (k, v) => { try { localStorage.setItem(K[k], JSON.stringify(v)) } catch (e) { alert(T('This phone is out of space for test data. Delete some photos or test items.', 'امتلأت مساحة التجربة على هذا الجهاز. احذف بعض الصور أو بيانات التجربة.')); throw e } };
   const post = body => api('', { method: 'POST', body: JSON.stringify(body) });
   if (TEST) try { if (localStorage.getItem(K.codes) === null) localStorage.setItem(K.codes, JSON.stringify([{ code: 'WELCOME10', pct: 10, on: true, uses: 0 }])) } catch (e) {}
 
@@ -44,7 +44,7 @@ window.TDXAdminX = ctx => {
   const loadInbox = () => src.inbox().then(r => { inbox = r; draw(); (r.custom || []).forEach(c => { if (c.photo && !photos[c.id]) src.cimg(c).then(u => { if (u) { photos[c.id] = u; draw() } }) }) }).catch(() => { inbox = { reviews: [], custom: [] }; draw() });
   const products = () => { const d = TDXCat.apply(JSON.parse(JSON.stringify(window.SITE_DEFAULT)), cat || {}); return d.products || [] };
   const say = m => { const p = document.querySelector('.ad-msg'); if (p) p.textContent = m };
-  const saveCat = () => { busy = 'cat'; return src.saveCatalog(cat).then(r => { cat = TDXCat.clean(r.catalog); busy = ''; say(T('Saved. The shop shows it in a few seconds.', 'تم الحفظ، وهيظهر في المتجر خلال ثواني.')) }).catch(() => { busy = ''; alert(T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')) }) };
+  const saveCat = () => { busy = 'cat'; return src.saveCatalog(cat).then(r => { cat = TDXCat.clean(r.catalog); busy = ''; say(T('Saved. The shop shows it in a few seconds.', 'تم الحفظ، وسيظهر في المتجر خلال ثوانٍ.')) }).catch(() => { busy = ''; alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')) }) };
   const setOver = (id, k, v) => { const isNew = cat.added.find(p => p.id === id); if (isNew) isNew[k] = v; else { cat.over[id] = cat.over[id] || {}; cat.over[id][k] = v } };
   const shrink = (file, max) => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', TEST ? .72 : .85)) };
@@ -60,9 +60,9 @@ window.TDXAdminX = ctx => {
     const form = (p, isNew) => `<form class="px-form" data-pform="${isNew ? '' : esc(p.id)}">
       <label>${T('NAME', 'الاسم')}<input name="name" value="${esc(p.name || '')}" maxlength="80" required></label>
       <label>${T('PRICE (EGP)', 'السعر (ج.م)')}<input name="price" type="number" inputmode="numeric" min="0" value="${esc(p.price ?? '')}" required></label>
-      <label>${T('OLD PRICE (FOR A DISCOUNT)', 'السعر قبل الخصم')}<input name="was" type="number" inputmode="numeric" min="0" value="${esc(p.was || '')}" placeholder="${T('Empty = no discount', 'سيبه فاضي لو مفيش خصم')}"></label>
+      <label>${T('OLD PRICE (FOR A DISCOUNT)', 'السعر قبل الخصم')}<input name="was" type="number" inputmode="numeric" min="0" value="${esc(p.was || '')}" placeholder="${T('Empty = no discount', 'اتركه فارغًا إذا لم يكن هناك خصم')}"></label>
       <label>${T('CATEGORY', 'القسم')}<select name="cat">${CATS.map(([k, l]) => `<option value="${k}"${p.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label>${T('BADGE', 'العلامة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'بدون')}</option>`).join('')}</select></label>
+      <label>${T('BADGE', 'الشارة')}<select name="badge">${BADGES.map(b => `<option value="${b}"${(p.badge || '') === b ? ' selected' : ''}>${b || T('NONE', 'بدون')}</option>`).join('')}</select></label>
       <label class="full">${T('SHORT LINE (UNDER THE NAME)', 'سطر قصير (تحت الاسم)')}<input name="meta" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
       <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
       <label>${T('MATERIAL', 'الخامة')}<input name="material" value="${esc(p.material || '')}" maxlength="40" placeholder="PLA"></label>
@@ -91,7 +91,7 @@ window.TDXAdminX = ctx => {
             <small class="${p.soldOut ? 'warn' : 'ok'}">${p.soldOut ? T('Sold out', 'نفد') : T('In stock', 'متاح')}</small>
             <button class="lnk" type="button" data-pedit="${esc(p.id)}">${editing === p.id ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div></div>
         ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص في الانتظار' : 'أشخاص في الانتظار')}</summary>
-          <p class="hint">${T('When it is back, message them:', 'لما المنتج يرجع، ابعتلهم رسالة:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
+          <p class="hint">${T('When it is back, message them:', 'عند توفر المنتج، أرسل لهم رسالة:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
           <button class="key" type="button" data-wdone="${esc(p.id)}">${T('CLEAR LIST', 'مسح القائمة')}</button></details>` : ''}
         ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>
       ${moveBox()}`;
@@ -100,11 +100,11 @@ window.TDXAdminX = ctx => {
   // ---------- MOVE CHANGES: what the owner tried on the test copy (kept on that phone) goes to the real shop in one step ----------
   const pack = () => JSON.stringify({ app: '3divory', v: 1, at: new Date().toISOString(), catalog: TDXCat.testGet(), codes: lsGet('codes') });
   const moveBox = () => TEST ? `<details class="ad-box px-move"><summary>📦 ${T('Move these changes to the real site', 'نقل التعديلات للموقع الأصلي')}</summary>
-      <p class="hint">${T('Everything you changed here (prices, sold out, edits, new figures with their photos, Make Your Own, promo codes) in one file. Open the admin of the real site, then Products → Bring changes from the test copy.', 'كل التعديلات اللي عملتها هنا (الأسعار، المنتجات اللي نفدت، التعديلات، المنتجات الجديدة بصورها، تصميمك الخاص، أكواد الخصم) في ملف واحد. افتح أدمن الموقع الأصلي، ومن المنتجات اختار ← استيراد التعديلات من نسخة التجربة.')}</p>
+      <p class="hint">${T('Everything you changed here (prices, sold out, edits, new figures with their photos, Make Your Own, promo codes) in one file. Open the admin of the real site, then Products → Bring changes from the test copy.', 'جميع التعديلات التي أجريتها هنا (الأسعار، المنتجات التي نفدت، التعديلات، المنتجات الجديدة بصورها، تصميمك الخاص، أكواد الخصم) في ملف واحد. افتح لوحة تحكم الموقع الأصلي، ثم من المنتجات اختر ← استيراد التعديلات من نسخة التجربة.')}</p>
       <div class="px-btns"><button class="btn" type="button" data-mvfile>⬇ ${T('DOWNLOAD FILE', 'تحميل الملف')}</button><button class="key" type="button" data-mvcopy>${T('COPY AS TEXT', 'نسخ كنص')}</button></div>
       <p class="mv-msg" aria-live="polite"></p></details>`
     : `<details class="ad-box px-move"><summary>📥 ${T('Bring changes from the test copy', 'استيراد التعديلات من نسخة التجربة')}</summary>
-      <p class="hint">${T('Pick the file you downloaded from the test admin, or paste the copied text. It replaces the current product changes and promo codes here.', 'اختار الملف اللي حمّلته من أدمن التجربة، أو الصق النص اللي نسخته. التعديلات دي هتحل محل تعديلات المنتجات وأكواد الخصم الحالية.')}</p>
+      <p class="hint">${T('Pick the file you downloaded from the test admin, or paste the copied text. It replaces the current product changes and promo codes here.', 'اختر الملف الذي حمّلته من لوحة تحكم التجربة، أو الصق النص الذي نسخته. ستحل هذه التعديلات محل تعديلات المنتجات وأكواد الخصم الحالية.')}</p>
       <label>${T('FILE', 'الملف')}<input type="file" accept=".json,application/json,text/plain" data-mvin></label>
       <label>${T('OR PASTE THE TEXT', 'أو الصق النص')}<textarea rows="3" data-mvtext placeholder='{"app":"3divory",...}'></textarea></label>
       <div class="px-btns"><button class="btn" type="button" data-mvgo>${T('APPLY TO THE REAL SITE', 'تطبيق على الموقع الأصلي')}</button></div>
@@ -113,19 +113,19 @@ window.TDXAdminX = ctx => {
   async function bringIn(btn) {
     const box = btn.closest('.px-move'), file = box.querySelector('[data-mvin]').files[0];
     let d; try { d = JSON.parse(file ? await file.text() : box.querySelector('[data-mvtext]').value) } catch (e) { d = null }
-    if (!d || d.app !== '3divory' || !d.catalog) return mvSay(T('This is not a 3DIVORY changes file.', 'ده مش ملف تعديلات 3DIVORY.'));
+    if (!d || d.app !== '3divory' || !d.catalog) return mvSay(T('This is not a 3DIVORY changes file.', 'هذا ليس ملف تعديلات 3DIVORY.'));
     const c = TDXCat.clean(d.catalog), nNew = c.added.length, nEd = Object.keys(c.over).length, nCodes = Array.isArray(d.codes) ? d.codes.length : 0;
-    if (!confirm(T(`Apply to the real site: ${nEd} edited, ${nNew} new figures, ${nCodes} promo codes? This replaces the current changes.`, `تطبّق على الموقع الأصلي: ${nEd} منتج متعدل، ${nNew} منتج جديد، ${nCodes} كود خصم؟ ده هيستبدل التعديلات الحالية.`))) return;
+    if (!confirm(T(`Apply to the real site: ${nEd} edited, ${nNew} new figures, ${nCodes} promo codes? This replaces the current changes.`, `تطبيق على الموقع الأصلي: ${nEd} منتج معدّل، ${nNew} منتج جديد، ${nCodes} كود خصم؟ ستحل هذه التعديلات محل التعديلات الحالية.`))) return;
     btn.disabled = true;
     try {
       const pics = [...c.added, ...Object.values(c.over)].filter(x => x && typeof x.img === 'string' && x.img.startsWith('data:'));
       let i = 0;
-      for (const x of pics) { mvSay(T(`Uploading photos ${++i}/${pics.length}...`, `بيرفع الصور ${i}/${pics.length}...`)); x.img = (await src.img(x.img)).url; if (!x.img) throw new Error('img') }
+      for (const x of pics) { mvSay(T(`Uploading photos ${++i}/${pics.length}...`, `جاري رفع الصور ${i}/${pics.length}...`)); x.img = (await src.img(x.img)).url; if (!x.img) throw new Error('img') }
       mvSay(T('Saving...', 'جاري الحفظ...'));
       cat = TDXCat.clean((await src.saveCatalog(c)).catalog);
       if (Array.isArray(d.codes)) codes = (await src.saveCodes(d.codes)).codes;
-      draw(); mvSay(T('Done ✓ The real site shows the changes in a few seconds.', 'تم ✓ التعديلات هتظهر على الموقع الأصلي خلال ثواني.'));
-    } catch (e) { btn.disabled = false; mvSay(T('Could not finish. Check the connection and try again.', 'مقدرناش نكمّل. اتأكد من الإنترنت وحاول تاني.')) }
+      draw(); mvSay(T('Done ✓ The real site shows the changes in a few seconds.', 'تم ✓ ستظهر التعديلات على الموقع الأصلي خلال ثوانٍ.'));
+    } catch (e) { btn.disabled = false; mvSay(T('Could not finish. Check the connection and try again.', 'تعذّر الإكمال. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.')) }
   }
 
   // ---------- PROMO CODES tab: the owner adds, changes, pauses and deletes discount codes ----------
@@ -138,10 +138,10 @@ window.TDXAdminX = ctx => {
         <button class="btn" type="submit">+ ${T('ADD CODE', 'إضافة كود')}</button></form>
       ${codes.length ? `<ul class="cd-list">${codes.map((k, i) => `<li class="${k.on !== false ? '' : 'off'}"><b>${esc(k.code)}</b>
         <span class="cd-pct"><input type="number" min="1" max="90" value="${+k.pct}" data-cpct="${i}" aria-label="%">%</span>
-        <small>${T('used', 'اتستخدم')} ${+k.uses || 0}×</small>
+        <small>${T('used', 'استُخدم')} ${+k.uses || 0}×</small>
         <label class="sw" title="${T('On / off', 'مفعّل / متوقف')}"><input type="checkbox" data-con="${i}"${k.on !== false ? ' checked' : ''}><span></span></label>
         <em class="cd-st">${k.on !== false ? T('ON', 'مفعّل') : T('OFF', 'متوقف')}</em>
-        <button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'حذف')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet.', 'لسه مفيش أكواد.')}</p>`}</section>`;
+        <button class="lnk danger" type="button" data-cdel="${i}">${T('Delete', 'حذف')}</button></li>`).join('')}</ul>` : `<p class="hint">${T('No codes yet.', 'لا توجد أكواد حاليًا.')}</p>`}</section>`;
   }
 
   // ---------- INBOX tab: reviews to approve, custom figure requests ----------
@@ -159,9 +159,9 @@ window.TDXAdminX = ctx => {
       <div class="ib-btns"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(c.phone)}?text=${encodeURIComponent(`Hi ${c.name}! Thanks for your custom figure request (${c.character}) at 3DIVORY 🙌`)}">WHATSAPP</a>
         ${c.status !== 'done' ? `<button class="key" type="button" data-cudone="${esc(c.id)}">✓ ${T('DONE', 'تم')}</button>` : ''}<button class="key danger" type="button" data-cudel="${esc(c.id)}">${T('DELETE', 'حذف')}</button></div></li>`;
     return `<h2>${T('Custom figure requests', 'طلبات التصميم الخاص')} · ${cu.filter(c => c.status !== 'done').length}</h2>
-      ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'لسه مفيش طلبات.')}</p>`}
+      ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'لا توجد طلبات بعد.')}</p>`}
       <h2>${T('Reviews to approve', 'تقييمات في انتظار موافقتك')} · ${wait.length}</h2>
-      ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'مفيش حاجة في الانتظار.')}</p>`}
+      ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'لا يوجد شيء في الانتظار.')}</p>`}
       ${okd.length ? `<details class="ad-more"><summary>${T('Reviews on the site', 'التقييمات المنشورة')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
   }
 
@@ -183,7 +183,7 @@ window.TDXAdminX = ctx => {
         <p class="ox-text">${esc(text).replace(/\n/g, '<br>')}</p>
         <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(o.phone)}?text=${encodeURIComponent(text)}">${T('SEND', 'إرسال')}</a></details>` : ''}
       <details class="ox-box ox-note"${o.note ? ' open' : ''}><summary>📝 ${T('Private note', 'ملاحظة خاصة')}${o.note ? ' ✓' : ''}</summary>
-        <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'اتصلت بيه، هيستلم بكرة بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></details>`;
+        <textarea data-note="${esc(o.no)}" rows="2" maxlength="1000" placeholder="${T('Called, will receive tomorrow after 5...', 'مثال: تم التواصل مع العميل، الاستلام غدًا بعد 5...')}">${esc(o.note || '')}</textarea><small class="ox-saved" data-saved="${esc(o.no)}"></small></details>`;
   }
 
   // ---------- Excel download ----------
@@ -191,7 +191,7 @@ window.TDXAdminX = ctx => {
   function excelBox() {
     if (!xlOpen) return `<button class="key xl-btn" type="button" data-xl>⬇ EXCEL</button>`;
     return `<div class="ad-box xl-box"><b>⬇ ${T('Download orders as Excel', 'تحميل الطلبات Excel')}</b>
-      <div class="ox-picks">${[['month', T('This month', 'الشهر ده')], ['last', T('Last month', 'الشهر اللي فات')], ['all', T('All', 'الكل')]].map(([k, l]) => `<button class="key${xlPer === k ? ' on' : ''}" type="button" data-xlp="${k}">${l}</button>`).join('')}</div>
+      <div class="ox-picks">${[['month', T('This month', 'هذا الشهر')], ['last', T('Last month', 'الشهر الماضي')], ['all', T('All', 'الكل')]].map(([k, l]) => `<button class="key${xlPer === k ? ' on' : ''}" type="button" data-xlp="${k}">${l}</button>`).join('')}</div>
       <button class="btn xl-go" type="button" data-xlgo>⬇ ${T('DOWNLOAD', 'تحميل')}</button> <button class="key" type="button" data-xl>${T('CLOSE', 'إغلاق')}</button></div>`;
   }
   function excel(btn) {
@@ -211,7 +211,7 @@ window.TDXAdminX = ctx => {
       const name = `3divory-orders-${xlPer === 'all' ? 'all' : range[0].toLocaleString('en-US', { month: 'short' }).toLowerCase() + '-' + range[0].getFullYear()}.xlsx`;
       TDXXlsx.download(TDXXlsx.make(rows, { rtl: TDX.LANG === 'ar' }), name);
       btn.disabled = false; btn.textContent = `✓ ${os.length} ${T('orders', 'طلب')}`;
-    }).catch(() => { btn.disabled = false; btn.textContent = T('DID NOT WORK, TRY AGAIN', 'حصلت مشكلة، حاول تاني') });
+    }).catch(() => { btn.disabled = false; btn.textContent = T('DID NOT WORK, TRY AGAIN', 'حدثت مشكلة، حاول مرة أخرى') });
   }
 
   // ---------- clicks, changes, forms ----------
@@ -222,19 +222,19 @@ window.TDXAdminX = ctx => {
     if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
     if (q('[data-pcancel]')) { adding = false; editing = ''; draw(); return true }
     if ((b = q('[data-pedit]'))) { editing = editing === b.dataset.pedit ? '' : b.dataset.pedit; adding = false; draw(); return true }
-    if ((b = q('[data-pdel]'))) { if (!confirm(T('Delete this figure from the shop?', 'حذف المنتج ده من المتجر؟'))) return true; cat.added = cat.added.filter(p => p.id !== b.dataset.pdel); delete cat.over[b.dataset.pdel]; editing = ''; await saveCat(); draw(); return true }
+    if ((b = q('[data-pdel]'))) { if (!confirm(T('Delete this figure from the shop?', 'حذف هذا المنتج من المتجر؟'))) return true; cat.added = cat.added.filter(p => p.id !== b.dataset.pdel); delete cat.over[b.dataset.pdel]; editing = ''; await saveCat(); draw(); return true }
     if ((b = q('[data-wdone]'))) { await src.waitsDone(b.dataset.wdone).catch(() => {}); waits = waits.filter(w => w.pid !== b.dataset.wdone); draw(); return true }
-    if ((b = q('[data-cdel]'))) { if (!confirm(T('Delete this code?', 'حذف الكود ده؟'))) return true; codes.splice(+b.dataset.cdel, 1); codes = (await src.saveCodes(codes)).codes; draw(); return true }
+    if ((b = q('[data-cdel]'))) { if (!confirm(T('Delete this code?', 'حذف هذا الكود؟'))) return true; codes.splice(+b.dataset.cdel, 1); codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if ((b = q('[data-rok]'))) { b.disabled = true; await src.review(b.dataset.rok, 'ok').catch(() => {}); inbox = null; draw(); return true }
-    if ((b = q('[data-rdel]'))) { if (!confirm(T('Delete this review?', 'حذف التقييم ده؟'))) return true; await src.review(b.dataset.rdel, 'delete').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-rdel]'))) { if (!confirm(T('Delete this review?', 'حذف هذا التقييم؟'))) return true; await src.review(b.dataset.rdel, 'delete').catch(() => {}); inbox = null; draw(); return true }
     if ((b = q('[data-cudone]'))) { await src.custom(b.dataset.cudone, 'done').catch(() => {}); inbox = null; draw(); return true }
-    if ((b = q('[data-cudel]'))) { if (!confirm(T('Delete this request?', 'حذف الطلب ده؟'))) return true; await src.custom(b.dataset.cudel, 'delete').catch(() => {}); inbox = null; draw(); return true }
+    if ((b = q('[data-cudel]'))) { if (!confirm(T('Delete this request?', 'حذف هذا الطلب؟'))) return true; await src.custom(b.dataset.cudel, 'delete').catch(() => {}); inbox = null; draw(); return true }
     if ((b = q('[data-msg]'))) { const [no, k] = b.dataset.msg.split(':'); pickMsg[no] = k; draw(); return true }
     if (q('[data-xl]')) { xlOpen = !xlOpen; draw(); return true }
     if ((b = q('[data-xlp]'))) { xlPer = b.dataset.xlp; draw(); return true }
     if ((b = q('[data-xlgo]'))) { excel(b); return true }
     if (q('[data-mvfile]')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()], { type: 'application/json' })); a.download = '3divory-changes-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); mvSay(T('Downloaded ✓', 'تم التحميل ✓')); return true }
-    if (q('[data-mvcopy]')) { navigator.clipboard.writeText(pack()).then(() => mvSay(T('Copied ✓ Paste it in the real admin.', 'تم النسخ ✓ الصقه في أدمن الموقع الأصلي.')), () => mvSay(T('Copy did not work, use DOWNLOAD FILE.', 'النسخ مانجحش، استخدم تحميل الملف.'))); return true }
+    if (q('[data-mvcopy]')) { navigator.clipboard.writeText(pack()).then(() => mvSay(T('Copied ✓ Paste it in the real admin.', 'تم النسخ ✓ الصقه في لوحة تحكم الموقع الأصلي.')), () => mvSay(T('Copy did not work, use DOWNLOAD FILE.', 'تعذّر النسخ، استخدم تحميل الملف.'))); return true }
     if ((b = q('[data-mvgo]'))) { bringIn(b); return true }
     return false;
   }
@@ -242,15 +242,15 @@ window.TDXAdminX = ctx => {
     const t = e.target;
     if (t.dataset.price !== undefined) { setOver(t.dataset.price, 'price', Math.max(0, Math.round(+t.value || 0))); await saveCat(); return true }
     if (t.dataset.cust !== undefined) {
-      if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف تصميمك الخاص؟ القسم هيختفي من الموقع، ومش هيكون متاح طلب تصميمات خاصة جديدة.'))) { t.checked = true; return true }
+      if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف خدمة التصميم الخاص؟ سيختفي القسم من الموقع، ولن يتمكن العملاء من إرسال طلبات جديدة.'))) { t.checked = true; return true }
       cat.set = { ...(cat.set || {}), custom: t.checked }; await saveCat(); draw(); return true }
     if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
-    if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'الخصم من 1 لـ 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
+    if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'نسبة الخصم من 1 إلى 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.note !== undefined) {
       const no = t.dataset.note, s = document.querySelector(`[data-saved="${CSS.escape(no)}"]`);
       if (s) s.textContent = T('Saving...', 'جاري الحفظ...');
-      return src.note(no, t.value).then(r => { if (r && r.order) ctx.setOpen(no, r.order); if (s) s.textContent = '✓ ' + T('Saved', 'تم الحفظ') }).catch(() => { if (s) s.textContent = T('Not saved, try again', 'مقدرناش نحفظ، حاول تاني') }).then(() => true);
+      return src.note(no, t.value).then(r => { if (r && r.order) ctx.setOpen(no, r.order); if (s) s.textContent = '✓ ' + T('Saved', 'تم الحفظ') }).catch(() => { if (s) s.textContent = T('Not saved, try again', 'تعذّر الحفظ، حاول مرة أخرى') }).then(() => true);
     }
     return false;
   }
@@ -258,8 +258,8 @@ window.TDXAdminX = ctx => {
     const f = e.target;
     if (f.matches('[data-cadd]')) {
       e.preventDefault(); const code = f.code.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''), pct = Math.round(+f.pct.value);
-      if (!code || !(pct >= 1 && pct <= 90)) return alert(T('Write a code and a discount from 1 to 90%.', 'اكتب كود وخصم من 1 لـ 90%.')), true;
-      if (codes.some(k => k.code === code)) return alert(T('This code is already there.', 'الكود ده موجود بالفعل.')), true;
+      if (!code || !(pct >= 1 && pct <= 90)) return alert(T('Write a code and a discount from 1 to 90%.', 'اكتب الكود ونسبة خصم من 1 إلى 90%.')), true;
+      if (codes.some(k => k.code === code)) return alert(T('This code is already there.', 'هذا الكود موجود بالفعل.')), true;
       codes.push({ code, pct, on: true, uses: 0 }); codes = (await src.saveCodes(codes)).codes; draw(); return true;
     }
     if (f.matches('[data-pform]')) {
@@ -283,7 +283,7 @@ window.TDXAdminX = ctx => {
           setOver(id, 'hidden', !!(f.hidden && f.hidden.checked)); editing = '';
         }
         await saveCat(); draw();
-      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'أضف صورة للمنتج.') : T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')) }
+      } catch (x) { btn.disabled = false; btn.textContent = isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ'); alert(x.message === 'photo' ? T('Add a photo of the figure.', 'أضف صورة للمنتج.') : T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')) }
       return true;
     }
     return false;

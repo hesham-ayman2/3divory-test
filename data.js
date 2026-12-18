@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 4,
+ "version": 5,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
@@ -16,9 +16,9 @@ window.SITE_DEFAULT={
  },
  "shop": {
   "lead": "Real 3D printed figures. Find your fave and add it to the cart.",
-  "lead_ar": "مجسمات مطبوعة 3D بجودة عالية. اختار اللي يعجبك وضيفه للعربة.",
+  "lead_ar": "مجسمات مطبوعة بتقنية 3D بجودة عالية. اختر ما يناسبك وأضفه إلى العربة.",
   "note": "Prices shown are samples until the real price list is added.",
-  "note_ar": "الأسعار دي مبدئية."
+  "note_ar": "الأسعار المعروضة مبدئية."
  },
  "chat": {
   "delivery": {
@@ -145,7 +145,7 @@ window.SITE_DEFAULT={
  },
  "contact": {
   "lead": "Questions about a figure, an order or delivery? Follow us or message us on WhatsApp.",
-  "lead_ar": "عندك سؤال عن منتج أو طلب أو توصيل؟ تابعنا أو كلّمنا على واتساب.",
+  "lead_ar": "لديك استفسار عن منتج أو طلب أو توصيل؟ تابعنا أو تواصل معنا عبر واتساب.",
   "phone": "+20 100 874 8402",
   "whatsapp": "201008748402",
   "email": "",
@@ -993,6 +993,6 @@ window.SITE_DEFAULT={
   "instapayPhone": "01008748402",
   "instapayName": "3DIVORY",
   "cardNote": "Card payment is coming soon.",
-  "cardNote_ar": "الدفع بالكارت هيكون متاح قريب."
+  "cardNote_ar": "الدفع بالبطاقة سيكون متاحًا قريبًا."
  }
 };

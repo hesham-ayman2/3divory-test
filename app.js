@@ -44,7 +44,7 @@
   const pLink=p=>'product.html?id='+encodeURIComponent(p.id);
   const filt=$('filters');
   if(grid&&filt&&promo.length){
-    const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل من يوم لـ 3 أيام':'DELIVERY IN 1 TO 3 DAYS'}</span>`;
+    const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل خلال 1 إلى 3 أيام':'DELIVERY IN 1 TO 3 DAYS'}</span>`;
     // a simple 3D motif behind each figure, chosen from what the figure is
     const web=(()=>{let d='';const n=8,c=65;for(let i=0;i<n;i++){const t=i/n*2*Math.PI;d+=`M${c} ${c}L${(c+62*Math.cos(t)).toFixed(1)} ${(c+62*Math.sin(t)).toFixed(1)}`}
       for(const r of [16,30,44,58]){for(let i=0;i<n;i++){const t1=i/n*2*Math.PI,t2=(i+1)/n*2*Math.PI,tm=(t1+t2)/2,rm=r*.82;
@@ -288,7 +288,7 @@
   // a BACK button on every page but the home page: back to where you came from (or the shop)
   {const main=document.querySelector('main.wrap');if(main&&!document.querySelector('.backbar')){
     const bar=document.createElement('div');bar.className='backbar';
-    bar.innerHTML=`<a class="key back-btn" href="shop.html">${TDX.LANG==='ar'?'▶ رجوع':'◀ BACK'}</a>`;
+    bar.innerHTML=`<a class="key back-btn" href="shop.html">${TDX.LANG==='ar'?'▶ العودة':'◀ BACK'}</a>`;
     main.parentNode.insertBefore(bar,main);
     // BACK goes one level up: product/checkout -> shop, shop and other pages -> home
     const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
