@@ -217,8 +217,8 @@
     product: (lang, x) => (x.prods || []).map(x => `<div class="ch-prod"><img src="${esc(x.thumb || x.img)}" alt=""><span><b>${esc(x.name)}</b><em>${(x.opts || []).length ? x.opts.map(o => esc(L(o.ar, o.en, lang) + ' ' + money(o.price, lang))).join(' · ') : esc(money(x.price, lang))}</em></span>${btn('product.html?id=' + encodeURIComponent(x.id), L('اطلب الآن', 'Order now', lang), 'ghost')}</div>`).join(''),
     size: (lang, x) => { const ps = (x.prods || []).filter(y => y.height);
       if (!ps.length) { const hs = products().map(y => Number(y.height)).filter(Boolean), lo = Math.min(...hs), hi = Math.max(...hs);
-        return lines(L(`كل منتجاتنا جاهزة بمقاس ثابت، ومقاس كل واحد مكتوب في صفحته.${hs.length ? ` طولها من ${lo} لـ ${hi} سم تقريبًا.` : ''} قولّي اسم الشخصية وأنا أبلغ حضرتك بمقاسها بالظبط 👍`,
-          `All our figures are ready-made in a set size, shown on each figure's page.${hs.length ? ` They're about ${lo} to ${hi} cm tall.` : ''} Tell me the character and I'll give you its exact size 👍`, lang)) }
+        return lines(L(`مقاس كل مجسم بيختلف حسب الشخصية.${hs.length ? ` طولها من ${lo} لـ ${hi} سم تقريبًا.` : ''} كلمنا على واتساب وهنبلغ حضرتك بالمقاس بالظبط 👍`,
+          `Each figure's size depends on the character.${hs.length ? ` They're about ${lo} to ${hi} cm tall.` : ''} Message us on WhatsApp and we'll tell you its exact size 👍`, lang)) + acts(waBtn(lang)) }
       return ps.map(y => p(L(`${y.name} طوله حوالي ${y.height} سم`, `${y.name} is about ${y.height} cm tall`, lang) + (y.width ? L(` وعرضه ${y.width} سم.`, ` and ${y.width} cm wide.`, lang) : '.'))).join('') + build.product(lang, { prods: ps }) },
     prices: lang => { const min = Math.min(...products().map(x => Number(x.price) || Infinity));
       return lines(L(`أسعارنا بتبدأ من ${money(min, 'ar')}. قولّي الشخصية اللي عجبت حضرتك، وأبلغك بسعرها.`, `Our prices start from ${money(min, 'en')}. Tell me which character you like and I'll give you its price.`, lang)) + acts(shopBtn(lang)) },

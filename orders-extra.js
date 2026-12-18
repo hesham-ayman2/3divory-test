@@ -73,14 +73,9 @@ window.TDXAdminX = ctx => {
       <label>${T('SHORT LINE (ENGLISH)', 'سطر قصير تحت الاسم (إنجليزي)')}<input name="meta" dir="ltr" value="${esc(p.meta || '')}" maxlength="80" placeholder="Marvel · On base"></label>
       <label>${T('SHORT LINE (ARABIC)', 'سطر قصير تحت الاسم (عربي)')}<input name="meta_ar" dir="rtl" value="${esc(p.meta_ar || '')}" maxlength="80" placeholder="مارفل · على قاعدة"></label>
       <label>${T('SERIES', 'السلسلة')}<input name="series" value="${esc(p.series || '')}" maxlength="40" placeholder="MARVEL"></label>
-      <label>${T('MATERIAL (ENGLISH)', 'الخامة (إنجليزي)')}<input name="material" dir="ltr" value="${esc(p.material || '')}" maxlength="40" placeholder="PLA"></label>
-      <label>${T('MATERIAL (ARABIC)', 'الخامة (عربي)')}<input name="material_ar" dir="rtl" value="${esc(p.material_ar || '')}" maxlength="40" placeholder="PLA"></label>
-      <label>${T('HEIGHT (CM)', 'الطول (سم)')}<input name="height" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.height || '')}"></label>
-      <label>${T('WIDTH (CM)', 'العرض (سم)')}<input name="width" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.width || '')}"></label>
-      <label>${T('DEPTH (CM)', 'العمق (سم)')}<input name="depth" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(p.depth || '')}"></label>
-      <label>${T('WEIGHT (GRAMS)', 'الوزن (جرام)')}<input name="weight" type="number" inputmode="decimal" min="0" step="1" value="${esc(p.weight || '')}"></label>
-      <label class="full">${T('DESCRIPTION (ENGLISH)', 'الوصف (إنجليزي)')}<textarea name="desc" dir="ltr" rows="3" maxlength="1200">${esc(p.desc || '')}</textarea></label>
-      <label class="full">${T('DESCRIPTION (ARABIC)', 'الوصف (عربي)')}<textarea name="desc_ar" dir="rtl" rows="3" maxlength="1200">${esc(p.desc_ar || '')}</textarea></label>
+      <p class="hint full">${T('The description appears under DETAILS on the figure page. Leave an empty line for a new paragraph, and start a line with - to make a bullet.', 'يظهر الوصف تحت «التفاصيل» في صفحة المنتج. اترك سطرًا فارغًا لبدء فقرة جديدة، وابدأ السطر بعلامة - ليظهر كنقطة.')}</p>
+      <label class="full">${T('DESCRIPTION (ENGLISH)', 'الوصف (إنجليزي)')}<textarea name="desc" dir="ltr" rows="5" maxlength="1200" placeholder="A detailed figure, printed and hand-painted.&#10;&#10;- Comes on a base&#10;- Ready to display">${esc(p.desc || '')}</textarea></label>
+      <label class="full">${T('DESCRIPTION (ARABIC)', 'الوصف (عربي)')}<textarea name="desc_ar" dir="rtl" rows="5" maxlength="1200" placeholder="مجسم مطبوع بدقة عالية وملوّن يدويًا.&#10;&#10;- يأتي على قاعدة&#10;- جاهز للعرض">${esc(p.desc_ar || '')}</textarea></label>
       <div class="full px-opts"><b>${T('Ways it is sold (optional)', 'خيارات المنتج (اختياري)')}</b>
         <p class="hint">${T('For example 2 busts / 1 bust. The first option uses the product price above; customers pick one on the product page.', 'مثال: تمثالين / تمثال واحد. الخيار الأول سعره هو سعر المنتج أعلاه، ويختار العميل من بينها في صفحة المنتج.')}</p>
         <div class="px-optrows">${(p.opts || []).map((o, i) => optRow(o, i)).join('')}</div>
@@ -404,8 +399,8 @@ window.TDXAdminX = ctx => {
       e.preventDefault(); const id = f.dataset.pform, isNew = !id, btn = f.querySelector('button[type=submit]');
       const v = { name: f.name.value.trim(), price: Math.max(0, Math.round(+f.price.value || 0)), was: Math.max(0, Math.round(+f.was.value || 0)), cat: f.cat.value, badge: f.badge.value, meta: f.meta.value.trim(), desc: f.desc.value.trim() };
       const num = x => { const n = parseFloat(x); return n > 0 ? String(Math.round(n * 10) / 10) : '' };
-      Object.assign(v, { series: f.series.value.trim().toUpperCase(), height: num(f.height.value), width: num(f.width.value), depth: num(f.depth.value), weight: num(f.weight.value) });
-      Object.assign(v, { name_ar: f.name_ar.value.trim(), meta_ar: f.meta_ar.value.trim(), desc_ar: f.desc_ar.value.trim(), material: f.material.value.trim(), material_ar: f.material_ar.value.trim() });
+      Object.assign(v, { series: f.series.value.trim().toUpperCase(), height: '', width: '', depth: '', weight: '' });
+      Object.assign(v, { name_ar: f.name_ar.value.trim(), meta_ar: f.meta_ar.value.trim(), desc_ar: f.desc_ar.value.trim(), material: '', material_ar: '' });
       { const rows = [...f.querySelectorAll('.px-optrow')].map((r, i) => ({ k: r.dataset.k || String(i + 1), ar: r.querySelector('[name=opt_ar]').value.trim(), en: r.querySelector('[name=opt_en]').value.trim(), price: i === 0 ? v.price : Math.max(0, Math.round(+r.querySelector('[name=opt_price]').value || 0)) })).filter(o => o.en || o.ar);
         const ks = new Set(); rows.forEach((o, i) => { if (ks.has(o.k)) o.k = 'o' + (i + 1); ks.add(o.k) });
         if (rows.length === 1) return alert(T('Add at least two options, or delete the one option.', 'أضف خيارين على الأقل، أو احذف الخيار الوحيد.')), true;

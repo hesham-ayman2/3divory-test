@@ -123,7 +123,9 @@
     else{
       const st=style(p.style),catName=(CATS.find(c=>c[0]===p.cat)||['',''])[1];
       document.title=p.name+' · 3DIVORY';
-      const dim=v=>v?esc(v)+' CM':'—';
+      // the description from the admin page: blank line = new paragraph, a line starting with - or • = a bullet
+      const descHtml=t=>String(t).trim().split(/\n\s*\n/).map(b=>{const ls=b.split('\n').map(l=>l.trim()).filter(Boolean),li=ls.filter(l=>/^[-•*]\s*/.test(l));
+        return li.length===ls.length?`<ul>${ls.map(l=>`<li>${esc(l.replace(/^[-•*]\s*/,''))}</li>`).join('')}</ul>`:`<p>${ls.map(esc).join('<br>')}</p>`}).join('');
       const desc=L(p,'desc');
       // a figure sold in more than one way: pick 2 busts / 1 bust, the price and the cart line follow
       const ops=(p.opts||[]).map(o=>byId[p.id+'~'+o.k]).filter(Boolean),sel=ops.find(v=>v.optK===opt0)||ops[0],bid=sel?sel.id:p.id;
@@ -141,16 +143,7 @@
             <button class="add" type="button" id="pdAdd" data-id="${esc(bid)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
             <button class="btn buy-now" type="button" data-buy="${esc(bid)}"><span>BUY IT NOW</span></button>
           </div>`}
-          <h2 class="pd-sub">DETAILS</h2>
-          ${desc?`<p class="pd-desc">${esc(desc).replace(/\n/g,'<br>')}</p>`:''}
-          <dl class="stats">
-            <div><dt>HEIGHT</dt><dd>${dim(p.height)}</dd></div>
-            <div><dt>WIDTH</dt><dd>${dim(p.width)}</dd></div>
-            <div><dt>DEPTH</dt><dd>${dim(p.depth)}</dd></div>
-            ${p.weight?`<div><dt>WEIGHT</dt><dd>${esc(p.weight)} G</dd></div>`:''}
-            <div><dt>MATERIAL</dt><dd>${esc(L(p,'material'))||'—'}</dd></div>
-            <div><dt>CATEGORY</dt><dd>${esc(catName)}</dd></div>
-          </dl>
+          ${desc?`<h2 class="pd-sub">DETAILS</h2><div class="pd-desc">${descHtml(desc)}</div>`:''}
         </div>
       </div>
       ${polTabs()}
