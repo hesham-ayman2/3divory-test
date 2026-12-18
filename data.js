@@ -961,14 +961,14 @@ window.SITE_DEFAULT={
   {
    "badge": "NEW",
    "cat": "anime",
-   "cut": "img/cut-goku.webp",
+   "cut": "img/cut-goku2.webp",
    "depth": "",
    "desc": "",
    "desc_ar": "",
    "height": "",
    "hidden": false,
    "id": "goku",
-   "img": "img/goku-r.jpg",
+   "img": "img/goku-n.jpg",
    "material": "PLA",
    "material_ar": "PLA",
    "meta": "",
@@ -977,7 +977,7 @@ window.SITE_DEFAULT={
    "price": 2000,
    "series": "DRAGON BALL",
    "style": "kaioken",
-   "thumb": "img/goku-rs.jpg",
+   "thumb": "img/goku-ns.jpg",
    "width": ""
   }
  ],
