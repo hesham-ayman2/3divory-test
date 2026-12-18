@@ -5,9 +5,9 @@
   const root = document.getElementById('od'), { esc, egp, LANG } = TDX, S = window.SITE_DEFAULT || {};
   const T = (en, ar) => LANG === 'ar' ? ar : en;
   const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
-  const ST = { pending: T('WAITING FOR PAYMENT', 'مستني الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'بيتجهز'), shipped: T('SHIPPED', 'اتشحن'), delivered: T('DELIVERED', 'اتسلم'), cancelled: T('CANCELLED', 'اتلغى') };
+  const ST = { pending: T('WAITING FOR PAYMENT', 'في انتظار الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'جاري التجهيز'), shipped: T('SHIPPED', 'تم الشحن'), delivered: T('DELIVERED', 'تم الاستلام'), cancelled: T('CANCELLED', 'ملغي') };
   const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
-  const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE YOUR OWN (custom)', 'اعمله على مزاجك (كاستم)') });
+  const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE YOUR OWN (custom)', 'تصميمك الخاص') });
   const when = s => { try { return new Date(s).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch (e) { return s } };
   const num = n => (Number(n) || 0).toLocaleString('en-US');
 
@@ -80,10 +80,10 @@
     const setup = TEST && !lockHash();
     root.innerHTML = `<h1 class="ph">${T('3DIVORY Admin', 'أدمن 3DIVORY')}</h1>
       <form class="mform od-login panel" id="odLogin">
-      ${setup ? `<p class="hint full">${T('First time on this device: choose an admin password. Keep it to yourself.', 'أول مرة على الجهاز ده: اختار باسورد للأدمن. خليه معاك انت بس.')}</p>` : ''}
+      ${setup ? `<p class="hint full">${T('First time on this device: choose an admin password. Keep it to yourself.', 'أول مرة تفتح الأدمن من الجهاز ده: اختار باسورد، وخليه معاك إنت بس.')}</p>` : ''}
       <label class="full">${setup ? T('NEW PASSWORD', 'باسورد جديد') : T('PASSWORD', 'الباسورد')}<input name="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 6 : 1}" required></label>
-      ${setup ? `<label class="full">${T('TYPE IT AGAIN', 'اكتبه تاني')}<input name="pw2" type="password" autocomplete="new-password" required></label>` : ''}
-      <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${setup ? T('SAVE & OPEN', 'احفظ وافتح') : T('OPEN', 'افتح')}</button></div></form>`;
+      ${setup ? `<label class="full">${T('TYPE IT AGAIN', 'أكّد الباسورد')}<input name="pw2" type="password" autocomplete="new-password" required></label>` : ''}
+      <p class="ferr full" role="alert">${esc(msg || '')}</p><div class="full fbtn"><button class="btn" type="submit">${setup ? T('SAVE & OPEN', 'حفظ ودخول') : T('OPEN', 'دخول')}</button></div></form>`;
     root.querySelector('input').focus();
   }
   root.addEventListener('submit', async e => {
@@ -92,7 +92,7 @@
     if (!TEST) { pw = v; try { sessionStorage.setItem('3divory-pw', pw) } catch (x) {} return load() }
     if (!lockHash()) {
       if (v.length < 6) return login(T('Use at least 6 characters.', 'استخدم 6 حروف أو أرقام على الأقل.'));
-      if (v !== e.target.pw2.value) return login(T('The two passwords are not the same.', 'الباسوردين مش زي بعض.'));
+      if (v !== e.target.pw2.value) return login(T('The two passwords are not the same.', 'الباسوردين مش متطابقين.'));
       try { localStorage.setItem(LOCK_KEY, await sha(v)) } catch (x) {}
     }
     const h = await sha(v);
@@ -132,7 +132,7 @@
     }).catch(e => {
       if (quiet) return;
       pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {}
-      login(e.status === 401 ? T('Wrong password.', 'الباسورد غلط.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات لسه مش متظبطة على Cloudflare.') : T('Could not load the orders. Try again.', 'معرفناش نجيب الطلبات. جرب تاني.'));
+      login(e.status === 401 ? T('Wrong password.', 'الباسورد غلط.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات لسه مش مربوطة على Cloudflare.') : T('Could not load the orders. Try again.', 'مقدرناش نحمّل الطلبات، حاول تاني.'));
     }).finally(() => root.removeAttribute('aria-busy'));
   }
 
@@ -194,13 +194,13 @@
     const sales = ok.reduce((s, o) => s + (+o.total || 0), 0);
     return { all: orders.length, n: ok.length, sales, pending: orders.filter(o => o.status === 'pending').length, figures: ok.reduce((s, o) => s + items(o).reduce((a, i) => a + i.q, 0), 0), avg: ok.length ? Math.round(sales / ok.length) : 0, cancelled: orders.filter(o => o.status === 'cancelled').length };
   }
-  const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'عن اللي قبله')}</small>`;
+  const change = (now, was) => !was ? '' : `<small class="${now >= was ? 'up' : 'down'}">${now >= was ? '▲' : '▼'} ${Math.abs(Math.round((now - was) / was * 100))}% ${T('vs before', 'عن الفترة اللي قبلها')}</small>`;
 
   // a list of bars: label, value, the number shown, and what the hover/tap tooltip says
   const bars = (rows, unit) => {
     const max = Math.max(1, ...rows.map(r => r.v));
     return rows.length ? `<ul class="ad-bars">${rows.map(r => `<li title="${esc(r.tip || '')}"><span>${esc(r.k)}</span><i><b style="width:${Math.max(2, r.v / max * 100)}%"></b></i><em>${esc(r.show != null ? r.show : num(r.v) + (unit || ''))}</em></li>`).join('')}</ul>`
-      : `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`;
+      : `<p class="hint">${T('Nothing yet.', 'لسه مفيش بيانات.')}</p>`;
   };
   function days(orders, [a, b]) {                           // sales per day (or per month for all time)
     const all = period === 'all', key = d => all ? `${d.getFullYear()}-${d.getMonth()}` : `${d.getDate()}`;
@@ -227,21 +227,21 @@
     const pay = {}; now.filter(done).forEach(o => { const k = o.pay || '?', x = pay[k] || (pay[k] = { n: 0, m: 0 }); x.n++; x.m += +o.total || 0 });
     const st = {}; now.forEach(o => { st[o.status] = (st[o.status] || 0) + 1 });
     const tile = (label, value, extra) => `<div class="ad-tile"><small>${label}</small><b>${value}</b>${extra || ''}</div>`;
-    return `<div class="filters ad-period">${[['today', T('TODAY', 'النهارده')], ['month', T('THIS MONTH', 'الشهر ده')], ['last', T('LAST MONTH', 'الشهر اللي فات')], ['all', T('ALL TIME', 'من الأول')]]
+    return `<div class="filters ad-period">${[['today', T('TODAY', 'النهارده')], ['month', T('THIS MONTH', 'الشهر ده')], ['last', T('LAST MONTH', 'الشهر اللي فات')], ['all', T('ALL TIME', 'من البداية')]]
         .map(([k, l]) => `<button class="key${period === k ? ' on' : ''}" type="button" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="ad-tiles">
         ${tile(T('SALES', 'المبيعات'), egp(s.sales), p ? change(s.sales, p.sales) : '')}
-        ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'اتلغى')}</small>` : ''))}
-        ${tile(T('FIGURES SOLD', 'قطع اتباعت'), num(s.figures))}
+        ${tile(T('ORDERS', 'الطلبات'), num(s.n), (p ? change(s.n, p.n) : '') + (s.cancelled ? `<small>${s.cancelled} ${T('cancelled', 'ملغي')}</small>` : ''))}
+        ${tile(T('FIGURES SOLD', 'القطع المباعة'), num(s.figures))}
         ${tile(T('AVERAGE ORDER', 'متوسط الطلب'), egp(s.avg))}
-        ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'مستني إنستاباي')}</small><b>${num(waiting)}</b></button>` : ''}
-        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاج تتعمل')}</small><b>${num(todo)}</b></button>
+        ${waiting ? `<button class="ad-tile todo pend" type="button" data-todo="pending"><small>${T('WAITING FOR INSTAPAY', 'في انتظار إنستاباي')}</small><b>${num(waiting)}</b></button>` : ''}
+        <button class="ad-tile todo" type="button" data-todo="new"><small>${T('TO DO NOW', 'محتاجة تجهيز')}</small><b>${num(todo)}</b></button>
       </div>
-      ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش.')}</p>`}</section>`}
+      ${period === 'today' ? '' : `<section class="panel ad-box wide"><h2>${period === 'all' ? T('SALES PER MONTH', 'المبيعات كل شهر') : T('SALES PER DAY', 'المبيعات كل يوم')}</h2>${days(now, r) || `<p class="hint">${T('Nothing yet.', 'لسه مفيش بيانات.')}</p>`}</section>`}
       <div class="ad-grid">
-        <section class="panel ad-box"><h2>${T('TOP FIGURES', 'أكتر منتجات اتباعت')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
-          .map(([id, t]) => ({ k: NAMES[id] || id, v: t.q, show: `${t.q} · ${egp(t.m)}`, tip: `${NAMES[id] || id}: ${t.q} ${T('sold', 'اتباع')}, ${egp(t.m)}` })))}</section>
-        <section class="panel ad-box"><h2>${T('WHERE ORDERS GO', 'الطلبات رايحة فين')}</h2>${bars(Object.entries(gov).sort((a, b) => b[1] - a[1]).slice(0, 8)
+        <section class="panel ad-box"><h2>${T('TOP FIGURES', 'الأكثر مبيعًا')}</h2>${bars(Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 8)
+          .map(([id, t]) => ({ k: NAMES[id] || id, v: t.q, show: `${t.q} · ${egp(t.m)}`, tip: `${NAMES[id] || id}: ${t.q} ${T('sold', 'مباع')}, ${egp(t.m)}` })))}</section>
+        <section class="panel ad-box"><h2>${T('WHERE ORDERS GO', 'الطلبات حسب المحافظة')}</h2>${bars(Object.entries(gov).sort((a, b) => b[1] - a[1]).slice(0, 8)
           .map(([k, v]) => ({ k, v, tip: `${k}: ${v} ${T('orders', 'طلب')}` })), ' ' + T('orders', 'طلب'))}</section>
         <section class="panel ad-box"><h2>${T('PAYMENT', 'طريقة الدفع')}</h2>${bars(Object.entries(pay).sort((a, b) => b[1].n - a[1].n)
           .map(([k, x]) => ({ k: PAY[k] || k, v: x.n, show: `${x.n} · ${egp(x.m)}`, tip: `${PAY[k] || k}: ${x.n} ${T('orders', 'طلب')}, ${egp(x.m)}` })))}</section>
@@ -254,17 +254,17 @@
     const t = TEST ? tgLocal() : null, connected = TEST ? !!t.chat : tg.chat, hasToken = TEST || tg.token;
     const botSteps = `<li>${T('In Telegram, open', 'في Telegram، افتح')} <b>@BotFather</b> ${T('and send', 'وابعتله')} <code>/newbot</code>. ${T('Pick a name, then a username ending in "bot".', 'اختار اسم، وبعدين username آخره "bot".')}</li>
         <li>${T('BotFather gives you a key (token) like', 'BotFather هيديك مفتاح (token) شكله كده')} <code>123456:ABC-...</code>. ${TEST ? T('Paste it here (it stays on this phone only):', 'الصقه هنا (بيفضل على الموبايل ده بس):') : T('Put it in Cloudflare: Worker → Settings → Variables and Secrets → add a Secret named', 'حطه في Cloudflare: Worker ← Settings ← Variables and Secrets ← ضيف Secret اسمه')} ${TEST ? `<input class="ad-token" data-token type="password" autocomplete="off" placeholder="123456:ABC-...">` : '<code>TELEGRAM_BOT_TOKEN</code>'}</li>
-        <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram ودوس START (أو ابعتله أي رسالة).')}</li>
-        <li>${T('Then press:', 'وبعدين دوس:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT', 'ربط Telegram')}</button></li>`;
+        <li>${T('Open your new bot in Telegram, press START (or send it any message).', 'افتح البوت الجديد في Telegram واضغط START (أو ابعتله أي رسالة).')}</li>
+        <li>${T('Then press:', 'وبعدين اضغط:')} <button class="key" type="button" data-act="tgconnect">${T('CONNECT', 'ربط Telegram')}</button></li>`;
     const ntfyTopic = TEST ? '3divory-test-gd3o50iu' : topic;
     return `<section class="panel ad-box wide ad-alerts"><h2>🔔 ${T('NEW ORDER ALERTS', 'تنبيه الطلبات الجديدة')}</h2>
-      <h3>${T('1 · ntfy app', '1 · أبلكيشن ntfy')}</h3>
-      ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'نزّل الأبلكيشن المجاني')} <b>ntfy</b>.</li>
-        <li>${T('Tap + and subscribe to:', 'دوس + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li></ol>
+      <h3>${T('1 · ntfy app', '1 · تطبيق ntfy')}</h3>
+      ${ntfyTopic ? `<ol class="ad-steps"><li>${T('Install the free app', 'نزّل التطبيق المجاني')} <b>ntfy</b>.</li>
+        <li>${T('Tap + and subscribe to:', 'اضغط + واشترك في:')} <code>${esc(ntfyTopic)}</code>${TEST ? ` (${T('test channel', 'قناة التجربة')})` : ''}</li></ol>
         <button class="key" type="button" data-act="${TEST ? 'ntfytest' : 'testping'}">${T('SEND TEST', 'إرسال تجربة')}</button>`
-        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش متظبط: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
+        : `<p class="hint">${T('Not set up yet: the NTFY_TOPIC setting is missing on Cloudflare.', 'لسه مش جاهز: إعداد NTFY_TOPIC مش موجود على Cloudflare.')}</p>`}
       <details class="ad-more"><summary>${T('Optional: Telegram instead', 'اختياري: Telegram بداله')}</summary>
-      ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل. كل طلب جديد هيوصلك رسالة من البوت بتاعك.')}</p>
+      ${connected ? `<p class="ok">✓ ${T('Telegram is connected. Every new order comes as a message from your bot.', 'Telegram متوصل، وهيوصلك من البوت رسالة مع كل طلب جديد.')}</p>
         <button class="key" type="button" data-act="testping">${T('SEND TEST', 'إرسال تجربة')}</button>${TEST ? `<button class="key" type="button" data-act="tgoff">${T('DISCONNECT', 'فصل')}</button>` : ''}`
         : hasToken || TEST ? `<ol class="ad-steps">${botSteps}</ol>` : `<ol class="ad-steps">${botSteps}</ol><p class="hint">${T('After adding the secret, open this page again.', 'بعد ما تضيف الـ Secret، افتح الصفحة دي تاني.')}</p>`}
       <p class="ad-msg" aria-live="polite"></p></details>
@@ -283,7 +283,7 @@
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
           <b>${unread.has(o.no) ? '<mark class="ad-new">NEW!</mark> ' : ''}#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
         ${open[o.no] ? detail(open[o.no]) : ''}</li>`).join('')}</ul>`
-        : `<p class="locked">${T('No orders here yet.', 'مفيش طلبات هنا لسه.')}</p>`}`;
+        : `<p class="locked">${T('No orders here yet.', 'لسه مفيش طلبات هنا.')}</p>`}`;
   }
 
   function detail(o) {
@@ -309,8 +309,8 @@
     const active = document.activeElement && document.activeElement.matches('[data-search]');
     const tabBtn = (k, ic, en, ar, n) => `<button class="ad-tab${tab === k ? ' on' : ''}" type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}"><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${T(en, ar)}</span>${n ? `<mark class="ad-new">${n}</mark>` : ''}</button>`;
     root.innerHTML = `<header class="ad-top"><h1>3DIVORY <small>${T('Admin', 'الأدمن')}</small></h1>
-        <div class="ad-top-act"><button class="ic-btn" type="button" data-act="reload" aria-label="${T('Refresh', 'تحديث')}" title="${T('Refresh', 'تحديث')}">⟳</button><button class="ic-btn" type="button" data-act="lock" aria-label="${T('Lock', 'اقفل')}" title="${T('Lock', 'اقفل')}">🔒</button></div></header>
-      ${TEST ? `<details class="ad-test"><summary>🧪 ${T('Test copy', 'نسخة تجربة')}</summary><p>${T('These are only the orders placed from this phone (and test orders from other phones, without personal details).', 'دي الطلبات اللي اتعملت من الموبايل ده بس (وطلبات التجربة من موبايلات تانية من غير بيانات شخصية).')}</p>
+        <div class="ad-top-act"><button class="ic-btn" type="button" data-act="reload" aria-label="${T('Refresh', 'تحديث')}" title="${T('Refresh', 'تحديث')}">⟳</button><button class="ic-btn" type="button" data-act="lock" aria-label="${T('Lock', 'إغلاق')}" title="${T('Lock', 'إغلاق')}">🔒</button></div></header>
+      ${TEST ? `<details class="ad-test"><summary>🧪 ${T('Test copy', 'نسخة تجربة')}</summary><p>${T('These are only the orders placed from this phone (and test orders from other phones, without personal details).', 'هنا بتظهر الطلبات اللي اتعملت من الموبايل ده بس (وطلبات التجربة من أجهزة تانية من غير بيانات شخصية).')}</p>
         <div class="ad-test-btns"><a class="key" href="shop.html">${T('VIEW SHOP', 'عرض المتجر')}</a>${list.length ? `<button class="key danger" type="button" data-act="wipe">🗑 ${T('CLEAR TEST ORDERS', 'مسح طلبات التجربة')}</button>` : ''}</div></details>` : ''}
       <nav class="ad-tabs" role="tablist">
         ${tabBtn('sum', '📊', 'Home', 'الرئيسية')}${tabBtn('list', '📋', 'Orders', 'الطلبات', list.filter(x => x.status === 'pending' || x.status === 'new').length)}${tabBtn('prod', '📦', 'Products', 'المنتجات')}${tabBtn('codes', '🏷️', 'Codes', 'الأكواد')}${tabBtn('inbox', '📥', 'Inbox', 'الوارد', X.newCount())}${tabBtn('alerts', '🔔', 'Alerts', 'التنبيهات')}
@@ -345,17 +345,17 @@
       if (a === 'tgoff') { try { localStorage.removeItem(TG_KEY) } catch (x) {} return draw() }
       if (a === 'tgconnect') {
         const inp = root.querySelector('[data-token]'), token = inp ? inp.value.trim() : '';
-        if (TEST && !/^\d+:[\w-]{20,}$/.test(token)) return say(T('Paste the key from BotFather first (it looks like 123456:ABC-...).', 'الصق المفتاح اللي BotFather اداهولك الأول (شكله 123456:ABC-...).'));
-        act.disabled = true; say(T('Connecting...', 'بنوصّل...'));
-        return src.connect(token).then(() => { if (!TEST) tg.chat = true; draw(); const p = root.querySelector('.ad-msg'); if (p) p.textContent = T('Connected! Check Telegram.', 'اتوصل! بص على Telegram.') })
-          .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram ودوس START الأول، وبعدين جرب تاني.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'المفتاح ده مشتغلش. انسخه تاني من BotFather.') : T('Could not connect. Try again.', 'معرفناش نوصّل. جرب تاني.')) });
+        if (TEST && !/^\d+:[\w-]{20,}$/.test(token)) return say(T('Paste the key from BotFather first (it looks like 123456:ABC-...).', 'الصق الأول المفتاح اللي BotFather بعتهولك (شكله 123456:ABC-...).'));
+        act.disabled = true; say(T('Connecting...', 'جاري الربط...'));
+        return src.connect(token).then(() => { if (!TEST) tg.chat = true; draw(); const p = root.querySelector('.ad-msg'); if (p) p.textContent = T('Connected! Check Telegram.', 'تم الربط! افتح Telegram.') })
+          .catch(e => { act.disabled = false; say(e.code === 'nomsg' ? T('Open your bot in Telegram and press START first, then try again.', 'افتح البوت في Telegram واضغط START الأول، وبعدين حاول تاني.') : e.code === 'token' ? T('That key did not work. Copy it again from BotFather.', 'المفتاح ده مش شغال. انسخه تاني من BotFather.') : T('Could not connect. Try again.', 'مقدرناش نربط، حاول تاني.')) });
       }
       if (a === 'ntfytest') {                           // test link: send a test alert to the ntfy test channel from this page
         act.disabled = true;
         return fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: '3divory-test-gd3o50iu', priority: 4, tags: ['package'], click: adminUrl(), title: '3DIVORY: alerts work!', message: T('You will get a message like this for every new order.', 'هيوصلك إشعار زي ده مع كل طلب جديد.') }) })
-          .then(r => { if (!r.ok) throw 0; act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') });
+          .then(r => { if (!r.ok) throw 0; act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! راجع موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'الإرسال مانجحش، حاول تاني') });
       }
-      if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'اتبعت! بص على موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'ماتبعتش، جرب تاني') }) }
+      if (a === 'testping') { act.disabled = true; return src.test().then(() => { act.textContent = T('SENT! CHECK YOUR PHONE', 'تم الإرسال! راجع موبايلك') }).catch(() => { act.disabled = false; act.textContent = T('DID NOT SEND, TRY AGAIN', 'الإرسال مانجحش، حاول تاني') }) }
     }
     const ap = e.target.closest('[data-approve],[data-reject]'); if (ap) {
       const no = ap.dataset.approve || ap.dataset.reject, to = ap.dataset.approve ? 'new' : 'cancelled';
@@ -385,7 +385,7 @@
     const b = (kind, label, text, cls) => o.phone
       ? `<a class="${cls}" href="${waLink(o, text)}" target="_blank" rel="noopener" data-${kind}="${esc(o.no)}">${label}</a>`
       : `<button class="${cls}" type="button" data-${kind}="${esc(o.no)}">${label}</button>`;
-    return `<div class="od-paybtns">${b('approve', T('✓ APPROVE PAYMENT', '✓ تأكيد الدفع'), okT, 'btn')}${b('reject', T('✕ NOT RECEIVED', '✕ لم يصل'), noT, 'key')}</div>
+    return `<div class="od-paybtns">${b('approve', T('✓ APPROVE PAYMENT', '✓ تأكيد الدفع'), okT, 'btn')}${b('reject', T('✕ NOT RECEIVED', '✕ التحويل موصلش'), noT, 'key')}</div>
       <details class="od-paymsg"><summary>${T('Preview messages', 'معاينة الرسائل')} (${lg === 'ar' ? 'عربي' : 'English'})</summary>
         <p><b>✓</b> ${esc(okT).replace(/\n/g, '<br>')}</p><p><b>✗</b> ${esc(noT).replace(/\n/g, '<br>')}</p></details>`;
   }
@@ -449,11 +449,11 @@
     if (o.phone) window.open(`https://wa.me/2${encodeURIComponent(o.phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     b.disabled = true;
     src.quote(no, +i, kind === 'ok', price).then(r => { open[no] = r.order; delete qs[k]; const m = list.find(x => x.no === no); if (m) { m.status = r.order.status; m.total = r.order.total } draw() })
-      .catch(() => { b.disabled = false; alert(T('Could not save. Try again.', 'محفظش، جرّب تاني.')) });
+      .catch(() => { b.disabled = false; alert(T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')) });
   });
   const setStatus = (no, status) => src.status(no, status)
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
-    .catch(e => { alert(T('Could not save. Try again.', 'معرفناش نحفظ. جرب تاني.')); throw e });
+    .catch(e => { alert(T('Could not save. Try again.', 'مقدرناش نحفظ، حاول تاني.')); throw e });
   root.addEventListener('change', e => {
     if (e.target.matches('[data-price],[data-stock],[data-cust],[data-con],[data-cpct],[data-note]')) return X.change(e);
     const s = e.target.closest('[data-status]'); if (!s) return;
