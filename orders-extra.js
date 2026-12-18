@@ -94,7 +94,86 @@ window.TDXAdminX = ctx => {
           <p class="hint">${T('When it is back, message them:', 'عند توفر المنتج، أرسل لهم رسالة:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
           <button class="key" type="button" data-wdone="${esc(p.id)}">${T('CLEAR LIST', 'مسح القائمة')}</button></details>` : ''}
         ${editing === p.id ? form(p) : ''}</li>` }).join('')}</ul>
+      ${polBox()}
       ${moveBox()}`;
+  }
+
+  // ---------- POLICIES: the owner edits the policies page, and the short answer the chat gives for each part ----------
+  let pe = null, pd = null;                                // pe: what is open ('head', a section number or 'new'); pd: its draft
+  const pols = () => JSON.parse(JSON.stringify((cat && cat.pol) || window.SITE_DEFAULT.policies || { sections: [] }));
+  const ta = (path, v, rows, dir) => `<textarea data-pf="${path}" rows="${rows}" dir="${dir}">${esc(v || '')}</textarea>`;
+  const pin = (path, v, dir) => `<input data-pf="${path}" dir="${dir}" value="${esc(v || '')}">`;
+  const plBtns = del => `<div class="full px-btns"><button class="btn" type="button" data-plsave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-plcancel>${T('CANCEL', 'إلغاء')}</button>${del ? `<button class="key danger" type="button" data-pldelsec>${T('DELETE SECTION', 'حذف القسم')}</button>` : ''}</div>`;
+  function plForm() {
+    const d = pd;
+    if (pe === 'head') return `<div class="px-form pl-form">
+      <label class="full">${T('Intro (Arabic)', 'المقدمة (عربي)')}${ta('lead_ar', d.lead_ar, 2, 'rtl')}</label>
+      <label class="full">${T('Intro (English)', 'المقدمة (إنجليزي)')}${ta('lead', d.lead, 2, 'ltr')}</label>
+      <label>${T('Effective date (Arabic)', 'تاريخ السريان (عربي)')}${pin('updated_ar', d.updated_ar, 'rtl')}</label>
+      <label>${T('Effective date (English)', 'تاريخ السريان (إنجليزي)')}${pin('updated', d.updated, 'ltr')}</label>${plBtns(false)}</div>`;
+    const kinds = [['p', T('Paragraph', 'فقرة')], ['li', T('Bullet', 'نقطة')], ['ol', T('Numbered', 'خطوة مرقّمة')]];
+    return `<div class="px-form pl-form">
+      <label>${T('Title (Arabic)', 'العنوان (عربي)')}${pin('title_ar', d.title_ar, 'rtl')}</label>
+      <label>${T('Title (English)', 'العنوان (إنجليزي)')}${pin('title', d.title, 'ltr')}</label>
+      <details class="full pl-more"${d.group || d.group_ar ? ' open' : ''}><summary>${T('Group heading above this section (optional)', 'عنوان مجموعة فوق هذا القسم (اختياري)')}</summary>
+        <label>${T('Group title (Arabic)', 'عنوان المجموعة (عربي)')}${pin('group_ar', d.group_ar, 'rtl')}</label>
+        <label>${T('Group title (English)', 'عنوان المجموعة (إنجليزي)')}${pin('group', d.group, 'ltr')}</label>
+        <label>${T('Group intro (Arabic)', 'مقدمة المجموعة (عربي)')}${ta('intro_ar', d.intro_ar, 3, 'rtl')}</label>
+        <label>${T('Group intro (English)', 'مقدمة المجموعة (إنجليزي)')}${ta('intro', d.intro, 3, 'ltr')}</label></details>
+      <div class="full pl-lines"><b>${T('Text', 'النص')}</b>
+        ${d.items.map((it, i) => `<div class="pl-line"><div class="pl-lh"><span>${i + 1}</span><select data-pf="items.${i}.kind" aria-label="${T('Line type', 'نوع السطر')}">${kinds.map(([k, l]) => `<option value="${k}"${(it.ol ? 'ol' : it.li ? 'li' : 'p') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <button class="key sm" type="button" data-plup="${i}" aria-label="${T('Move up', 'تحريك لأعلى')}"${i ? '' : ' disabled'}>↑</button><button class="key sm" type="button" data-pldn="${i}" aria-label="${T('Move down', 'تحريك لأسفل')}"${i < d.items.length - 1 ? '' : ' disabled'}>↓</button><button class="key sm danger" type="button" data-pldel="${i}" aria-label="${T('Delete line', 'حذف السطر')}">✕</button></div>
+          ${ta(`items.${i}.ar`, it.ar, 2, 'rtl')}${ta(`items.${i}.en`, it.en, 2, 'ltr')}</div>`).join('')}
+        <button class="key" type="button" data-pladd>+ ${T('ADD LINE', 'إضافة سطر')}</button></div>
+      <div class="full pl-chat"><b>💬 ${T('Chat answer for this section', 'رد المساعد الآلي على هذا القسم')}</b>
+        <p class="hint">${T('A short summary the help chat gives customers. Update it when you change the policy. {phone} = WhatsApp number, {cairo} = shipping fee.', 'ملخص قصير يرد به المساعد الآلي على العملاء. حدّثه عند تغيير السياسة. {phone} = رقم واتساب، {cairo} = رسوم الشحن.')}</p>
+        ${ta('chat.ar', (d.chat || {}).ar, 3, 'rtl')}${ta('chat.en', (d.chat || {}).en, 3, 'ltr')}</div>
+      ${plBtns(pe !== 'new')}</div>`;
+  }
+  function polBox() {
+    const P = pols(), S = P.sections || [], AR = T('', '1') === '1';
+    const row = (k, title, sub) => `<li class="pl-row${String(pe) === String(k) ? ' on' : ''}"><div class="pl-rh"><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
+      <button class="lnk" type="button" data-pledit="${k}">${String(pe) === String(k) ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>${String(pe) === String(k) ? plForm() : ''}</li>`;
+    return `<section class="ad-box px-pol"><div class="px-head"><h2>📜 ${T('Policies', 'السياسات')} · ${S.length}</h2></div>
+      <p class="hint">${T('Changes show on the policies page, in the policy tabs on each product page and in the help chat answers.', 'تظهر التعديلات في صفحة السياسات، وفي تبويبات السياسات بصفحة كل منتج، وفي ردود المساعد الآلي.')}</p>
+      <ul class="pl-list">${row('head', T('Intro and effective date', 'المقدمة وتاريخ السريان'), AR ? P.updated_ar : P.updated)}
+        ${S.map((s, i) => row(i, (AR ? s.title_ar : s.title) || s.title || s.title_ar, AR ? s.group_ar : s.group)).join('')}
+        ${pe === 'new' ? row('new', T('New section', 'قسم جديد'), '') : ''}</ul>
+      <div class="px-btns">${pe === 'new' ? '' : `<button class="key" type="button" data-plnew>+ ${T('ADD SECTION', 'إضافة قسم')}</button>`}${cat.pol ? `<button class="key danger" type="button" data-plreset>${T('RESTORE ORIGINAL POLICIES', 'استرجاع السياسات الأصلية')}</button>` : ''}</div></section>`;
+  }
+  // typing in the policy form changes the draft only; SAVE publishes it
+  document.addEventListener('input', e => {
+    const f = e.target.dataset && e.target.dataset.pf; if (!f || !pd) return;
+    const k = f.split('.'), v = e.target.value;
+    if (k[0] === 'items') { const it = pd.items[+k[1]]; if (!it) return; if (k[2] === 'kind') { delete it.li; delete it.ol; if (v !== 'p') it[v] = true } else it[k[2]] = v }
+    else if (k[0] === 'chat') { pd.chat = pd.chat || { en: '', ar: '' }; pd.chat[k[1]] = v }
+    else pd[k[0]] = v;
+  });
+  async function polClick(q) {
+    let b;
+    if ((b = q('[data-pledit]'))) { const k = b.dataset.pledit, P = pols(); if (String(pe) === k) { pe = null; pd = null } else { pe = k === 'head' ? 'head' : +k; pd = k === 'head' ? { lead: P.lead, lead_ar: P.lead_ar, updated: P.updated, updated_ar: P.updated_ar } : JSON.parse(JSON.stringify(P.sections[+k])) } draw(); return true }
+    if (q('[data-plnew]')) { pe = 'new'; pd = { key: 'x' + Date.now().toString(36), icon: 'doc', title: '', title_ar: '', items: [{ en: '', ar: '', li: true }], chat: { en: '', ar: '' } }; draw(); return true }
+    if (q('[data-plcancel]')) { pe = null; pd = null; draw(); return true }
+    if (q('[data-pladd]')) { pd.items.push({ en: '', ar: '', li: true }); draw(); return true }
+    if ((b = q('[data-pldel]'))) { pd.items.splice(+b.dataset.pldel, 1); draw(); return true }
+    if ((b = q('[data-plup]')) || (b = q('[data-pldn]'))) { const i = +(b.dataset.plup ?? b.dataset.pldn), j = b.dataset.plup !== undefined ? i - 1 : i + 1; if (pd.items[j]) [pd.items[i], pd.items[j]] = [pd.items[j], pd.items[i]]; draw(); return true }
+    if (q('[data-pldelsec]')) {
+      if (!confirm(T('Delete this whole section from the policies?', 'حذف هذا القسم بالكامل من السياسات؟'))) return true;
+      const P = pols(); P.sections.splice(pe, 1); cat.pol = P; pe = null; pd = null; await saveCat(); draw(); return true
+    }
+    if (q('[data-plsave]')) {
+      const P = pols();
+      if (pe === 'head') Object.assign(P, { lead: (pd.lead || '').trim(), lead_ar: (pd.lead_ar || '').trim(), updated: (pd.updated || '').trim(), updated_ar: (pd.updated_ar || '').trim() });
+      else {
+        const s = { ...pd, title: (pd.title || '').trim(), title_ar: (pd.title_ar || '').trim(), items: pd.items.map(i => ({ ...i, en: (i.en || '').trim(), ar: (i.ar || '').trim() })).filter(i => i.en || i.ar) };
+        for (const k of ['group', 'group_ar', 'intro', 'intro_ar']) { s[k] = (s[k] || '').trim(); if (!s[k]) delete s[k] }
+        if (!s.title && !s.title_ar) return alert(T('Write the section title.', 'اكتب عنوان القسم.')), true;
+        if (pe === 'new') P.sections.push(s); else P.sections[pe] = s;
+      }
+      cat.pol = P; pe = null; pd = null; await saveCat(); draw(); return true;
+    }
+    if (q('[data-plreset]')) { if (!confirm(T('Go back to the original policies? Your policy edits will be removed.', 'استرجاع السياسات الأصلية؟ سيتم حذف كل تعديلاتك على السياسات.'))) return true; delete cat.pol; pe = null; pd = null; await saveCat(); draw(); return true }
+    return false;
   }
 
   // ---------- MOVE CHANGES: what the owner tried on the test copy (kept on that phone) goes to the real shop in one step ----------
@@ -219,6 +298,7 @@ window.TDXAdminX = ctx => {
     const t = e.target;
     const q = s => t.closest(s);
     let b;
+    if (await polClick(q)) return true;
     if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
     if (q('[data-pcancel]')) { adding = false; editing = ''; draw(); return true }
     if ((b = q('[data-pedit]'))) { editing = editing === b.dataset.pedit ? '' : b.dataset.pedit; adding = false; draw(); return true }
@@ -288,7 +368,7 @@ window.TDXAdminX = ctx => {
     }
     return false;
   }
-  const SEL = '[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
+  const SEL = '[data-pledit],[data-plnew],[data-plcancel],[data-pladd],[data-pldel],[data-plup],[data-pldn],[data-pldelsec],[data-plsave],[data-plreset],[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
   const owns = e => !!e.target.closest(SEL);
   const refresh = () => { inbox = null; cat = null };
   return { productsTab, codesTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };

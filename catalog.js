@@ -5,10 +5,12 @@ window.TDXCat = (() => {
   const TEST_KEY = '3divory-catalog-test';
   const EDIT = ['name', 'price', 'was', 'meta', 'meta_ar', 'desc', 'desc_ar', 'badge', 'cat', 'img', 'soldOut', 'hidden'];
   const SPEC = ['series', 'height', 'width', 'depth', 'weight', 'material', 'material_ar'];   // the figure's details; may be emptied
-  const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) } });
+  const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) },
+    pol: c && c.pol && typeof c.pol === 'object' && Array.isArray(c.pol.sections) ? c.pol : undefined });   // pol: the policies page, when the owner edited it
   function apply(site, cat) {
     cat = clean(cat);
-    site.customOn = cat.set.custom;                     // Make Your Own: the owner can switch it off from the admin page
+    site.customOn = cat.set.custom;
+    if (cat.pol) site.policies = cat.pol;                     // Make Your Own: the owner can switch it off from the admin page
     const list = (site.products || []).concat(cat.added.map(p => ({ style: 'arcade', ...p, thumb: p.img })));
     site.products = list.map(p => {
       const o = cat.over[p.id]; if (!o) return p;
