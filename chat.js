@@ -165,7 +165,7 @@
   // so the answer always says what the policy says, in fewer words
   const POL = (SITE.policies && SITE.policies.sections) || [];
   const K = SITE.checkout || {};
-  const fill = s => String(s || '').replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
+  const fill = s => String(s || '').replace(/\{dmin\}/g, K.dMin ?? 4).replace(/\{dmax\}/g, K.dMax ?? 9).replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
   const brief = (key, lang) => { const s = POL.find(x => x.key === key); return s ? fill(TDXCat.polBrief(s, lang)) : '' };
   const acts = (...b) => { b = b.filter(Boolean); return b.length ? `<div class="ch-acts">${b.join('')}</div>` : '' };
   const num = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
@@ -371,7 +371,7 @@
         const last = (o.history && o.history[o.history.length - 1]) || { date: o.date };
         const items = (o.items || []).map(i => `<li><span>${esc(i.id === 'custom' ? L('تصميمك الخاص', 'Make Your Own', lang) + (String(i.name || '').split(':')[1] ? ' ·' + String(i.name).split(':')[1].split('(')[0] : '') : i.name)}</span><b>× ${+i.q || 1}</b></li>`).join('');
         const PAY = { cod: L('الدفع عند الاستلام', 'Cash on delivery', lang), instapay: L('إنستاباي', 'InstaPay', lang), card: L('فيزا', 'Card', lang) };
-        html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order #', lang) + o.no)}</p>` + p(T(TR[o.status] || TR.new, lang))
+        html = `<p class="ch-t">${esc(L('طلب رقم ', 'Order #', lang) + o.no)}</p>` + p(fill(T(TR[o.status] || TR.new, lang)))
           + (items ? `<ul class="ch-items">${items}</ul>` : '')
           + `<dl class="ch-od">${o.total != null ? `<div><dt>${esc(L('الإجمالي', 'Total', lang))}</dt><dd>${esc(money(o.total, lang))}</dd></div>` : ''}${o.pay && PAY[o.pay] ? `<div><dt>${esc(L('الدفع', 'Payment', lang))}</dt><dd>${esc(PAY[o.pay])}</dd></div>` : ''}${o.date ? `<div><dt>${esc(L('تاريخ الطلب', 'Ordered on', lang))}</dt><dd>${esc(day(o.date, lang))}</dd></div>` : ''}</dl>`
           + `<p class="ch-sub">${esc(L('آخر تحديث: ', 'Last update: ', lang) + day(last.date, lang))}</p>`

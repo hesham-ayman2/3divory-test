@@ -37,6 +37,7 @@
   }
 
   // ---------- promotions: new drops, best sellers and discounts, a little advert inside the site ----------
+  const fillP=s=>String(s||'').replace(/\{dmin\}/g,(SITE.checkout||{}).dMin??4).replace(/\{dmax\}/g,(SITE.checkout||{}).dMax??9).replace(/\{cairo\}/g,(SITE.checkout||{}).shipCairo??'').replace(/\{other\}/g,(SITE.checkout||{}).shipOther??'').replace(/\{phone\}/g,(SITE.contact||{}).phone||'');
   const AR=LANG==='ar';
   const dropId=SITE.home&&SITE.home.drop&&SITE.home.drop.on!==false&&SITE.home.drop.id;   // the newest drop leads the strip
   const promo=ranked.filter(p=>!p.soldOut&&rank(p)<4).sort((a,b)=>(b.id===dropId)-(a.id===dropId)).slice(0,6);
@@ -44,7 +45,7 @@
   const pLink=p=>'product.html?id='+encodeURIComponent(p.id);
   const filt=$('filters');
   if(grid&&filt&&promo.length){
-    const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?'التوصيل خلال 4 إلى 9 أيام':'DELIVERY IN 4 TO 9 DAYS'}</span>`;
+    const ticker=promo.map(p=>`<span>★ ${esc(kick(p))} <b>${esc(p.name)}</b></span>`).join('')+`<span>★ ${AR?fillP('التوصيل خلال {dmin} إلى {dmax} أيام'):fillP('DELIVERY IN {dmin} TO {dmax} DAYS')}</span>`;
     // a simple 3D motif behind each figure, chosen from what the figure is
     const web=(()=>{let d='';const n=8,c=65;for(let i=0;i<n;i++){const t=i/n*2*Math.PI;d+=`M${c} ${c}L${(c+62*Math.cos(t)).toFixed(1)} ${(c+62*Math.sin(t)).toFixed(1)}`}
       for(const r of [16,30,44,58]){for(let i=0;i<n;i++){const t1=i/n*2*Math.PI,t2=(i+1)/n*2*Math.PI,tm=(t1+t2)/2,rm=r*.82;
@@ -93,7 +94,6 @@
   }
 
   // product page: shipping, returns & exchange, refunds and payment, in tabs just above the reviews (text comes from the policies)
-  const fillP=s=>String(s||'').replace(/\{cairo\}/g,(SITE.checkout||{}).shipCairo??'').replace(/\{other\}/g,(SITE.checkout||{}).shipOther??'').replace(/\{phone\}/g,(SITE.contact||{}).phone||'');
   const polTabs=()=>{
     const S=(SITE.policies&&SITE.policies.sections)||[],by=k=>S.find(x=>x.key===k);
     const TABS=[['shipping',AR?'الشحن والتوصيل':'SHIPPING',['shipping']],['exchange',AR?'الاسترجاع والاستبدال':'RETURNS & EXCHANGE',['returns','damaged','request','condition','custom']],['refunds',AR?'استرداد الأموال':'REFUNDS',['refunds']],['payment',AR?'الدفع':'PAYMENT',['payment']]]

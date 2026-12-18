@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 13,
+ "version": 14,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
@@ -22,8 +22,8 @@ window.SITE_DEFAULT={
  },
  "chat": {
   "delivery": {
-   "en": "Delivery usually takes 4 to 9 days after we confirm your order.",
-   "ar": "التوصيل غالبًا بياخد من 4 لـ 9 أيام بعد ما نأكد طلبك."
+   "en": "Delivery usually takes {dmin} to {dmax} days after we confirm your order.",
+   "ar": "التوصيل غالبًا بياخد من {dmin} لـ {dmax} أيام بعد ما نأكد طلبك."
   },
   "fees": {
    "en": "Shipping costs",
@@ -90,8 +90,8 @@ window.SITE_DEFAULT={
     "ar": "طلبك بيتجهز دلوقتي 🛠️ وهنشحنه أول ما يخلص."
    },
    "shipped": {
-    "en": "Your order has been shipped 🚚 It should reach you within 4 to 9 days.",
-    "ar": "طلبك اتشحن 🚚 وهيوصلك خلال 4 لـ 9 أيام."
+    "en": "Your order has been shipped 🚚 It should reach you within {dmin} to {dmax} days.",
+    "ar": "طلبك اتشحن 🚚 وهيوصلك خلال {dmin} لـ {dmax} أيام."
    },
    "delivered": {
     "en": "Your order has been delivered 🎉 Enjoy your new figure!",
@@ -493,8 +493,8 @@ window.SITE_DEFAULT={
     "group_ar": "الشحن والدفع والخصوصية",
     "items": [
      {
-      "en": "Delivery usually takes 4 to 9 days after your order is confirmed.",
-      "ar": "يستغرق التوصيل عادةً من 4 إلى 9 أيام بعد تأكيد الطلب.",
+      "en": "Delivery usually takes {dmin} to {dmax} days after your order is confirmed.",
+      "ar": "يستغرق التوصيل عادةً من {dmin} إلى {dmax} أيام بعد تأكيد الطلب.",
       "li": true
      },
      {
@@ -505,8 +505,8 @@ window.SITE_DEFAULT={
     ],
     "key": "shipping",
     "chat": {
-     "en": "Delivery takes 4 to 9 days after your order is confirmed. Shipping is EGP {cairo} to all governorates.",
-     "ar": "التوصيل بياخد من 4 لـ 9 أيام بعد تأكيد الطلب. والشحن {cairo} ج.م لكل المحافظات."
+     "en": "Delivery takes {dmin} to {dmax} days after your order is confirmed. Shipping is EGP {cairo} to all governorates.",
+     "ar": "التوصيل بياخد من {dmin} لـ {dmax} أيام بعد تأكيد الطلب. والشحن {cairo} ج.م لكل المحافظات."
     }
    },
    {
@@ -993,6 +993,8 @@ window.SITE_DEFAULT={
   "instapayPhone": "01008748402",
   "instapayName": "3DIVORY",
   "cardNote": "Card payment is coming soon.",
-  "cardNote_ar": "الدفع بالبطاقة سيكون متاحًا قريبًا."
+  "cardNote_ar": "الدفع بالبطاقة سيكون متاحًا قريبًا.",
+  "dMin": 4,
+  "dMax": 9
  }
 };

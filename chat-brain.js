@@ -10,7 +10,7 @@
     // the shop's rules: ONLY the written lines of the policies page (lines still holding [placeholders] are left out)
     // each policies section: its short plain summary first (say it like this), then its full lines (the exact rules)
     const K = SITE.checkout || {};
-    const fill = s => String(s || '').replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
+    const fill = s => String(s || '').replace(/\{dmin\}/g, K.dMin ?? 4).replace(/\{dmax\}/g, K.dMax ?? 9).replace(/\{phone\}/g, C.phone || '').replace(/\{cairo\}/g, K.shipCairo ?? '').replace(/\{other\}/g, K.shipOther ?? '');
     const pol = [];
     ((SITE.policies && SITE.policies.sections) || []).forEach(sec => {
       if (globalThis.TDXCat ? globalThis.TDXCat.polFresh(sec) && sec.chat.en : sec.chat && sec.chat.en) pol.push('SUMMARY (' + sec.title + '): ' + fill(sec.chat.en));

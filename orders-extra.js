@@ -111,23 +111,24 @@ window.TDXAdminX = ctx => {
 
   // ---------- SHIPPING & PAYMENT: fees, free shipping, cash on delivery and InstaPay ----------
   let coOpen = false;
-  const coNow = () => Object.assign({ shipCairo: 50, shipOther: 50, freeOver: 0, codFee: 0, cod: true, instapay: true, instapayPhone: '', instapayName: '', instapayAddress: '' }, (window.SITE_DEFAULT && window.SITE_DEFAULT.checkout) || {}, (cat && cat.co) || {});
+  const coNow = () => Object.assign({ shipCairo: 50, shipOther: 50, freeOver: 0, codFee: 0, dMin: 4, dMax: 9, cod: true, instapay: true, instapayPhone: '', instapayName: '', instapayAddress: '' }, (window.SITE_DEFAULT && window.SITE_DEFAULT.checkout) || {}, (cat && cat.co) || {});
   function coBox() {
     const c = coNow(), same = +c.shipCairo === +c.shipOther;
     const pays = [c.cod && T('Cash on delivery', 'الدفع عند الاستلام'), c.instapay && T('InstaPay', 'إنستاباي')].filter(Boolean).join('، ');
     const nIn = (n, v, l) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" value="${esc(v ?? 0)}"></label>`;
     return `<section class="ad-box px-co"><div class="pl-rh"><span><b>🚚 ${T('Shipping & payment', 'الشحن والدفع')}</b>
-      <small>${same ? T(`Shipping EGP ${c.shipCairo}`, `الشحن ${c.shipCairo} ج.م`) : T(`Cairo & Giza EGP ${c.shipCairo} · others EGP ${c.shipOther}`, `القاهرة والجيزة ${c.shipCairo} ج.م · باقي المحافظات ${c.shipOther} ج.م`)} · ${esc(pays)}</small></span>
+      <small>${same ? T(`Shipping EGP ${c.shipCairo}`, `الشحن ${c.shipCairo} ج.م`) : T(`Cairo & Giza EGP ${c.shipCairo} · others EGP ${c.shipOther}`, `القاهرة والجيزة ${c.shipCairo} ج.م · باقي المحافظات ${c.shipOther} ج.م`)} · ${T(`delivery ${c.dMin}-${c.dMax} days`, `التوصيل ${c.dMin}-${c.dMax} أيام`)} · ${esc(pays)}</small></span>
       <button class="lnk" type="button" data-coedit>${coOpen ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>
       ${coOpen ? `<div class="px-form co-form">
         ${nIn('shipCairo', c.shipCairo, T('SHIPPING: CAIRO & GIZA (EGP)', 'الشحن: القاهرة والجيزة (ج.م)'))}${nIn('shipOther', c.shipOther, T('SHIPPING: OTHER GOVERNORATES (EGP)', 'الشحن: باقي المحافظات (ج.م)'))}
         ${nIn('freeOver', c.freeOver, T('FREE SHIPPING ON ORDERS OVER (0 = NEVER)', 'شحن مجاني للطلبات التي تزيد على (0 = بدون)'))}${nIn('codFee', c.codFee, T('EXTRA FEE FOR CASH ON DELIVERY (EGP)', 'رسوم إضافية للدفع عند الاستلام (ج.م)'))}
+        ${nIn('dMin', c.dMin, T('DELIVERY TIME: FROM (DAYS)', 'مدة التوصيل: من (يوم)'))}${nIn('dMax', c.dMax, T('DELIVERY TIME: TO (DAYS)', 'مدة التوصيل: إلى (يوم)'))}
         <label class="chk full"><input type="checkbox" name="cod"${c.cod ? ' checked' : ''}> ${T('Cash on delivery is on', 'الدفع عند الاستلام مفعّل')}</label>
         <label class="chk full"><input type="checkbox" name="instapay"${c.instapay ? ' checked' : ''}> ${T('InstaPay is on', 'إنستاباي مفعّل')}</label>
         <label>${T('INSTAPAY NUMBER', 'رقم إنستاباي')}<input name="instapayPhone" dir="ltr" inputmode="tel" value="${esc(c.instapayPhone)}" maxlength="20"></label>
         <label>${T('INSTAPAY ACCOUNT NAME', 'اسم حساب إنستاباي')}<input name="instapayName" dir="ltr" value="${esc(c.instapayName)}" maxlength="60"></label>
         <label class="full">${T('INSTAPAY ADDRESS (OPTIONAL)', 'عنوان إنستاباي (اختياري)')}<input name="instapayAddress" dir="ltr" value="${esc(c.instapayAddress)}" maxlength="80" placeholder="name@instapay"></label>
-        <p class="hint full">${T('The checkout, the totals the server charges, the shipping policy and the chat all use these numbers.', 'تُستخدم هذه القيم في صفحة إتمام الطلب، وفي حساب الإجمالي على السيرفر، وفي سياسة الشحن، وفي ردود المساعد الآلي.')}</p>
+        <p class="hint full">${T('The whole site uses these numbers: the checkout, the totals the server charges, the delivery time on the home page and the order confirmation and email, the shipping policy and the chat.', 'يستخدم الموقع كله هذه القيم: صفحة إتمام الطلب، وحساب الإجمالي على السيرفر، ومدة التوصيل في الصفحة الرئيسية وصفحة تأكيد الطلب والإيميل، وسياسة الشحن، وردود المساعد الآلي.')}</p>
         <div class="full px-btns"><button class="btn" type="button" data-cosave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-coedit>${T('CANCEL', 'إلغاء')}</button></div></div>` : ''}</section>`;
   }
   async function coClick(q) {
@@ -135,9 +136,10 @@ window.TDXAdminX = ctx => {
     if (q('[data-coedit]')) { coOpen = !coOpen; draw(); return true }
     if ((b = q('[data-cosave]'))) {
       const f = b.closest('.co-form'), g = n => f.querySelector(`[name=${n}]`), n = x => Math.max(0, Math.round(+g(x).value || 0));
-      const co = { shipCairo: n('shipCairo'), shipOther: n('shipOther'), freeOver: n('freeOver'), codFee: n('codFee'), cod: g('cod').checked, instapay: g('instapay').checked,
+      const co = { shipCairo: n('shipCairo'), shipOther: n('shipOther'), freeOver: n('freeOver'), codFee: n('codFee'), dMin: Math.min(60, n('dMin') || 4), dMax: Math.min(60, n('dMax') || 9), cod: g('cod').checked, instapay: g('instapay').checked,
         instapayPhone: g('instapayPhone').value.trim(), instapayName: g('instapayName').value.trim(), instapayAddress: g('instapayAddress').value.trim() };
       if (!co.cod && !co.instapay) return alert(T('Keep at least one way to pay on.', 'يجب تفعيل طريقة دفع واحدة على الأقل.')), true;
+      if (co.dMin > co.dMax) return alert(T('The delivery time "from" must not be more than "to".', 'يجب ألا تكون بداية مدة التوصيل أكبر من نهايتها.')), true;
       if (co.instapay && !co.instapayPhone && !co.instapayAddress) return alert(T('Write the InstaPay number or address.', 'اكتب رقم إنستاباي أو عنوانه.')), true;
       cat.co = co; coOpen = false; await saveCat(); draw(); return true;
     }
@@ -151,7 +153,7 @@ window.TDXAdminX = ctx => {
   const pin = (path, v, dir) => `<input data-pf="${path}" dir="${dir}" value="${esc(v || '')}">`;
   const plBtns = del => `<div class="full px-btns"><button class="btn" type="button" data-plsave>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-plcancel>${T('CANCEL', 'إلغاء')}</button>${del ? `<button class="key danger" type="button" data-pldelsec>${T('DELETE SECTION', 'حذف القسم')}</button>` : ''}</div>`;
   const plSay = (s, lang) => { const C = coNow(), ph = ((window.SITE_DEFAULT && window.SITE_DEFAULT.contact) || {}).phone || '';
-    return TDXCat.polBrief(s, lang).replace(/\{phone\}/g, ph).replace(/\{cairo\}/g, C.shipCairo ?? '').replace(/\{other\}/g, C.shipOther ?? '') };
+    return TDXCat.polBrief(s, lang).replace(/\{phone\}/g, ph).replace(/\{cairo\}/g, C.shipCairo ?? '').replace(/\{other\}/g, C.shipOther ?? '').replace(/\{dmin\}/g, C.dMin ?? 4).replace(/\{dmax\}/g, C.dMax ?? 9) };
   function plForm() {
     const d = pd;
     if (pe === 'head') return `<div class="px-form pl-form">
@@ -184,6 +186,7 @@ window.TDXAdminX = ctx => {
       <button class="lnk" type="button" data-pledit="${k}">${String(pe) === String(k) ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>${String(pe) === String(k) ? plForm() : ''}</li>`;
     return `<section class="ad-box px-pol"><div class="px-head"><h2>📜 ${T('Policies', 'السياسات')} · ${S.length}</h2></div>
       <p class="hint">${T('Changes show on the policies page, in the policy tabs on each product page and in the help chat answers.', 'تظهر التعديلات في صفحة السياسات، وفي تبويبات السياسات بصفحة كل منتج، وفي ردود المساعد الآلي.')}</p>
+      <p class="hint">${T('These codes fill in by themselves from Shipping & payment, so a change there updates the policies too: {dmin} and {dmax} = delivery days (from / to), {cairo} = shipping to Cairo & Giza, {other} = shipping to other governorates, {phone} = the shop phone.', 'هذه الرموز تُملأ تلقائيًا من «الشحن والدفع»، فأي تعديل هناك يظهر في السياسات أيضًا: {dmin} و{dmax} = أيام التوصيل (من / إلى)، {cairo} = الشحن للقاهرة والجيزة، {other} = الشحن لباقي المحافظات، {phone} = رقم المتجر.')}</p>
       <ul class="pl-list">${row('head', T('Intro and effective date', 'المقدمة وتاريخ السريان'), AR ? P.updated_ar : P.updated)}
         ${S.map((s, i) => row(i, (AR ? s.title_ar : s.title) || s.title || s.title_ar, AR ? s.group_ar : s.group)).join('')}
         ${pe === 'new' ? row('new', T('New section', 'قسم جديد'), '') : ''}</ul>
