@@ -50,6 +50,8 @@
     list: async force => { await pull(force); return { orders: testAll().map(o => ({ ...o, items: (o.items || []).map(i => `${i.id}*${i.q}*${i.price}`).join('|') })), notify: '' } },
     get: async no => { if (!testAll().some(o => o.no === no)) await pull(true); return { order: testAll().find(o => o.no === no) } },
     quote: async (no, idx, ok, price) => { const a = testAll(), o = a.find(x => x.no === no); applyQuote(o, idx, ok, price); testSave(a); return { order: o } },
+    del: async no => { testSave(testAll().filter(o => o.no !== no)); return { ok: true } },
+    delAll: async () => { testSave([]); try { localStorage.setItem(WIPED_KEY, new Date().toISOString()) } catch (x) {} return { ok: true } },
     status: async (no, status) => { const a = testAll(), o = a.find(x => x.no === no); o.status = status; (o.history = o.history || []).push({ status, date: new Date().toISOString() }); testSave(a); return { order: o } },
     test: async () => { const t = tgLocal(); if (!t.chat) throw new Error('not connected'); await TDXNotify.send(t.token, t.chat, {}, adminUrl()) },
     connect: async token => {                              // test link: the bot key is kept on this phone only
@@ -60,6 +62,8 @@
     list: () => api(),
     get: no => api('?no=' + encodeURIComponent(no)),
     status: (no, status) => api('', { method: 'POST', body: JSON.stringify({ no, status }) }),
+    del: no => api('', { method: 'POST', body: JSON.stringify({ action: 'delorder', no }) }),
+    delAll: () => api('', { method: 'POST', body: JSON.stringify({ action: 'delall', confirm: 'DELETE' }) }),
     quote: (no, idx, ok, price, rk) => api('', { method: 'POST', body: JSON.stringify({ action: 'quote', no, idx, ok, price }) }),
     test: () => api('', { method: 'POST', body: JSON.stringify({ test: 'notify' }) }),
     connect: () => api('', { method: 'POST', body: JSON.stringify({ test: 'telegram' }) }).catch(e => { if (String(e.message) === 'nomsg') e.code = 'nomsg'; throw e })
@@ -283,7 +287,8 @@
         <button class="od-sum" type="button" data-open="${esc(o.no)}" aria-expanded="${!!open[o.no]}">
           <b>${unread.has(o.no) ? '<mark class="ad-new">NEW!</mark> ' : ''}#${esc(o.no)}</b><span>${esc(o.name || '')}</span><span>${esc(o.gov || '')}</span><span>${when(o.date)}</span><em>${egp(o.total)}</em><i>${esc(ST[o.status] || o.status)}</i></button>
         ${open[o.no] ? detail(open[o.no]) : ''}</li>`).join('')}</ul>`
-        : `<p class="locked">${T('No orders here yet.', 'لا توجد طلبات هنا بعد.')}</p>`}`;
+        : `<p class="locked">${T('No orders here yet.', 'لا توجد طلبات هنا بعد.')}</p>`}
+      ${list.length ? `<div class="od-delall"><button class="key danger" type="button" data-act="delall">🗑 ${T(`DELETE ALL ORDERS (${list.length})`, `حذف كل الطلبات (${list.length})`)}</button></div>` : ''}`;
   }
 
   function detail(o) {
@@ -301,6 +306,7 @@
         <dl class="co-sum"><div><dt>${T('SHIPPING', 'الشحن')}</dt><dd>${egp(o.ship)}</dd></div>${o.fee ? `<div><dt>${T('COD FEE', 'رسوم الاستلام')}</dt><dd>${egp(o.fee)}</dd></div>` : ''}<div class="tot"><dt>${T('TOTAL', 'الإجمالي')}</dt><dd>${egp(o.total)}</dd></div></dl>
         ${hist ? `<details class="od-hist"><summary>${T('History', 'السجل')}</summary><ul class="ad-hist">${hist}</ul></details>` : ''}</section>
       ${X.orderExtra(o)}
+      <div class="od-del"><button class="key danger" type="button" data-act="delorder" data-no="${esc(o.no)}">🗑 ${T('DELETE THIS ORDER', 'حذف هذا الطلب')}</button></div>
       ${o.remote ? `<p class="hint">${T('Customer details are hidden on the test link.', 'بيانات العميل مخفية في نسخة التجربة.')}</p>` : ''}
     </div>`;
   }
@@ -338,6 +344,19 @@
       if (a === 'wipe' && TEST) {                          // test link only: start again with no orders
         if (!confirm(T(`Delete all ${list.length} test orders from this device? This cannot be undone.`, `حذف جميع طلبات التجربة (${list.length}) من هذا الجهاز؟ لا يمكن التراجع عن هذا الإجراء.`))) return;
         testSave([]); try { localStorage.setItem(WIPED_KEY, new Date().toISOString()); localStorage.removeItem(SEEN_KEY) } catch (x) {} seen = new Set(); unread.clear(); open = {}; return load();
+      }
+      if (a === 'delorder') {
+        const no = act.dataset.no;
+        if (!confirm(T(`Delete order #${no} for good? It will also leave the sales numbers. This cannot be undone.`, `حذف الطلب رقم ${no} نهائيًا؟ سيُحذف أيضًا من أرقام المبيعات، ولا يمكن التراجع عن هذا الإجراء.`))) return;
+        act.disabled = true;
+        return src.del(no).then(() => { list = list.filter(o => o.no !== no); delete open[no]; unread.delete(no); draw() }).catch(() => { act.disabled = false; alert(T('Could not delete. Try again.', 'تعذّر الحذف، حاول مرة أخرى.')) });
+      }
+      if (a === 'delall') {
+        const w = prompt(T(`This deletes all ${list.length} orders for good, and the sales numbers start again from zero. It cannot be undone.\n\nTo confirm, type DELETE`, `سيتم حذف جميع الطلبات (${list.length}) نهائيًا، وستبدأ أرقام المبيعات من الصفر. لا يمكن التراجع عن هذا الإجراء.\n\nللتأكيد، اكتب كلمة: حذف`));
+        if (w == null) return;
+        if (!/^\s*(delete|حذف)\s*$/i.test(w)) return alert(T('Nothing was deleted.', 'لم يتم حذف أي شيء.'));
+        act.disabled = true;
+        return src.delAll().then(() => { list = []; open = {}; unread.clear(); draw(); load() }).catch(() => { act.disabled = false; alert(T('Could not delete. Try again.', 'تعذّر الحذف، حاول مرة أخرى.')) });
       }
       if (a === 'beep') return beep();
       if (a === 'allow') return Notification.requestPermission().then(draw);
