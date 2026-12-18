@@ -1212,3 +1212,16 @@ html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .
 .ad-slide:not(.cur) *,.zz,.zz *{animation-play-state:paused!important}
 .fx,.sky,.arena,.adbar .ad-track{contain:layout paint}
 .is-scrolling :is(.fx,.sky,.arena,.adbar,.strip) *{animation-play-state:paused!important}
+/* ---------- prices: a clear pixel font (Jersey 10, SIL Open Font License), so 0, 2 and 8 never get mixed up ---------- */
+@font-face{font-family:"PricePix";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jersey10-latin.woff2) format("woff2");size-adjust:135%;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"PriceAr";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/cairo-arabic.woff2) format("woff2");size-adjust:118%;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+:root{--pf:"PricePix","PriceAr",monospace}
+:is(#total,.co-items em,.mini li em,.price,.price .now,.price .was,.pd-price,.pd-pr .now,.pd-pr .was,.pd-off,.co-sum dd,.mini-t b,.total,.total span,.ad-price,.ad-price .now,.ad-price .was,.pd-opts small,.ch-prod em,.qty .price,.badge.off),html[lang=ar] :is(#total,.co-items em,.mini li em,.price,.price .now,.price .was,.pd-price,.pd-pr .now,.pd-pr .was,.pd-off,.co-sum dd,.mini-t b,.total,.total span,.ad-price,.pd-opts small,.ch-prod em,.qty .price){font-family:var(--pf)!important;font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums lining-nums}
+.price{font-size:15px}.info .price{font-size:15px}
+@media (max-width:600px){.price,.info .price{font-size:14px}}
+.pd-price{font-size:clamp(26px,3vw,38px)}
+.pd-price.x3s{text-shadow:2px 2px 0 var(--bg),3px 3px 0 var(--p)}
+.co-sum dd,.mini-t b{font-size:15px}.co-sum .tot dd{font-size:18px}
+.price .was{font-size:.8em}.pd-pr .was{font-size:.55em}
+.co-items em{font-size:15px}
+.mini li em{font-size:14px}
