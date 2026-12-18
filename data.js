@@ -1,6 +1,6 @@
 // All the shop data. The admin page (admin.html) edits this and can download a new copy of this file.
 window.SITE_DEFAULT={
- "version": 10,
+ "version": 11,
  "home": {
   "welcome": "WELCOME TO",
   "tagline": "ART IN EVERY DIMENSION",
@@ -177,7 +177,7 @@ window.SITE_DEFAULT={
     "k": "fb",
     "name": "FACEBOOK",
     "handle": "3DIVORY",
-    "url": "https://www.facebook.com/profile.php?id=100003531824792",
+    "url": "https://www.facebook.com/share/1NdwMWE7pC/",
     "show": true
    }
   ]
