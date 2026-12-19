@@ -14,6 +14,7 @@ window.TDXAdminX = ctx => {
     catalog: async () => ({ catalog: TDXCat.testGet(), waits: lsGet('waits') }),
     saveCatalog: async c => { TDXCat.testSet(c); return { catalog: TDXCat.testGet() } },
     img: async data => ({ url: data }),                    // test copy: the photo stays inside the saved data
+    media: async data => ({ url: data }),
     codes: async () => ({ codes: lsGet('codes') }),
     saveCodes: async codes => { lsSet('codes', codes); return { codes } },
     inbox: async () => ({ reviews: lsGet('reviews'), custom: lsGet('custom') }),
@@ -27,6 +28,7 @@ window.TDXAdminX = ctx => {
     catalog: () => api('?what=catalog'),
     saveCatalog: c => post({ action: 'catalog', catalog: c }),
     img: data => post({ action: 'img', data }),
+    media: data => post({ action: 'media', data }),
     codes: () => api('?what=codes'),
     saveCodes: codes => post({ action: 'codes', codes }),
     inbox: () => api('?what=inbox'),
@@ -89,6 +91,7 @@ window.TDXAdminX = ctx => {
 </div>
         <label class="sw" title="${T('On / off', 'مفعّل / متوقف')}"><input type="checkbox" data-cust${cOn ? ' checked' : ''} aria-label="${T('Make Your Own on / off', 'تشغيل / إيقاف تصميمك الخاص')}"><span></span></label></section>
       ${coBox()}
+      ${dropBox()}
       <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
       <p class="ad-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes', badge: 'NEW' }, true)}</div>` : ''}
@@ -142,6 +145,59 @@ window.TDXAdminX = ctx => {
       if (co.dMin > co.dMax) return alert(T('The delivery time "from" must not be more than "to".', 'يجب ألا تكون بداية مدة التوصيل أكبر من نهايتها.')), true;
       if (co.instapay && !co.instapayPhone && !co.instapayAddress) return alert(T('Write the InstaPay number or address.', 'اكتب رقم إنستاباي أو عنوانه.')), true;
       cat.co = co; coOpen = false; await saveCat(); draw(); return true;
+    }
+    return false;
+  }
+
+  // ---------- NEW DROP intro: what plays after START SHOPPING (on / off, which figure, a GIF, video or photo) ----------
+  let drOpen = false, drDraft = null, drBusy = '';
+  const DR0 = () => ((window.SITE_DEFAULT && window.SITE_DEFAULT.home) || {}).drop || {};
+  const dropNow = () => Object.assign({ on: true, id: '', media: '', mtype: 'img', pc: '', pctype: 'img', secs: 5, kanji: '', v: 0 }, DR0(), (cat && cat.drop) || {});
+  const drWhat = (d, k) => d[k] ? (d[k === 'media' ? 'mtype' : 'pctype'] === 'video' ? T('your video', 'فيديو مرفوع') : T('your GIF / photo', 'GIF أو صورة مرفوعة'))
+    : k === 'pc' ? T('same as phones', 'نفس ملف الموبايل') : d.id === DR0().id && DR0().video ? T('the original clip', 'الفيديو الأصلي') : T("the figure's photo", 'صورة المنتج');
+  const drPrev = (d, k) => { const u = d[k]; if (!u) return ''; return d[k === 'media' ? 'mtype' : 'pctype'] === 'video' ? `<video class="dr-prev" src="${esc(u)}" muted autoplay loop playsinline></video>` : `<img class="dr-prev" src="${esc(u)}" alt="">` };
+  function dropBox() {
+    const d = dropNow(), ps = products().filter(p => !p.hidden), p = ps.find(x => x.id === d.id);
+    const f = drDraft || d, slot = (k, title) => `<div class="full dr-slot"><b>${title}</b><small>${T('Now', 'الآن')}: ${drWhat(f, k)}</small>${drPrev(f, k)}
+        <label class="key dr-up">${drBusy === k ? T('UPLOADING...', 'جاري الرفع...') : T('UPLOAD GIF / VIDEO / PHOTO', 'رفع GIF أو فيديو أو صورة')}<input type="file" data-dfile="${k}" accept="image/gif,image/png,image/jpeg,image/webp,video/mp4,video/webm" hidden${drBusy ? ' disabled' : ''}></label>
+        ${f[k] ? `<button class="lnk" type="button" data-dclear="${k}">${T('Remove the upload', 'حذف الملف المرفوع')}</button>` : ''}</div>`;
+    return `<section class="ad-box px-co px-drop"><div class="pl-rh"><span><b>🎬 ${T('START SHOPPING ad', 'إعلان «ابدأ التسوق»')}</b>
+      <small>${d.on && p ? T(`Shows ${p.name} · ${drWhat(d, 'media')}${d.pc ? ' · own file for computers' : ''}`, `يعرض ${p.name} · ${drWhat(d, 'media')}${d.pc ? ' · ملف خاص للكمبيوتر' : ''}`) : d.on ? T('Choose a figure', 'اختر منتجًا') : T('Off: START SHOPPING opens the shop at once', 'متوقف: زر «ابدأ التسوق» يفتح المتجر مباشرة')}</small></span>
+      <label class="sw" title="${T('On / off', 'مفعّل / متوقف')}"><input type="checkbox" data-dropon${d.on ? ' checked' : ''} aria-label="${T('Ad on / off', 'تشغيل / إيقاف الإعلان')}"><span></span></label>
+      <button class="lnk" type="button" data-dedit>${drOpen ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>
+      ${drOpen ? `<div class="px-form co-form">
+        <label class="full">${T('THE FIGURE IN THE AD', 'المنتج في الإعلان')}<select name="did">${ps.map(x => `<option value="${esc(x.id)}"${x.id === f.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        ${slot('media', T('Phones (and computers, unless you add one below)', 'الموبايل (والكمبيوتر إذا لم تضف ملفًا خاصًا له)'))}
+        ${slot('pc', T('Computers only (optional)', 'الكمبيوتر فقط (اختياري)'))}
+        <label>${T('GIF / PHOTO SHOWS FOR (SECONDS)', 'مدة عرض الـ GIF أو الصورة (ثوانٍ)')}<input name="dsecs" type="number" inputmode="numeric" min="2" max="15" value="${esc(f.secs || 5)}"></label>
+        <label>${T('BIG SIDE TEXT (OPTIONAL)', 'نص جانبي كبير (اختياري)')}<input name="dkanji" value="${esc(f.kanji || '')}" maxlength="8"></label>
+        <p class="hint full">${T('Up to 8 MB. A video plays to its end; a GIF or photo shows for the seconds above. SKIP always goes straight to the shop.', 'الحد الأقصى 8 ميجابايت. الفيديو يُعرض حتى نهايته، والـ GIF أو الصورة يُعرضان للمدة المحددة أعلاه. زر «تخطي» ينقل إلى المتجر مباشرة.')}</p>
+        <div class="full px-btns"><button class="btn" type="button" data-dsave${drBusy ? ' disabled' : ''}>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-dedit>${T('CANCEL', 'إلغاء')}</button></div></div>` : ''}</section>`;
+  }
+  const drRead = () => { const box = document.querySelector('.px-drop'); if (!box || !drDraft) return;
+    const g = n => box.querySelector(`[name=${n}]`); if (g('did')) drDraft.id = g('did').value; if (g('dsecs')) drDraft.secs = Math.max(2, Math.min(15, Math.round(+g('dsecs').value || 5))); if (g('dkanji')) drDraft.kanji = g('dkanji').value.trim() };
+  async function dropFile(t) {
+    const k = t.dataset.dfile, file = t.files && t.files[0]; if (!file || !drDraft) return true;
+    if (file.size > 8e6) { alert(T('The file is bigger than 8 MB. Use a shorter or smaller one.', 'حجم الملف أكبر من 8 ميجابايت. استخدم ملفًا أقصر أو أصغر.')); return true }
+    const isVid = /^video\//.test(file.type), still = /^image\/(jpeg|png|webp)$/.test(file.type);
+    if (!isVid && !still && file.type !== 'image/gif') { alert(T('Use a GIF, MP4, WEBM, JPG or PNG file.', 'استخدم ملف GIF أو MP4 أو WEBM أو JPG أو PNG.')); return true }
+    drRead(); drBusy = k; draw();
+    try {
+      const data = still ? await shrink(file, 1200) : await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file) });
+      const r = await (still ? src.img(data) : src.media(data));
+      drDraft[k] = r.url; drDraft[k === 'media' ? 'mtype' : 'pctype'] = isVid ? 'video' : 'img';
+    } catch (e) { alert(T('Could not upload. Try again.', 'تعذّر رفع الملف، حاول مرة أخرى.')) }
+    drBusy = ''; draw(); return true;
+  }
+  async function dropClick(q) {
+    let b;
+    if (q('[data-dedit]')) { drOpen = !drOpen; drDraft = drOpen ? dropNow() : null; draw(); return true }
+    if ((b = q('[data-dclear]'))) { drRead(); drDraft[b.dataset.dclear] = ''; draw(); return true }
+    if (q('[data-dsave]')) {
+      drRead(); const d = { ...drDraft, v: (+dropNow().v || 0) + 1 }; delete d.video;
+      cat.drop = d; drOpen = false; drDraft = null;
+      try { await saveCat() } catch (e) { alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')) }
+      draw(); return true;
     }
     return false;
   }
@@ -352,6 +408,7 @@ window.TDXAdminX = ctx => {
     let b;
     if (await polClick(q)) return true;
     if (await coClick(q)) return true;
+    if (await dropClick(q)) return true;
     if (q('[data-optadd]')) { const box = t.closest('form').querySelector('.px-optrows'), n = box.children.length; box.insertAdjacentHTML('beforeend', optRowHtml({}, n)); if (n === 0) box.insertAdjacentHTML('beforeend', optRowHtml({}, 1)); return true }
     if (q('[data-optdel]')) { const box = t.closest('.px-optrows'); t.closest('.px-optrow').remove(); [...box.children].forEach((r, i) => { const pr = r.querySelector('[name=opt_price]'); pr.disabled = i === 0; if (i === 0) { pr.value = ''; pr.placeholder = T('Product price', 'سعر المنتج') } }); return true }
     if (q('[data-padd]')) { adding = true; editing = ''; draw(); return true }
@@ -375,6 +432,8 @@ window.TDXAdminX = ctx => {
   }
   async function change(e) {
     const t = e.target;
+    if (t.dataset.dropon !== undefined) { cat.drop = { ...dropNow(), on: t.checked }; delete cat.drop.video; await saveCat(); draw(); return true }
+    if (t.dataset.dfile !== undefined) return dropFile(t);
     if (t.dataset.price !== undefined) { setOver(t.dataset.price, 'price', Math.max(0, Math.round(+t.value || 0))); await saveCat(); return true }
     if (t.dataset.cust !== undefined) {
       if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف خدمة التصميم الخاص؟ سيختفي القسم من الموقع، ولن يتمكن العملاء من إرسال طلبات جديدة.'))) { t.checked = true; return true }

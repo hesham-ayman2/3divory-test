@@ -474,7 +474,7 @@
     .then(r => { open[r.order.no] = r.order; const m = list.find(x => x.no === r.order.no); if (m) m.status = r.order.status; draw() })
     .catch(e => { alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')); throw e });
   root.addEventListener('change', e => {
-    if (e.target.matches('[data-price],[data-badge],[data-stock],[data-cust],[data-con],[data-cpct],[data-note]')) return X.change(e);
+    if (e.target.matches('[data-price],[data-badge],[data-stock],[data-cust],[data-con],[data-cpct],[data-note],[data-dropon],[data-dfile]')) return X.change(e);
     const s = e.target.closest('[data-status]'); if (!s) return;
     s.disabled = true; setStatus(s.dataset.status, s.value).catch(() => { s.disabled = false });
   });

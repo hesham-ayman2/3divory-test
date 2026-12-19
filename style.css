@@ -1225,3 +1225,9 @@ html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .
 .price .was{font-size:.8em}.pd-pr .was{font-size:.55em}
 .co-items em{font-size:15px}
 .mini li em{font-size:14px}
+/* the NEW DROP intro when it shows a GIF or a photo (set on the admin page) */
+.dx-bg.dx-blur{filter:blur(18px) saturate(1.2);transform:scale(1.1)}
+.dx-pic .dx-vid{object-fit:contain}
+/* page to page: a short cross-fade instead of a blank flash */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}

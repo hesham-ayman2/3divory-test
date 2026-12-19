@@ -177,17 +177,32 @@
       <div class="pol-b">${body(sec.items)}</div></details>`).join('');
   }
 
-  // NEW DROP intro: START SHOPPING first plays a short clip of the newest figure (once per visit), then opens the shop
+  // NEW DROP intro: START SHOPPING first plays a short clip (or a GIF / photo) of a figure (once per visit), then opens the shop.
+  // The owner sets it on the admin page: on / off, which figure, and what plays (one for phones and, if wanted, another for computers).
   const DROP=SITE.home&&SITE.home.drop,dp=DROP&&DROP.on!==false&&byId[DROP.id];
   if(dp&&!dp.hidden&&!dp.soldOut&&!/shop\.html$/.test(location.pathname)){
-    const AR=LANG==='ar',KEY='3divory-drop-'+dp.id,seen=()=>{try{return sessionStorage.getItem(KEY)}catch(e){return 1}};
+    const AR=LANG==='ar',KEY='3divory-drop-'+dp.id+'-'+(DROP.v||''),seen=()=>{try{return sessionStorage.getItem(KEY)}catch(e){return 1}};
+    const pc=matchMedia('(min-width:900px)').matches;
+    const media=pc&&DROP.pc?{u:DROP.pc,t:DROP.pctype}:DROP.media?{u:DROP.media,t:DROP.mtype}:DROP.video?{base:DROP.video}:{u:dp.thumb||dp.img,t:'img'};
+    let warmed=false;
+    const warm=to=>{if(warmed)return;warmed=true;     // fetch the shop while the clip plays, so leaving it is instant
+      try{if(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const r=document.createElement('script');r.type='speculationrules';r.textContent=JSON.stringify({prerender:[{source:'list',urls:[to]}]});document.head.appendChild(r)}}catch(x){}
+      const l=document.createElement('link');l.rel='prefetch';l.href=to;document.head.appendChild(l)};
+    // the visit's first START SHOPPING: get the shop ready as soon as the finger is on the button
+    document.addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&/(^|\/)shop\.html$/.test(a.getAttribute('href')))warm(a.href)},{passive:true});
+    // back from the shop: never come back to the closed clip
+    addEventListener('pageshow',e=>{if(e.persisted){document.querySelectorAll('.dx').forEach(x=>x.remove());document.body.classList.remove('dx-on')}});
     document.addEventListener('click',e=>{
       const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||seen())return;
       if(!/(^|\/)shop\.html$/.test(a.getAttribute('href')))return;
       e.preventDefault();try{sessionStorage.setItem(KEY,'1')}catch(x){}
-      const to=a.href,v=DROP.video,el=document.createElement('div');el.className='dx';el.setAttribute('role','dialog');el.setAttribute('aria-label',AR?'وصل جديد':'New dx');
-      el.innerHTML=`<div class="dx-bg" style="background-image:radial-gradient(ellipse 50% 70% at 50% 55%,rgba(255,40,20,.5),transparent 75%),linear-gradient(rgba(7,2,5,.5),rgba(7,2,5,.5)),url('${esc(v)}-bg.jpg')"></div>
-        <div class="dx-stage"><video class="dx-vid" muted playsinline autoplay preload="auto" poster="${esc(v)}.jpg"><source src="${esc(v)}.webm" type="video/webm"><source src="${esc(v)}.mp4" type="video/mp4"></video>
+      const to=a.href,el=document.createElement('div');warm(to);el.className='dx';el.setAttribute('role','dialog');el.setAttribute('aria-label',AR?'وصل جديد':'New drop');
+      const v=media.base,isVid=v||media.t==='video';
+      const bg=v?`url('${esc(v)}-bg.jpg')`:media.t!=='video'?`url('${esc(media.u)}')`:'none';
+      const stage=v?`<video class="dx-vid" muted playsinline autoplay preload="auto" poster="${esc(v)}.jpg"><source src="${esc(v)}.webm" type="video/webm"><source src="${esc(v)}.mp4" type="video/mp4"></video>`
+        :isVid?`<video class="dx-vid" muted playsinline autoplay preload="auto" src="${esc(media.u)}"></video>`:`<img class="dx-vid" src="${esc(media.u)}" alt="">`;
+      el.innerHTML=`<div class="dx-bg${v?'':' dx-blur'}" style="background-image:radial-gradient(ellipse 50% 70% at 50% 55%,rgba(255,40,20,.5),transparent 75%),linear-gradient(rgba(7,2,5,.5),rgba(7,2,5,.5)),${bg}"></div>
+        <div class="dx-stage${isVid?'':' dx-pic'}">${stage}
           <div class="dx-flash"></div><div class="dx-shade"></div>${DROP.kanji?`<span class="dx-kanji" aria-hidden="true">${esc(DROP.kanji)}</span>`:''}
           <div class="dx-top"><span class="dx-tag">${AR?'وصل جديد':'NEW DROP'}</span>${dp.series?`<span class="dx-ser">${esc(dp.series)}</span>`:''}</div></div>
         <div class="dx-txt">
@@ -197,12 +212,14 @@
         </div>
         <button class="key dx-x" type="button">${AR?'تخطي':'SKIP'}</button>`;
       document.body.appendChild(el);document.body.classList.add('dx-on');
-      const vid=el.querySelector('video');let gone=false;
-      const leave=()=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>location.href=to,380)};
+      let gone=false;
+      // leaving: straight to the shop, the clip stays on screen until the shop is there (no step back to the home page)
+      const leave=()=>{if(gone)return;gone=true;el.querySelector('.dx-x').disabled=true;location.href=to};
       requestAnimationFrame(()=>el.classList.add('in'));
-      vid.addEventListener('ended',()=>setTimeout(leave,1400));
-      vid.addEventListener('error',()=>setTimeout(leave,2500),true);
-      const p=vid.play();if(p&&p.catch)p.catch(()=>setTimeout(leave,4000));   // no autoplay (power saving): show the poster a moment, then go on
+      const vid=el.querySelector('video');
+      if(vid){vid.addEventListener('ended',()=>setTimeout(leave,1400));vid.addEventListener('error',()=>setTimeout(leave,2500),true);
+        const p=vid.play();if(p&&p.catch)p.catch(()=>setTimeout(leave,4000))}   // no autoplay (power saving): show the poster a moment, then go on
+      else setTimeout(leave,Math.max(2,Math.min(15,+DROP.secs||5))*1000);
       el.querySelector('.dx-x').addEventListener('click',leave);
       document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){document.removeEventListener('keydown',k);leave()}});
     });

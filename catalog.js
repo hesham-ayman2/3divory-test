@@ -7,11 +7,15 @@ window.TDXCat = (() => {
   const SPEC = ['series', 'height', 'width', 'depth', 'weight', 'material', 'material_ar', 'name_ar', 'meta', 'meta_ar', 'desc', 'desc_ar'];   // the figure's details; may be emptied
   const clean = c => ({ over: (c && typeof c.over === 'object' && c.over) || {}, added: Array.isArray(c && c.added) ? c.added : [], set: { custom: !(c && c.set && c.set.custom === false) },
     pol: c && c.pol && typeof c.pol === 'object' && Array.isArray(c.pol.sections) ? c.pol : undefined,
-    co: c && c.co && typeof c.co === 'object' ? c.co : undefined });   // co: shipping fees and payment settings, when the owner changed them   // pol: the policies page, when the owner edited it
+    co: c && c.co && typeof c.co === 'object' ? c.co : undefined,
+    drop: c && c.drop && typeof c.drop === 'object' ? c.drop : undefined });   // drop: the NEW DROP intro after START SHOPPING, when the owner changed it   // co: shipping fees and payment settings, when the owner changed them   // pol: the policies page, when the owner edited it
   function apply(site, cat) {
     cat = clean(cat);
     site.customOn = cat.set.custom;
     if (cat.pol) site.policies = cat.pol;
+    if (cat.drop) { const d0 = (site.home && site.home.drop) || {}, d = { ...d0, ...cat.drop };
+      if (d.id !== d0.id) d.video = '';                                                  // the built-in clip belongs to its own figure
+      site.home = { ...(site.home || {}), drop: d } }
     if (cat.co) site.checkout = Object.assign({}, site.checkout, cat.co);                     // Make Your Own: the owner can switch it off from the admin page
     const list = (site.products || []).concat(cat.added.map(p => ({ style: 'arcade', ...p, thumb: p.img })));
     site.products = list.map(p => {
