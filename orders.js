@@ -135,8 +135,8 @@
       if (goTo) { const no = goTo; goTo = ''; history.replaceState(null, '', location.pathname); openOrder(no) }
     }).catch(e => {
       if (quiet) return;
-      pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {}
-      login(e.status === 401 ? T('Wrong password.', 'كلمة المرور غير صحيحة.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات غير مفعّلة على Cloudflare بعد.') : T('Could not load the orders. Try again.', 'تعذّر تحميل الطلبات، حاول مرة أخرى.'));
+      if (e.status === 401) { pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {} }
+      login(e.status === 401 ? T('Wrong password.', 'كلمة المرور غير صحيحة.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات غير مفعّلة على Cloudflare بعد.') : String(e.message) === 'limit' ? T('Cloudflare daily free limit reached. It works again after 2 AM (Cairo time).', 'تم بلوغ الحد اليومي المجاني في Cloudflare، وستعمل الصفحة مجددًا بعد الساعة 2 صباحًا بتوقيت القاهرة.') : T('Could not load the orders. Try again.', 'تعذّر تحميل الطلبات، حاول مرة أخرى.'));
     }).finally(() => root.removeAttribute('aria-busy'));
   }
 
@@ -175,7 +175,7 @@
     document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
   }
   const isOpen = () => seen && (TEST ? unlocked : pw);
-  setInterval(() => { if (isOpen()) load(true) }, TEST ? 5000 : 20000);
+  setInterval(() => { if (isOpen() && !document.hidden) load(true) }, TEST ? 5000 : 20000);   // no checks while the page is in the background
   document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) load(true, true) });   // back to the app: check right away
   window.addEventListener('pageshow', e => { if (e.persisted && isOpen()) load(true, true) });                 // came back with the BACK button
   // test link: an order placed in another tab of this browser shows up here at once
