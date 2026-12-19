@@ -101,8 +101,8 @@ window.TDXAdminX = ctx => {
           <div class="px-mid"><b>${esc(p.name)}</b>${p.hidden ? ` <small class="warn">${T('HIDDEN', 'مخفي')}</small>` : ''}
             <label class="px-price">EGP <input type="number" inputmode="numeric" min="0" value="${esc(p.price)}" data-price="${esc(p.id)}" aria-label="${T('Price', 'السعر')}"></label>
             <label class="px-badge">${T('Badge', 'الشارة')} <select data-badge="${esc(p.id)}" aria-label="${T('Badge', 'الشارة')}">${badgeOpts(p.badge)}</select></label></div>
-          <div class="px-side"><label class="sw"><input type="checkbox" data-stock="${esc(p.id)}"${p.soldOut ? '' : ' checked'}><span></span></label>
-            <small class="${p.soldOut ? 'warn' : 'ok'}">${p.soldOut ? T('Sold out', 'نفد') : T('In stock', 'متاح')}</small>
+          <div class="px-side"><label class="px-so${p.soldOut ? ' on' : ''}"><input type="checkbox" data-sold="${esc(p.id)}"${p.soldOut ? ' checked' : ''}><span>SOLD OUT</span></label>
+            <small class="${p.soldOut ? 'warn' : 'ok'}">${p.soldOut ? T('Cannot be ordered', 'لا يمكن طلبه') : T('In stock', 'متاح للطلب')}</small>
             <button class="lnk" type="button" data-pedit="${esc(p.id)}">${editing === p.id ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div></div>
         ${w.length ? `<details class="px-wait"><summary>🔔 ${w.length} ${T(w.length === 1 ? 'person waiting for it' : 'people waiting for it', w.length === 1 ? 'شخص في الانتظار' : 'أشخاص في الانتظار')}</summary>
           <p class="hint">${T('When it is back, message them:', 'عند توفر المنتج، أرسل لهم رسالة:')}</p><div class="px-waitlist">${w.map(x => `<a class="key" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}?text=${encodeURIComponent(`Hi! ${p.name} is back at 3DIVORY 🎉 Order it here: ${location.origin}${location.pathname.replace(/[^/]*$/, '')}product.html?id=${p.id}`)}">${esc(x.phone)}</a>`).join('')}</div>
@@ -440,6 +440,7 @@ window.TDXAdminX = ctx => {
       if (!t.checked && !confirm(T('Pause Make Your Own? It will be hidden from the site and no new custom requests can be placed.', 'إيقاف خدمة التصميم الخاص؟ سيختفي القسم من الموقع، ولن يتمكن العملاء من إرسال طلبات جديدة.'))) { t.checked = true; return true }
       cat.set = { ...(cat.set || {}), custom: t.checked }; await saveCat(); draw(); return true }
     if (t.dataset.badge !== undefined) { setOver(t.dataset.badge, 'badge', BADGES.includes(t.value) ? t.value : ''); await saveCat(); draw(); return true }
+    if (t.dataset.sold !== undefined) { setOver(t.dataset.sold, 'soldOut', t.checked); await saveCat(); draw(); return true }
     if (t.dataset.stock !== undefined) { setOver(t.dataset.stock, 'soldOut', !t.checked); await saveCat(); draw(); return true }
     if (t.dataset.cpct !== undefined) { const v = Math.round(+t.value); if (!(v >= 1 && v <= 90)) { alert(T('Discount from 1 to 90%.', 'نسبة الخصم من 1 إلى 90%.')); draw(); return true } codes[+t.dataset.cpct].pct = v; codes = (await src.saveCodes(codes)).codes; draw(); return true }
     if (t.dataset.con !== undefined) { codes[+t.dataset.con].on = t.checked; codes = (await src.saveCodes(codes)).codes; draw(); return true }
