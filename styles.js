@@ -84,7 +84,7 @@ window.TDX=(()=>{
   // a discount: the old price ("was") set on the admin page, shown struck through with the % off
   const off=p=>{const w=Number(p&&p.was)||0,n=Number(p&&p.price)||0;return w>n&&n>0?Math.round((1-n/w)*100):0};
   // what to show first: new, best sellers, discounts, limited, sets, then the rest; sold out last
-  const rank=p=>p.soldOut?9:p.badge==='NEW'?0:(p.badge==='BEST SELLER'||p.badge==='HOT')?1:off(p)||p.badge==='SALE'?2:p.badge==='LIMITED'?3:p.badge==='SET'?4:5;
+  const rank=p=>p.badge==='NEW'?0:(p.badge==='BEST SELLER'||p.badge==='HOT')?1:off(p)||p.badge==='SALE'?2:p.badge==='LIMITED'?3:p.badge==='SET'?4:5;
   const priceHtml=(p,cls='price')=>`<span class="${cls}${off(p)?' on-sale':''}">${off(p)?`<s class="was">${egp(p.was)}</s>`:''}<span class="now">${egp(p.price)}</span></span>`;
   // one product card (shop grid, related items, admin preview)
   const card=(p,opt={})=>{const st=style(p.style);const link=opt.link!==false?`product.html?id=${encodeURIComponent(p.id)}`:'';

@@ -752,7 +752,7 @@ html[dir=rtl] .ch-form button svg{transform:scaleX(-1)}
 
 /* ---------- shop extras: sold out, reviews, notify me, discount code, custom figure page ---------- */
 .badge.so,.card.themed .badge.so{background:var(--p);color:#fff;border-color:#fff}
-.card.themed .add.soldout{background:#3a2a5c;color:var(--mute);border-color:var(--mute);box-shadow:none;text-decoration:none;justify-content:center}
+
 .pd-rate{margin:-6px 0 14px;font-size:9px;color:var(--mute)}.st{color:var(--y);letter-spacing:1px;font:16px/1 system-ui,sans-serif;vertical-align:-2px}
 .reviews{margin:34px 0 40px}
 .rv-box{padding:20px;background:var(--panel);border:3px solid var(--v);box-shadow:6px 6px 0 var(--p)}
@@ -1232,4 +1232,9 @@ html[dir=rtl] html[lang=ar] .dx-tag,html[lang=ar] .dx .dx-btns a,html[lang=ar] .
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 /* sold out: the photo stays in colour, SOLD OUT sits top right and in place of ADD TO CART */
 .badge.so{left:auto!important;right:6px}
-.buy .add.soldout,.buy .add.soldout:hover,.buy .add.soldout:active{flex:1;background:#3a2a5c;color:var(--mute);border-color:var(--mute);box-shadow:none;transform:none;cursor:not-allowed;justify-content:center}
+.card.themed .add.soldout,.card.themed .add.soldout:hover,.buy .add.soldout,.buy .add.soldout:hover,.buy .add.soldout:active{
+  background:repeating-linear-gradient(-45deg,#2a1442 0 8px,#351a55 8px 16px);color:#fff;border:3px solid var(--p);box-shadow:4px 4px 0 #120729;
+  text-shadow:2px 2px 0 var(--p);transform:none;cursor:not-allowed;justify-content:center;text-decoration:none;white-space:nowrap}
+.buy .add.soldout{flex:1}
+.card.themed .add.soldout span,.buy .add.soldout span{display:inline-flex;align-items:center;gap:8px}
+.buy .add.soldout span::before{content:"";width:10px;height:10px;background:var(--p);box-shadow:0 0 0 2px #fff;flex:none}
