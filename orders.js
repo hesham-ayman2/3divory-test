@@ -136,6 +136,7 @@
     }).catch(e => {
       if (quiet) return;
       if (e.status === 401) { pw = ''; try { sessionStorage.removeItem('3divory-pw') } catch (x) {} }
+      else if (pw) setTimeout(() => { if (pw) load() }, 30000);   // a passing problem: try again on its own, the password stays
       login(e.status === 401 ? T('Wrong password.', 'كلمة المرور غير صحيحة.') : e.status === 503 ? T('Orders are not set up on Cloudflare yet.', 'الطلبات غير مفعّلة على Cloudflare بعد.') : String(e.message) === 'limit' ? T('Cloudflare daily free limit reached. It works again after 2 AM (Cairo time).', 'تم بلوغ الحد اليومي المجاني في Cloudflare، وستعمل الصفحة مجددًا بعد الساعة 2 صباحًا بتوقيت القاهرة.') : T('Could not load the orders. Try again.', 'تعذّر تحميل الطلبات، حاول مرة أخرى.'));
     }).finally(() => root.removeAttribute('aria-busy'));
   }
