@@ -4,7 +4,7 @@
 {
   const root = document.getElementById('od'), { esc, egp, LANG } = TDX, S = window.SITE_DEFAULT || {};
   const T = (en, ar) => LANG === 'ar' ? ar : en;
-  const TEST = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
+  const TEST = (/\.github\.io$/.test(location.hostname) || (!!(window.claude && window.claude.use) && !/(^|\.)3divory\.com$/.test(location.hostname)));   // on 3divory.com always the real shop, even when a browser add-on defines window.claude
   const ST = { pending: T('WAITING FOR PAYMENT', 'في انتظار الدفع'), new: T('NEW', 'جديد'), preparing: T('BEING PREPARED', 'جاري التجهيز'), shipped: T('SHIPPED', 'تم الشحن'), delivered: T('DELIVERED', 'تم الاستلام'), cancelled: T('CANCELLED', 'ملغي') };
   const PAY = { cod: T('Cash on delivery', 'الدفع عند الاستلام'), instapay: 'InstaPay' };
   const NAMES = Object.assign(Object.fromEntries((S.products || []).map(p => [p.id, p.name])), { custom: T('MAKE YOUR OWN (custom)', 'تصميمك الخاص') });

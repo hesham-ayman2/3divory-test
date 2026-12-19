@@ -268,7 +268,7 @@
   // Where no AI is available (or it fails), the topic answers above are used instead.
   let aiP = null;
   const getAI = () => aiP || (aiP = (async () => {
-    if (window.claude && window.claude.use) {           // the Claude preview page
+    if (window.claude && window.claude.use && !/(^|\.)3divory\.com$/.test(location.hostname)) {           // the Claude preview page
       const s = await Promise.race([window.claude.use('sample'), new Promise(r => setTimeout(() => r(null), 10000))]);
       if (s) return (msgs, onText) => s([{ role: 'user', content: TDXBrain.system(SITE) + '\n\n--- The chat starts now. Customer: ' + msgs[0].content }, ...msgs.slice(1)],
         { onText: ({ text }) => onText(text), modelTier: 'quick', cache: false }).then(r => r.text);
@@ -338,7 +338,7 @@
   // ---------- order tracking: "where is my order?" -> order number -> its latest status ----------
   const TR = CH.track || {};
   // the Claude preview and the GitHub test link have no server behind them
-  const TEST_COPY = !!(window.claude && window.claude.use) || /\.github\.io$/.test(location.hostname);
+  const TEST_COPY = (/\.github\.io$/.test(location.hostname) || (!!(window.claude && window.claude.use) && !/(^|\.)3divory\.com$/.test(location.hostname)));
   let waitingForNo = false;
   const digitsEn = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
   function orderNo(q) {                                  // order numbers are 4 digits: "#4821", "order 4821", "طلب رقم 4821", or just "4821" once asked

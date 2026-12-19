@@ -110,7 +110,7 @@
       const remember=o=>{try{const h=JSON.parse(localStorage.getItem('3divory-orders')||'[]');h.unshift({no:o.no,date:d.toISOString(),total:o.total,pay:o.pay});localStorage.setItem('3divory-orders',JSON.stringify(h.slice(0,20)))}catch(err){}};
       const first=state.pay==='instapay'?'pending':'new';   // InstaPay waits for the owner to approve the transfer
       const local=no=>({no,date:d.toISOString(),status:first,history:[{status:first,date:d.toISOString()}],lang:LANG==='ar'?'ar':'en',pay:state.pay,...buyer,items:[...t.items.map(i=>({id:i.p.id,name:i.p.name,price:i.p.price,q:i.q})),...madeItems],sub:t.sub,disc:t.disc,code:t.code,ship:t.ship,fee:t.fee,total:t.total});
-      const preview=!!(window.claude&&window.claude.use)||/\.github\.io$/.test(location.hostname);  // test copies (Claude preview, GitHub link) have no server: show the page anyway
+      const preview=(/\.github\.io$/.test(location.hostname) || (!!(window.claude && window.claude.use) && !/(^|\.)3divory\.com$/.test(location.hostname)));  // test copies (Claude preview, GitHub link) have no server: show the page anyway
       // test copies only: keep the whole order on this device, so the orders page has something to show
       const testOrder=o=>{pinging=testPing(o);try{const a=JSON.parse(localStorage.getItem('3divory-test-orders')||'[]');a.unshift(o);localStorage.setItem('3divory-test-orders',JSON.stringify(a.slice(0,200)));if(o.code){const k=JSON.parse(localStorage.getItem('3divory-codes-test')||'[]'),c=k.find(x=>x.code===o.code);if(c){c.uses=(+c.uses||0)+1;localStorage.setItem('3divory-codes-test',JSON.stringify(k))}}}catch(err){}return o};
       // the GitHub test link only: there is no server to send the phone notification, so the page sends it (to a test channel)

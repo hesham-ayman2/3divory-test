@@ -30,7 +30,7 @@ window.TDXCat = (() => {
     });
     return site;
   }
-  const isTest = () => typeof location !== 'undefined' && (/\.github\.io$/.test(location.hostname) || !!(window.claude && window.claude.use));
+  const isTest = () => typeof location !== 'undefined' && (/\.github\.io$/.test(location.hostname) || (!!(window.claude && window.claude.use) && !/(^|\.)3divory\.com$/.test(location.hostname)));
   const testGet = () => { try { return clean(JSON.parse(localStorage.getItem(TEST_KEY) || 'null')) } catch (e) { return clean() } };
   const testSet = c => { localStorage.setItem(TEST_KEY, JSON.stringify(clean(c))) };
   // what this page should lay over data.js
