@@ -45,7 +45,7 @@ window.TDXAdminX = ctx => {
   const loadCat = () => Promise.all([src.catalog(), src.codes()]).then(([a, b]) => { cat = TDXCat.clean(a.catalog); waits = a.waits || []; codes = b.codes || []; draw() }).catch(() => { cat = cat || TDXCat.clean(); codes = codes || []; draw() });
   const loadInbox = () => src.inbox().then(r => { inbox = r; draw(); (r.custom || []).forEach(c => { if (c.photo && !photos[c.id]) src.cimg(c).then(u => { if (u) { photos[c.id] = u; draw() } }) }) }).catch(() => { inbox = { reviews: [], custom: [] }; draw() });
   const products = () => { const d = TDXCat.apply(JSON.parse(JSON.stringify(window.SITE_DEFAULT)), cat || {}); return d.products || [] };
-  const say = m => { const p = document.querySelector('.ad-msg'); if (p) p.textContent = m };
+  const say = m => { const p = document.querySelector('.tdx-msg'); if (p) p.textContent = m };
   const saveCat = () => { busy = 'cat'; return src.saveCatalog(cat).then(r => { cat = TDXCat.clean(r.catalog); busy = ''; say(T('Saved. The shop shows it in a few seconds.', 'تم الحفظ، وسيظهر في المتجر خلال ثوانٍ.')) }).catch(() => { busy = ''; alert(T('Could not save. Try again.', 'تعذّر الحفظ، حاول مرة أخرى.')) }) };
   const setOver = (id, k, v) => { const isNew = cat.added.find(p => p.id === id); if (isNew) isNew[k] = v; else { cat.over[id] = cat.over[id] || {}; cat.over[id][k] = v } };
   const shrink = (file, max) => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
@@ -94,7 +94,7 @@ window.TDXAdminX = ctx => {
       ${coBox()}
       ${dropBox()}
       <div class="px-head"><h2>${T('Products', 'المنتجات')} · ${ps.length}</h2>${adding ? '' : `<button class="btn" type="button" data-padd>+ ${T('ADD PRODUCT', 'إضافة منتج')}</button>`}</div>
-      <p class="ad-msg" aria-live="polite"></p>
+      <p class="tdx-msg" aria-live="polite"></p>
       ${adding ? `<div class="px-row px-new">${form({ cat: 'heroes', badge: 'NEW' }, true)}</div>` : ''}
       <ul class="px-list">${ps.map(p => { const w = waitBy[p.id] || [];
         return `<li class="px-row${p.hidden ? ' is-hidden' : ''}">
@@ -120,7 +120,7 @@ window.TDXAdminX = ctx => {
     const c = coNow(), same = +c.shipCairo === +c.shipOther;
     const pays = [c.cod && T('Cash on delivery', 'الدفع عند الاستلام'), c.instapay && T('InstaPay', 'إنستاباي')].filter(Boolean).join('، ');
     const nIn = (n, v, l) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" value="${esc(v ?? 0)}"></label>`;
-    return `<section class="ad-box px-co"><div class="pl-rh"><span><b>🚚 ${T('Shipping & payment', 'الشحن والدفع')}</b>
+    return `<section class="tdx-box px-co"><div class="pl-rh"><span><b>🚚 ${T('Shipping & payment', 'الشحن والدفع')}</b>
       <small>${same ? T(`Shipping EGP ${c.shipCairo}`, `الشحن ${c.shipCairo} ج.م`) : T(`Cairo & Giza EGP ${c.shipCairo} · others EGP ${c.shipOther}`, `القاهرة والجيزة ${c.shipCairo} ج.م · باقي المحافظات ${c.shipOther} ج.م`)} · ${T(`delivery ${c.dMin}-${c.dMax} days`, `التوصيل ${c.dMin}-${c.dMax} أيام`)} · ${esc(pays)}</small></span>
       <button class="lnk" type="button" data-coedit>${coOpen ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>
       ${coOpen ? `<div class="px-form co-form">
@@ -162,7 +162,7 @@ window.TDXAdminX = ctx => {
     const f = drDraft || d, slot = (k, title) => `<div class="full dr-slot"><b>${title}</b><small>${T('Now', 'الآن')}: ${drWhat(f, k)}</small>${drPrev(f, k)}
         <label class="key dr-up">${drBusy === k ? T('UPLOADING...', 'جاري الرفع...') : T('UPLOAD GIF / VIDEO / PHOTO', 'رفع GIF أو فيديو أو صورة')}<input type="file" data-dfile="${k}" accept="image/gif,image/png,image/jpeg,image/webp,video/mp4,video/webm" hidden${drBusy ? ' disabled' : ''}></label>
         ${f[k] ? `<button class="lnk" type="button" data-dclear="${k}">${T('Remove the upload', 'حذف الملف المرفوع')}</button>` : ''}</div>`;
-    return `<section class="ad-box px-co px-drop"><div class="pl-rh"><span><b>🎬 ${T('START SHOPPING ad', 'إعلان «ابدأ التسوق»')}</b>
+    return `<section class="tdx-box px-co px-drop"><div class="pl-rh"><span><b>🎬 ${T('START SHOPPING ad', 'إعلان «ابدأ التسوق»')}</b>
       <small>${d.on && p ? T(`Shows ${p.name} · ${drWhat(d, 'media')}${d.pc ? ' · own file for computers' : ''}`, `يعرض ${p.name} · ${drWhat(d, 'media')}${d.pc ? ' · ملف خاص للكمبيوتر' : ''}`) : d.on ? T('Choose a figure', 'اختر منتجًا') : T('Off: START SHOPPING opens the shop at once', 'متوقف: زر «ابدأ التسوق» يفتح المتجر مباشرة')}</small></span>
       <label class="sw" title="${T('On / off', 'مفعّل / متوقف')}"><input type="checkbox" data-dropon${d.on ? ' checked' : ''} aria-label="${T('Ad on / off', 'تشغيل / إيقاف الإعلان')}"><span></span></label>
       <button class="lnk" type="button" data-dedit>${drOpen ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>
@@ -242,7 +242,7 @@ window.TDXAdminX = ctx => {
     const P = pols(), S = P.sections || [], AR = T('', '1') === '1';
     const row = (k, title, sub) => `<li class="pl-row${String(pe) === String(k) ? ' on' : ''}"><div class="pl-rh"><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
       <button class="lnk" type="button" data-pledit="${k}">${String(pe) === String(k) ? T('Close', 'إغلاق') : T('Edit', 'تعديل')}</button></div>${String(pe) === String(k) ? plForm() : ''}</li>`;
-    return `<section class="ad-box px-pol"><div class="px-head"><h2>📜 ${T('Policies', 'السياسات')} · ${S.length}</h2></div>
+    return `<section class="tdx-box px-pol"><div class="px-head"><h2>📜 ${T('Policies', 'السياسات')} · ${S.length}</h2></div>
       <p class="hint">${T('Changes show on the policies page, in the policy tabs on each product page and in the help chat answers.', 'تظهر التعديلات في صفحة السياسات، وفي تبويبات السياسات بصفحة كل منتج، وفي ردود المساعد الآلي.')}</p>
       <p class="hint">${T('These codes fill in by themselves from Shipping & payment, so a change there updates the policies too: {dmin} and {dmax} = delivery days (from / to), {cairo} = shipping to Cairo & Giza, {other} = shipping to other governorates, {phone} = the shop phone.', 'هذه الرموز تُملأ تلقائيًا من «الشحن والدفع»، فأي تعديل هناك يظهر في السياسات أيضًا: {dmin} و{dmax} = أيام التوصيل (من / إلى)، {cairo} = الشحن للقاهرة والجيزة، {other} = الشحن لباقي المحافظات، {phone} = رقم المتجر.')}</p>
       <ul class="pl-list">${row('head', T('Intro and effective date', 'المقدمة وتاريخ السريان'), AR ? P.updated_ar : P.updated)}
@@ -288,11 +288,11 @@ window.TDXAdminX = ctx => {
 
   // ---------- MOVE CHANGES: what the owner tried on the test copy (kept on that phone) goes to the real shop in one step ----------
   const pack = () => JSON.stringify({ app: '3divory', v: 1, at: new Date().toISOString(), catalog: TDXCat.testGet(), codes: lsGet('codes') });
-  const moveBox = () => TEST ? `<details class="ad-box px-move"><summary>📦 ${T('Move these changes to the real site', 'نقل التعديلات للموقع الأصلي')}</summary>
+  const moveBox = () => TEST ? `<details class="tdx-box px-move"><summary>📦 ${T('Move these changes to the real site', 'نقل التعديلات للموقع الأصلي')}</summary>
       <p class="hint">${T('Everything you changed here (prices, sold out, edits, new figures with their photos, Make Your Own, promo codes) in one file. Open the admin of the real site, then Products → Bring changes from the test copy.', 'جميع التعديلات التي أجريتها هنا (الأسعار، المنتجات التي نفدت، التعديلات، المنتجات الجديدة بصورها، تصميمك الخاص، أكواد الخصم) في ملف واحد. افتح لوحة تحكم الموقع الأصلي، ثم من المنتجات اختر ← استيراد التعديلات من نسخة التجربة.')}</p>
       <div class="px-btns"><button class="btn" type="button" data-mvfile>⬇ ${T('DOWNLOAD FILE', 'تحميل الملف')}</button><button class="key" type="button" data-mvcopy>${T('COPY AS TEXT', 'نسخ كنص')}</button></div>
       <p class="mv-msg" aria-live="polite"></p></details>`
-    : `<details class="ad-box px-move"><summary>📥 ${T('Bring changes from the test copy', 'استيراد التعديلات من نسخة التجربة')}</summary>
+    : `<details class="tdx-box px-move"><summary>📥 ${T('Bring changes from the test copy', 'استيراد التعديلات من نسخة التجربة')}</summary>
       <p class="hint">${T('Pick the file you downloaded from the test admin, or paste the copied text. It replaces the current product changes and promo codes here.', 'اختر الملف الذي حمّلته من لوحة تحكم التجربة، أو الصق النص الذي نسخته. ستحل هذه التعديلات محل تعديلات المنتجات وأكواد الخصم الحالية.')}</p>
       <label>${T('FILE', 'الملف')}<input type="file" accept=".json,application/json,text/plain" data-mvin></label>
       <label>${T('OR PASTE THE TEXT', 'أو الصق النص')}<textarea rows="3" data-mvtext placeholder='{"app":"3divory",...}'></textarea></label>
@@ -320,7 +320,7 @@ window.TDXAdminX = ctx => {
   // ---------- PROMO CODES tab: the owner adds, changes, pauses and deletes discount codes ----------
   function codesTab() {
     if (!cat || codes === null) { loadCat(); return `<p class="hint">${T('Loading...', 'جاري التحميل...')}</p>` }
-    return `<section class="ad-box px-codes"><h3>🏷️ ${T('Promo codes', 'أكواد الخصم')} · ${codes.length}</h3>
+    return `<section class="tdx-box px-codes"><h3>🏷️ ${T('Promo codes', 'أكواد الخصم')} · ${codes.length}</h3>
       <form class="cd-add" data-cadd>
         <label>${T('NEW CODE', 'كود جديد')}<input name="code" placeholder="SUMMER20" maxlength="20" autocapitalize="characters" autocomplete="off" required></label>
         <label>${T('DISCOUNT %', 'نسبة الخصم %')}<input name="pct" type="number" inputmode="numeric" min="1" max="90" placeholder="20" required></label>
@@ -351,7 +351,7 @@ window.TDXAdminX = ctx => {
       ${cu.length ? `<ul class="ib-list">${cu.map(cuCard).join('')}</ul>` : `<p class="locked">${T('No requests yet.', 'لا توجد طلبات بعد.')}</p>`}
       <h2>${T('Reviews to approve', 'تقييمات في انتظار موافقتك')} · ${wait.length}</h2>
       ${wait.length ? `<ul class="ib-list">${wait.map(rvCard).join('')}</ul>` : `<p class="locked">${T('Nothing to approve.', 'لا يوجد شيء في الانتظار.')}</p>`}
-      ${okd.length ? `<details class="ad-more"><summary>${T('Reviews on the site', 'التقييمات المنشورة')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
+      ${okd.length ? `<details class="tdx-more"><summary>${T('Reviews on the site', 'التقييمات المنشورة')} · ${okd.length}</summary><ul class="ib-list">${okd.map(rvCard).join('')}</ul></details>` : ''}`;
   }
 
   // ---------- order detail: WhatsApp messages and a private note ----------
@@ -379,7 +379,7 @@ window.TDXAdminX = ctx => {
   let xlOpen = false, xlPer = 'month';
   function excelBox() {
     if (!xlOpen) return `<button class="key xl-btn" type="button" data-xl>⬇ EXCEL</button>`;
-    return `<div class="ad-box xl-box"><b>⬇ ${T('Download orders as Excel', 'تحميل الطلبات Excel')}</b>
+    return `<div class="tdx-box xl-box"><b>⬇ ${T('Download orders as Excel', 'تحميل الطلبات Excel')}</b>
       <div class="ox-picks">${[['month', T('This month', 'هذا الشهر')], ['last', T('Last month', 'الشهر الماضي')], ['all', T('All', 'الكل')]].map(([k, l]) => `<button class="key${xlPer === k ? ' on' : ''}" type="button" data-xlp="${k}">${l}</button>`).join('')}</div>
       <button class="btn xl-go" type="button" data-xlgo>⬇ ${T('DOWNLOAD', 'تحميل')}</button> <button class="key" type="button" data-xl>${T('CLOSE', 'إغلاق')}</button></div>`;
   }

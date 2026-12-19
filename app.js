@@ -58,16 +58,16 @@
         +'<i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i><i class="ki-s"></i>'
         +'<svg class="ki-bolt" viewBox="0 0 130 130"><path d="M18 30l10 14-6 2 12 18"/><path d="M112 26l-8 16 6 2-12 20"/></svg>'};
     const motif=p=>{const k=(p.id+' '+p.name).toLowerCase();return /goku|dragon ball|saiyan/.test(k)?'ki':/spider|symbiote/.test(k)?'web':/bat/.test(k)?'bat':/sonic/.test(k)?'ring':/kitty|hello/.test(k)?'heart':'halo'};
-    const box=document.createElement('section');box.className='adbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
-    box.innerHTML=`<div class="ad-tick" aria-hidden="true"><div class="ad-run">${ticker}${ticker}</div></div>
-      <div class="ad-track">${promo.map((p,i)=>`<a class="ad-slide k${rank(p)}" draggable="false" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
-        <span class="ad-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="ad-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="ad-pod"></i><img decoding="async" class="ad-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
-        <span class="ad-txt"><em class="ad-kick">${esc(kick(p))}</em><b class="ad-name">${esc(p.name)}</b>${priceHtml(p,'ad-price')}<span class="ad-go">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</span></span></a>`).join('')}</div>
-      ${promo.length>1?`<div class="ad-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
+    const box=document.createElement('section');box.className='tdxbar';box.setAttribute('aria-label',AR?'عروض وجديد':'New and offers');box.setAttribute('aria-roledescription','carousel');
+    box.innerHTML=`<div class="tdx-tick" aria-hidden="true"><div class="tdx-run">${ticker}${ticker}</div></div>
+      <div class="tdx-track">${promo.map((p,i)=>`<a class="tdx-slide k${rank(p)}" draggable="false" href="${pLink(p)}" aria-label="${esc(kick(p)+' · '+p.name)}" data-i="${i}">
+        <span class="tdx-stage${p.cut?'':' photo'}" aria-hidden="true"><span class="tdx-mot m-${motif(p)}">${MOT[motif(p)]}</span><i class="tdx-pod"></i><img decoding="async" class="tdx-fig" src="${esc(p.cut||p.img||p.thumb)}" alt=""></span>
+        <span class="tdx-txt"><em class="tdx-kick">${esc(kick(p))}</em><b class="tdx-name">${esc(p.name)}</b>${priceHtml(p,'tdx-price')}<span class="tdx-go">${AR?'اطلب الآن ◂':'ORDER NOW ▸'}</span></span></a>`).join('')}</div>
+      ${promo.length>1?`<div class="tdx-dots">${promo.map((p,i)=>`<button type="button" data-go="${i}" aria-label="${esc(p.name)}"></button>`).join('')}</div>`:''}`;
     const main=grid.closest('main');main.insertBefore(box,main.firstChild);   // at the very top of the shop
-    const track=box.querySelector('.ad-track'),dots=[...box.querySelectorAll('[data-go]')];
+    const track=box.querySelector('.tdx-track'),dots=[...box.querySelectorAll('[data-go]')];
     // the slides sit on top of each other and cross-fade in place (no sideways scrolling, so nothing can end up half-way)
-    const slides=[...track.querySelectorAll('.ad-slide')],n=slides.length;let cur=0;
+    const slides=[...track.querySelectorAll('.tdx-slide')],n=slides.length;let cur=0;
     const show=i=>{cur=(i+n)%n;slides.forEach((s,k)=>{s.classList.toggle('cur',k===cur);s.tabIndex=k===cur?0:-1;s.setAttribute('aria-hidden',k===cur?'false':'true')});dots.forEach((d,k)=>d.classList.toggle('on',k===cur));box.style.setProperty('--ac',getComputedStyle(slides[cur]).getPropertyValue('--ac'));box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick')};
     const go=i=>show(i);show(0);
     box.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){e.preventDefault();go(+d.dataset.go);hold()}});
@@ -229,7 +229,7 @@
   {let st=0;const H=document.documentElement;addEventListener('scroll',()=>{if(!st)H.classList.add('is-scrolling');clearTimeout(st);st=setTimeout(()=>{H.classList.remove('is-scrolling');st=0},160)},{passive:true})}
   // smoothness: the moving background, the home game and the promo strip pause while they are off screen
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('zz',!e.isIntersecting)),{rootMargin:'80px'});
-    setTimeout(()=>document.querySelectorAll('.sky,.arena,.adbar,.ufo').forEach(el=>io.observe(el)),0)}
+    setTimeout(()=>document.querySelectorAll('.sky,.arena,.tdxbar,.ufo').forEach(el=>io.observe(el)),0)}
 
   // cart, kept in this browser
   let cart={};try{cart=JSON.parse(localStorage.getItem('3divory-cart'))||{}}catch(e){}
