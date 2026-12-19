@@ -175,7 +175,8 @@ window.TDXAdminX = ctx => {
         <div class="full px-btns"><button class="btn" type="button" data-dsave${drBusy ? ' disabled' : ''}>${T('SAVE', 'حفظ')}</button><button class="key" type="button" data-dedit>${T('CANCEL', 'إلغاء')}</button></div></div>` : ''}</section>`;
   }
   const drRead = () => { const box = document.querySelector('.px-drop'); if (!box || !drDraft) return;
-    const g = n => box.querySelector(`[name=${n}]`); if (g('did')) drDraft.id = g('did').value; if (g('dsecs')) drDraft.secs = Math.max(2, Math.min(15, Math.round(+g('dsecs').value || 5))); if (g('dkanji')) drDraft.kanji = g('dkanji').value.trim() };
+    const g = n => box.querySelector(`[name=${n}]`), was = drDraft.id; if (g('did')) drDraft.id = g('did').value; if (g('dsecs')) drDraft.secs = Math.max(2, Math.min(15, Math.round(+g('dsecs').value || 5))); if (g('dkanji')) drDraft.kanji = g('dkanji').value.trim();
+    if (drDraft.id !== was && drDraft.kanji && drDraft.kanji === DR0().kanji) drDraft.kanji = '' };   // the built-in side text (悟空) belongs to Goku
   async function dropFile(t) {
     const k = t.dataset.dfile, file = t.files && t.files[0]; if (!file || !drDraft) return true;
     if (file.size > 8e6) { alert(T('The file is bigger than 8 MB. Use a shorter or smaller one.', 'حجم الملف أكبر من 8 ميجابايت. استخدم ملفًا أقصر أو أصغر.')); return true }
@@ -488,7 +489,7 @@ window.TDXAdminX = ctx => {
     }
     return false;
   }
-  const SEL = '[data-coedit],[data-cosave],[data-optadd],[data-optdel],[data-pledit],[data-plnew],[data-plcancel],[data-pladd],[data-pldel],[data-plup],[data-pldn],[data-pldelsec],[data-plsave],[data-plreset],[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
+  const SEL = '[data-coedit],[data-dedit],[data-dclear],[data-dsave],[data-cosave],[data-optadd],[data-optdel],[data-pledit],[data-plnew],[data-plcancel],[data-pladd],[data-pldel],[data-plup],[data-pldn],[data-pldelsec],[data-plsave],[data-plreset],[data-padd],[data-pcancel],[data-pedit],[data-pdel],[data-wdone],[data-cdel],[data-rok],[data-rdel],[data-cudone],[data-cudel],[data-msg],[data-xl],[data-xlp],[data-xlgo],[data-mvfile],[data-mvcopy],[data-mvgo]';
   const owns = e => !!e.target.closest(SEL);
   const refresh = () => { inbox = null; cat = null };
   return { productsTab, codesTab, inboxTab, orderExtra, excelBox, click, change, submit, newCount, loadInbox, refresh, owns };
