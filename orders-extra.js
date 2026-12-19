@@ -83,6 +83,7 @@ window.TDXAdminX = ctx => {
         <div class="px-optrows">${(p.opts || []).map((o, i) => optRow(o, i)).join('')}</div>
         <button class="key" type="button" data-optadd>+ ${T('ADD OPTION', 'إضافة خيار')}</button></div>
       <label class="full">${T('PHOTO', 'الصورة')}<input name="photo" type="file" accept="image/*"${isNew ? ' required' : ''}></label>
+      ${!isNew && ((window.SITE_DEFAULT.products || []).find(x => x.id === p.id) || {}).cut ? `<label class="chk full"><input type="checkbox" name="keepcut"${(cat.over[p.id] || {}).cut === false ? '' : ' checked'}> ${T('Keep the moving picture in the ads strip (untick it only if the new photo is a different figure)', 'الإبقاء على الصورة المتحركة في شريط الإعلانات (ألغِ التحديد فقط إذا كانت الصورة الجديدة لمجسم مختلف)')}</label>` : ''}
       ${isNew ? '' : `<label class="chk full"><input type="checkbox" name="hidden"${p.hidden ? ' checked' : ''}> ${T('Hide from the shop', 'إخفاء من المتجر')}</label>`}
       <div class="full px-btns"><button class="btn" type="submit">${isNew ? T('PUBLISH', 'نشر') : T('SAVE', 'احفظ')}</button><button class="key" type="button" data-pcancel>${T('CANCEL', 'إلغاء')}</button>
         ${!isNew && cat.added.find(a => a.id === p.id) ? `<button class="key danger" type="button" data-pdel="${esc(p.id)}">${T('DELETE', 'حذف')}</button>` : ''}</div></form>`;
@@ -474,6 +475,7 @@ window.TDXAdminX = ctx => {
       btn.disabled = true; btn.textContent = T('Saving...', 'جاري الحفظ...');
       try {
         const file = f.photo.files && f.photo.files[0];
+        if (f.keepcut) v.cut = f.keepcut.checked;
         if (file) v.img = (await src.img(await shrink(file, 1200))).url;
         if (isNew) {
           if (!v.img) throw new Error('photo');
