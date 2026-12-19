@@ -138,7 +138,7 @@
           ${p.meta?`<p class="pd-meta">${esc(p.meta)}</p>`:''}
           <p class="pd-price x3s">${priceHtml(sel||p,'pd-pr')}${off(p)?`<span class="pd-off">-${off(p)}%</span>`:''}</p><p class="pd-rate" id="pdRate" hidden></p>
           ${ops.length&&!p.soldOut?`<div class="pd-opts" role="radiogroup" aria-label="Choose">${ops.map(v=>`<button type="button" role="radio" class="key${v===sel?' on':''}" aria-checked="${v===sel}" data-opt="${esc(v.id)}"><b>${esc(L(v,'optName'))}</b><small>${egp(v.price)}</small></button>`).join('')}</div>`:''}
-          ${p.soldOut?`<div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
+          ${p.soldOut?`<div class="buy"><button class="add soldout" type="button" disabled><span>SOLD OUT</span></button></div><div id="waitBox" data-id="${esc(p.id)}"></div>`:`<div class="buy">
             <div class="qty big"><button class="q" type="button" data-pd="-1" aria-label="One less">-</button><span id="pdQ">1</span><button class="q" type="button" data-pd="1" aria-label="One more">+</button></div>
             <button class="add" type="button" id="pdAdd" data-id="${esc(bid)}">${glyph(st.gl,st.t.gl)}<span>ADD TO CART</span></button>
             <button class="btn buy-now" type="button" data-buy="${esc(bid)}"><span>BUY IT NOW</span></button>
