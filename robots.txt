@@ -2,4 +2,6 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /admin.js
 Disallow: /orders.html
+Allow: /api/img/
+Allow: /api/catalog.js
 Disallow: /api/

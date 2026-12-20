@@ -111,7 +111,7 @@
       'Shipping is added at checkout.':'تُضاف رسوم الشحن عند إتمام الطلب.','CONTINUE SHOPPING':'تابع التسوق','VIEW CART':'عرض العربة','ITEM':'منتج',
       'DETAILS':'التفاصيل',
       // page titles
-      "The Collection · 3DIVORY":'منتجاتنا · 3DIVORY','Contact · 3DIVORY':'تواصل معنا · 3DIVORY','Policies · 3DIVORY':'السياسات · 3DIVORY'
+      "The Collection · 3DIVORY":'منتجاتنا · 3DIVORY','3DIVORY · 3D Printed Figures in Egypt':'3DIVORY · مجسمات مطبوعة بتقنية 3D في مصر','Contact · 3DIVORY':'تواصل معنا · 3DIVORY','Policies · 3DIVORY':'السياسات · 3DIVORY'
     };
     const R=[
       [/^EGP ([\d,]+)$/,'$1 ج.م'],
